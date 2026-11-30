@@ -49,7 +49,7 @@ Rather keep it on your machine? `npx -y kodza-mcp` runs the same server locally 
 
 Three slash commands too, for when you'd rather not write the request: `build_page`, `replace_element` and `find_component` (Claude Code: `/mcp__kodza__build_page`, VS Code: `/mcp.kodza.build_page`).
 
-Read-only: it hands out code and never touches your project. It counts which components get fetched, and by which assistant; nothing you type is kept.
+Read-only: it hands out code and never touches your project. It counts which components get fetched, and by which assistant; through the hosted server, the words of a search join a daily tally, with nothing next to them (see the MCP README).
 
 ## Six of them
 
