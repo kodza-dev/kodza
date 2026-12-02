@@ -1,0 +1,967 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — History Timeline
+   The history of a house on one horizontal rail. It is written as a plain list of dated
+   articles (a date, a title, a text, a picture if there is one): without the script they
+   simply stand one under the other. The script puts the dates on a 1px rail with an ink dot that
+   glides from one to the next, writes the chosen date in large digits that roll to the next one,
+   and slides its text and picture in from the side you are going to. Click a date, use the
+   arrows (buttons or keys), or swipe on a phone.
+   Everything is tuned with the --kz-history-timeline-* variables. */
+.kodza-history-timeline {
+  --kz-history-timeline-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-history-timeline-muted: color-mix(in srgb, var(--kz-history-timeline-fg) 64%, transparent);
+  --kz-history-timeline-dim: color-mix(in srgb, var(--kz-history-timeline-fg) 45%, transparent);
+  --kz-history-timeline-line: color-mix(in srgb, var(--kz-history-timeline-fg) 16%, transparent);
+  --kz-history-timeline-soft: color-mix(in srgb, var(--kz-history-timeline-fg) 6%, transparent);
+  --kz-history-timeline-ink: var(--kz-color-accent, var(--kz-history-timeline-fg)); /* the dot, the filled rail, the buttons */
+  --kz-history-timeline-on-ink: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-history-timeline-year: 128px; /* the large date; 60% of it on a narrow block */
+  --kz-history-timeline-ratio: 4 / 3; /* the picture frame */
+  --kz-history-timeline-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-history-timeline-gap: 64px; /* between the text and the picture */
+  --kz-history-timeline-stop: 76px; /* the least room a date takes on the rail, which scrolls past it */
+  --kz-history-timeline-control: 40px;
+  --kz-history-timeline-mono: var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  --kz-history-timeline-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--kz-history-timeline-fg);
+}
+
+.kodza-history-timeline__list {
+  display: grid;
+  gap: 72px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-history-timeline__item {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-history-timeline__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--kz-history-timeline-gap);
+  align-items: start;
+}
+
+.kodza-history-timeline__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.kodza-history-timeline__date {
+  margin: 0 0 14px;
+  color: var(--kz-history-timeline-muted);
+  font-family: var(--kz-font-label, var(--kz-history-timeline-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+}
+
+.kodza-history-timeline__title {
+  margin: 0;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(28px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  letter-spacing: var(--kz-font-display-tracking, -0.03em);
+  text-transform: var(--kz-font-display-case, inherit);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.kodza-history-timeline__text {
+  max-width: 44ch;
+  margin: 12px 0 0;
+  color: var(--kz-history-timeline-muted);
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.kodza-history-timeline__media {
+  position: relative;
+  aspect-ratio: var(--kz-history-timeline-ratio);
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--kz-history-timeline-radius);
+  background: var(--kz-history-timeline-soft);
+}
+
+.kodza-history-timeline__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* With the script: one date at a time. Every entry sits in the same cell, so the block keeps
+   the height of the tallest one and nothing jumps from a date to the next */
+.kodza-history-timeline__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  touch-action: pan-y;
+}
+
+.kodza-history-timeline.is-ready .kodza-history-timeline__list {
+  grid-area: 1 / 1;
+  gap: 0;
+}
+
+.kodza-history-timeline.is-ready .kodza-history-timeline__item {
+  display: grid;
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.kodza-history-timeline.is-ready .kodza-history-timeline__item.is-current,
+.kodza-history-timeline.is-ready .kodza-history-timeline__item.is-leaving {
+  visibility: visible;
+}
+
+.kodza-history-timeline.is-ready .kodza-history-timeline__entry {
+  align-items: stretch;
+}
+
+/* The text sits at the foot of its column, under the room kept for the large date */
+.kodza-history-timeline.is-ready .kodza-history-timeline__body {
+  justify-content: flex-end;
+  padding-top: calc(var(--kz-history-timeline-year) * var(--kz-font-display-scale, 1) + 40px);
+}
+
+.kodza-history-timeline.is-ready .kodza-history-timeline__media {
+  background: transparent;
+}
+
+/* Each date is still read with its title, the large one is drawn for the eye */
+.kodza-history-timeline.is-ready .kodza-history-timeline__date,
+.kodza-history-timeline__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kodza-history-timeline__year {
+  display: flex;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  z-index: 1;
+  margin: 0;
+  pointer-events: none;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-history-timeline-year) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* One cell per character: the old one and the new one share it while they roll. The cell is cut
+   above and below only: tight tracking makes a digit wider than its cell */
+.kodza-history-timeline__digit {
+  display: inline-grid;
+  clip-path: inset(0 -0.2em);
+  white-space: pre;
+}
+
+.kodza-history-timeline__digit > span {
+  display: block;
+  grid-area: 1 / 1;
+}
+
+.kodza-history-timeline__nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 40px;
+}
+
+/* The rail scrolls on itself when the dates do not fit */
+.kodza-history-timeline__rail {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.kodza-history-timeline__rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* As wide as its dates when they do not fit: the line and the dot are measured on it */
+.kodza-history-timeline__track {
+  position: relative;
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  grid-template-columns: repeat(var(--kz-history-timeline-count, 5), minmax(var(--kz-history-timeline-stop), 1fr));
+}
+
+/* The line runs from the middle of the first date to the middle of the last */
+.kodza-history-timeline__line,
+.kodza-history-timeline__glide {
+  position: absolute;
+  top: 11px;
+  right: calc(50% / var(--kz-history-timeline-count, 5));
+  left: calc(50% / var(--kz-history-timeline-count, 5));
+  height: 1px;
+  pointer-events: none;
+}
+
+.kodza-history-timeline__line {
+  background: var(--kz-history-timeline-line);
+}
+
+.kodza-history-timeline__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--kz-history-timeline-ink);
+  transform: scaleX(var(--kz-history-timeline-at, 0));
+  transform-origin: 0 50%;
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.kodza-history-timeline__glide {
+  transform: translateX(calc(var(--kz-history-timeline-at, 0) * 100%));
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.kodza-history-timeline__dot {
+  position: absolute;
+  top: -5px;
+  left: -5.5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--kz-history-timeline-ink);
+}
+
+.kodza-history-timeline__stop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  margin: 0;
+  padding: 32px 4px 6px;
+  border: 0;
+  border-radius: calc(8px * var(--kz-radius-scale, 1));
+  background: transparent;
+  color: var(--kz-history-timeline-muted);
+  font-family: var(--kz-font-label, var(--kz-history-timeline-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color calc(0.3s * var(--kz-motion-scale, 1)) ease;
+}
+
+/* The tick of a date on the line */
+.kodza-history-timeline__stop::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  height: 9px;
+  background: var(--kz-history-timeline-dim);
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-history-timeline-ease);
+}
+
+.kodza-history-timeline__stop:hover,
+.kodza-history-timeline__stop[aria-current="true"] {
+  color: var(--kz-history-timeline-fg);
+}
+
+@media (hover: hover) {
+  .kodza-history-timeline__stop:hover::before {
+    transform: scaleY(1.6);
+  }
+}
+
+.kodza-history-timeline__stop:focus-visible,
+.kodza-history-timeline__arrow:focus-visible {
+  outline: 2px solid var(--kz-history-timeline-fg);
+  outline-offset: 2px;
+}
+
+.kodza-history-timeline__stop:focus-visible {
+  outline-offset: -2px;
+}
+
+.kodza-history-timeline__arrows {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.kodza-history-timeline__arrow {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--kz-history-timeline-control);
+  height: var(--kz-history-timeline-control);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-history-timeline-ink);
+  color: var(--kz-history-timeline-on-ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    transform calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-history-timeline-ease);
+}
+
+.kodza-history-timeline__arrow:hover {
+  background: color-mix(in srgb, var(--kz-history-timeline-ink) 85%, var(--kz-history-timeline-on-ink));
+}
+
+.kodza-history-timeline__arrow:active {
+  transform: scale(0.94);
+}
+
+/* At the ends: a pale disc, still focusable, announced as unavailable */
+.kodza-history-timeline__arrow[aria-disabled="true"] {
+  background: var(--kz-history-timeline-soft);
+  color: var(--kz-history-timeline-dim);
+  cursor: default;
+  transform: none;
+}
+
+.kodza-history-timeline__arrow svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* A narrow block (the script measures the block, not the screen): the text, then the picture */
+.kodza-history-timeline.is-narrow .kodza-history-timeline__entry {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+.kodza-history-timeline.is-narrow.is-ready .kodza-history-timeline__entry {
+  grid-template-rows: 1fr auto;
+}
+
+.kodza-history-timeline.is-narrow .kodza-history-timeline__year {
+  font-size: calc(var(--kz-history-timeline-year) * 0.6 * var(--kz-font-display-scale, 1));
+}
+
+.kodza-history-timeline.is-narrow.is-ready .kodza-history-timeline__body {
+  justify-content: flex-start;
+  padding-top: calc(var(--kz-history-timeline-year) * 0.6 * var(--kz-font-display-scale, 1) + 20px);
+}
+
+.kodza-history-timeline.is-narrow .kodza-history-timeline__title {
+  font-size: calc(24px * var(--kz-font-display-scale, 1));
+}
+
+.kodza-history-timeline.is-narrow .kodza-history-timeline__nav {
+  gap: 16px;
+  margin-top: 28px;
+}
+
+/* No picture at all: the text takes the block */
+.kodza-history-timeline.is-plain .kodza-history-timeline__entry {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Without the script, on a phone: one column */
+@media (max-width: 640px) {
+  .kodza-history-timeline:not(.is-ready) .kodza-history-timeline__entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-history-timeline *,
+  .kodza-history-timeline *::before,
+  .kodza-history-timeline *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard 6291a4f5547e — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-history-timeline__list):not(#_),
+:where(.kodza-history-timeline__item):not(#_),
+:where(.kodza-history-timeline__entry):not(#_),
+:where(.kodza-history-timeline__title):not(#_),
+:where(.kodza-history-timeline__text):not(#_),
+:where(.kodza-history-timeline__media):not(#_),
+:where(.kodza-history-timeline__live):not(#_),
+:where(.kodza-history-timeline__media img:where(:not([class*="kodza-"]))):not(#_),
+:where(.kodza-history-timeline__arrow svg:where(:not([class*="kodza-"]))):not(#_) {
+  transition-duration: revert;
+}
+
+:where(.kodza-history-timeline__date):not(#_) {
+  padding: revert;
+  position: revert;
+  transition-duration: revert;
+}
+
+:where(.kodza-history-timeline__stop):not(#_),
+:where(.kodza-history-timeline__arrow):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-history-timeline__item):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-history-timeline__item):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-history-timeline:not(#_),
+.kodza-history-timeline__stage:not(#_),
+.kodza-history-timeline__year:not(#_),
+.kodza-history-timeline__digit:not(#_),
+.kodza-history-timeline__body:not(#_),
+.kodza-history-timeline__nav:not(#_),
+.kodza-history-timeline__rail:not(#_),
+.kodza-history-timeline__track:not(#_),
+.kodza-history-timeline__line:not(#_),
+.kodza-history-timeline__fill:not(#_),
+.kodza-history-timeline__glide:not(#_),
+.kodza-history-timeline__dot:not(#_),
+.kodza-history-timeline__arrows:not(#_),
+.kodza-history-timeline__digit span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-history-timeline__list:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-history-timeline__item:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-history-timeline__entry:not(#_),
+.kodza-history-timeline__media img:where(:not([class*="kodza-"])):not(#_),
+.kodza-history-timeline__arrow svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-history-timeline__date:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-history-timeline__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-history-timeline__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-history-timeline__media:not(#_) {
+  border: revert;
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-history-timeline__stop:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+}
+
+.kodza-history-timeline__arrow:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-history-timeline__live:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-history-timeline__date:not(#_):where(:not([hidden])),
+.kodza-history-timeline__title:not(#_):where(:not([hidden])),
+.kodza-history-timeline__text:not(#_):where(:not([hidden])),
+.kodza-history-timeline__media:not(#_):where(:not([hidden])),
+.kodza-history-timeline__live:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-history-timeline__date:not(#_):where([hidden]),
+.kodza-history-timeline__title:not(#_):where([hidden]),
+.kodza-history-timeline__text:not(#_):where([hidden]),
+.kodza-history-timeline__media:not(#_):where([hidden]),
+.kodza-history-timeline__live:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-history-timeline__stop:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-history-timeline__list:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-history-timeline__item:not(#_) {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-history-timeline__entry:not(#_) {
+  display: grid;
+}
+
+.kodza-history-timeline__date:not(#_) {
+  margin: 0 0 14px;
+  color: var(--kz-history-timeline-muted);
+  font-family: var(--kz-font-label, var(--kz-history-timeline-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+}
+
+.kodza-history-timeline__title:not(#_) {
+  margin: 0;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(28px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  letter-spacing: var(--kz-font-display-tracking, -0.03em);
+  text-transform: var(--kz-font-display-case, inherit);
+  line-height: 1.15;
+}
+
+.kodza-history-timeline__text:not(#_) {
+  max-width: 44ch;
+  margin: 12px 0 0;
+  color: var(--kz-history-timeline-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.kodza-history-timeline__media:not(#_) {
+  position: relative;
+  margin: 0;
+  border-radius: var(--kz-history-timeline-radius);
+  background: var(--kz-history-timeline-soft);
+}
+
+.kodza-history-timeline__media img:not(#_) {
+  display: block;
+}
+
+.kodza-history-timeline.is-ready .kodza-history-timeline__item:not(#_) {
+  display: grid;
+}
+
+.kodza-history-timeline.is-ready .kodza-history-timeline__media:not(#_) {
+  background: transparent;
+}
+
+.kodza-history-timeline.is-ready .kodza-history-timeline__date:not(#_),
+.kodza-history-timeline__live:not(#_) {
+  position: absolute;
+  margin: -1px;
+  padding: 0;
+}
+
+.kodza-history-timeline__stop:not(#_) {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  margin: 0;
+  padding: 32px 4px 6px;
+  border: 0;
+  border-radius: calc(8px * var(--kz-radius-scale, 1));
+  background: transparent;
+  color: var(--kz-history-timeline-muted);
+  font-family: var(--kz-font-label, var(--kz-history-timeline-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color calc(0.3s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-history-timeline__stop:not(#_)::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  height: 9px;
+  background: var(--kz-history-timeline-dim);
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-history-timeline-ease);
+}
+
+.kodza-history-timeline__stop:hover:not(#_),
+.kodza-history-timeline__stop[aria-current="true"]:not(#_) {
+  color: var(--kz-history-timeline-fg);
+}
+
+@media (hover: hover) {
+  .kodza-history-timeline__stop:hover:not(#_)::before {
+    transform: scaleY(1.6);
+  }
+}
+
+.kodza-history-timeline__stop:focus-visible:not(#_),
+.kodza-history-timeline__arrow:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-history-timeline-fg);
+  outline-offset: 2px;
+}
+
+.kodza-history-timeline__stop:focus-visible:not(#_) {
+  outline-offset: -2px;
+}
+
+.kodza-history-timeline__arrow:not(#_) {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--kz-history-timeline-control);
+  height: var(--kz-history-timeline-control);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-history-timeline-ink);
+  color: var(--kz-history-timeline-on-ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    transform calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-history-timeline-ease);
+}
+
+.kodza-history-timeline__arrow:hover:not(#_) {
+  background: color-mix(in srgb, var(--kz-history-timeline-ink) 85%, var(--kz-history-timeline-on-ink));
+}
+
+.kodza-history-timeline__arrow:active:not(#_) {
+  transform: scale(0.94);
+}
+
+.kodza-history-timeline__arrow[aria-disabled="true"]:not(#_) {
+  background: var(--kz-history-timeline-soft);
+  color: var(--kz-history-timeline-dim);
+  cursor: default;
+  transform: none;
+}
+
+.kodza-history-timeline__arrow svg:not(#_) {
+  display: block;
+}
+
+.kodza-history-timeline.is-narrow .kodza-history-timeline__title:not(#_) {
+  font-size: calc(24px * var(--kz-font-display-scale, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-history-timeline *:not(#_),
+  .kodza-history-timeline *:not(#_)::before,
+  .kodza-history-timeline *:not(#_)::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

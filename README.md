@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 290. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 294. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-290 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+294 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -220,7 +220,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Data display</b> · 27</summary>
+<summary><b>Data display</b> · 31</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -229,6 +229,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Avatar](components/avatar/) | Initials or a picture in four sizes, a status told by a shape (full, ring, bar, faded), and a group that spreads when you come near, the face you point at saying its name. | [Demo](https://kodza.dev/components/avatar/) |
 | [Badge](components/badge/) | Small labels: soft, solid, live, mono and a count that rolls. Remove a tag and it shrinks away while its neighbours glide to their new place, across lines too. | [Demo](https://kodza.dev/components/badge/) |
 | [Bar Chart](components/bar-chart/) | A bar chart drawn from a real table: bars rise into view, the value rides above the bar you point at, series switch on one shared scale, and the table is one click away. | [Demo](https://kodza.dev/components/bar-chart/) |
+| [Breakdown Bar](components/breakdown-bar/) | A single bar cut into parts, drawn from a table: it unrolls as the sum counts up, a part steps out when pointed at, and data-total shows what is left. | [Demo](https://kodza.dev/components/breakdown-bar/) |
 | [Changelog](components/changelog/) | Release notes from a plain list: filter by type with a sliding pill, a line at the last release the reader saw, and a version link that copies itself. Without the script, the list simply shows. | [Demo](https://kodza.dev/components/changelog/) |
 | [Code Block](components/code-block/) | Code to read and copy: file name, line numbers, highlighted and folded lines, a monochrome syntax in weight and light. Copy rolls to Copied and takes everything, folded lines too; a terminal copies its commands only. | [Demo](https://kodza.dev/components/code-block/) |
 | [Comparison Table](components/comparison-table/) | The table under the pricing cards: plan headers that stay on top, feature groups that fold, ticks that draw in. On a phone, a switch picks the plan and its values roll in place. | [Demo](https://kodza.dev/components/comparison-table/) |
@@ -241,6 +242,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [File Tree](components/file-tree/) | A project's files from a plain nested list: folders that fold with their height, an icon per kind of file, new, edited and removed marks, and the path you point at rolling into a bar that copies it. | [Demo](https://kodza.dev/components/file-tree/) |
 | [Filter Transitions](components/filter-transitions/) | A filterable grid: the ink pill slides to the filter, leaving cards step back, the others glide to their new place and the new ones arrive in turn. | [Demo](https://kodza.dev/components/filter-transitions/) |
 | [Heatmap](components/heatmap/) | A heatmap drawn from a real table: the cells fill in a wave, a ring glides to the cell you point at with its value in a bubble, the arrows walk the grid, and the table is one click away. | [Demo](https://kodza.dev/components/heatmap/) |
+| [History Timeline](components/history-timeline/) | A company history on one rail: an ink dot glides between the dates, the large year rolls digit by digit, and the text and picture slide in from the side you go to. | [Demo](https://kodza.dev/components/history-timeline/) |
 | [Kbd](components/kbd/) | Keyboard keys with a little depth, alone, in a combo or in a list of shortcuts. Type one for real and its keys sink as you press them; the whole combo down lights its line. | [Demo](https://kodza.dev/components/kbd/) |
 | [Line Chart](components/line-chart/) | A line chart drawn from a real table: one or two lines draw into view, a guide snaps to the nearest point with every value in one bubble, and the table is one click away. | [Demo](https://kodza.dev/components/line-chart/) |
 | [Menu Board](components/menu-board/) | A restaurant menu by service: dish, original name, a tabular price on a dotted leader, marks in icon and words. Opens on the service served now; tabs, or stacked with pinned titles (data-layout="stack"). | [Demo](https://kodza.dev/components/menu-board/) |
@@ -249,6 +251,8 @@ Written like it's going live tomorrow. Because it probably is.
 | [Show More](components/collapsible/) | Long content kept short until asked: a text cut by a soft fade, or a list that says how many items are left. It opens at its real height and the button's words roll. | [Demo](https://kodza.dev/components/collapsible/) |
 | [Sparkline](components/sparkline/) | A trend the size of a word, in a sentence or a table cell: the line draws when it comes into view, its last point lands, and the last value and the change rise in mono beside it. Screen readers hear one sentence. | [Demo](https://kodza.dev/components/sparkline/) |
 | [Stat Card](components/stat-card/) | A key figure, its change and the curve behind it: the figure rolls, the curve draws itself and a guide follows your pointer with the value of the day. Trends told by arrows. | [Demo](https://kodza.dev/components/stat-card/) |
+| [Status List](components/status-list/) | A status page in one list: each service with its state and its last days as bars that rise in turn; point at a day and its date and state roll in under them. | [Demo](https://kodza.dev/components/status-list/) |
+| [Store Locator](components/store-locator/) | A list of places with the map of the one you pick: open or closed right now from each place's hours, filters by service, and Near me sorting by distance. | [Demo](https://kodza.dev/components/store-locator/) |
 | [Table](components/table/) | A data table that sorts when you click a column: rows glide to their new place, the sorted column gets a soft band, the header stays on top and the edges fade while it scrolls. | [Demo](https://kodza.dev/components/table/) |
 | [Timeline](components/timeline-component/) | Dated steps along a rail that fills as you scroll: each dot fills when the ink reaches it, each step rises into place the first time it is seen, the last one reached stays marked. | [Demo](https://kodza.dev/components/timeline-component/) |
 

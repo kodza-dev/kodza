@@ -1,0 +1,597 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Status List
+   A status page in one list: each service has its name, its state in words with a shape beside it,
+   and its last days as a row of bars. How full a bar is says how the day went: full for a clear
+   day, half for a degraded one, empty for an outage, hatched for maintenance, so nothing is told
+   by colour alone. The bars rise one after the other when the list comes into view. Point at a
+   day, or focus the bars and use the arrows: the others step back and the line under them rolls
+   to its date and state. Without the script, the names and states simply show.
+   Everything is tuned with the --kz-status-list-* variables. */
+.kodza-status-list {
+  --kz-status-list-bg: var(--kz-color-paper, #ffffff);
+  --kz-status-list-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-status-list-muted: color-mix(in srgb, var(--kz-status-list-fg) 60%, transparent);
+  --kz-status-list-border: color-mix(in srgb, var(--kz-status-list-fg) 10%, transparent);
+  --kz-status-list-grid: color-mix(in srgb, var(--kz-status-list-fg) 8%, transparent); /* the lines between services */
+  --kz-status-list-fill: var(--kz-color-accent, var(--kz-status-list-fg)); /* a clear day */
+  --kz-status-list-track: color-mix(in srgb, var(--kz-status-list-fg) 45%, transparent); /* the outline of a day that is not full */
+  --kz-status-list-bar: 28px; /* how tall a day is */
+  --kz-status-list-gap: 3px; /* between two days */
+  --kz-status-list-dim: 0.28; /* the other days, while one is pointed at */
+  --kz-status-list-pad: 28px;
+  --kz-status-list-mono: var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  --kz-status-list-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: var(--kz-status-list-pad);
+  border-radius: calc(16px * var(--kz-radius-scale, 1));
+  background: var(--kz-status-list-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-status-list-border);
+  color: var(--kz-status-list-fg);
+}
+
+.kodza-status-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  min-width: 0;
+  margin-bottom: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--kz-status-list-grid);
+}
+
+.kodza-status-list__summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.kodza-status-list__range,
+.kodza-status-list__note {
+  margin: 0;
+  color: var(--kz-status-list-muted);
+  font-family: var(--kz-font-label, var(--kz-status-list-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-status-list__list {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-status-list__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--kz-status-list-grid);
+}
+
+.kodza-status-list__item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.kodza-status-list__item:last-child {
+  padding-bottom: 0;
+}
+
+.kodza-status-list__name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kodza-status-list__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--kz-font-label, var(--kz-status-list-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+}
+
+/* The shape beside a state, and beside the summary: full, half, empty or hatched, like the days */
+.kodza-status-list__state::before,
+.kodza-status-list__mark {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.kodza-status-list__item[data-status="degraded"] .kodza-status-list__state::before,
+.kodza-status-list__mark--degraded {
+  background: linear-gradient(to top, currentColor 50%, transparent 0);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.kodza-status-list__item[data-status="outage"] .kodza-status-list__state::before,
+.kodza-status-list__mark--outage {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.kodza-status-list__item[data-status="maintenance"] .kodza-status-list__state::before,
+.kodza-status-list__mark--maintenance {
+  background: repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+/* The days, from the oldest to today: hidden under their own bottom edge, then raised one after
+   the other, service after service */
+.kodza-status-list__days {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--kz-status-list-gap);
+  height: var(--kz-status-list-bar);
+  min-width: 0;
+  border-radius: calc(3px * var(--kz-radius-scale, 1));
+}
+
+.kodza-status-list__days:focus-visible {
+  outline: 2px solid var(--kz-status-list-fg);
+  outline-offset: 6px;
+}
+
+.kodza-status-list__day {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 2px;
+  height: 100%;
+  border-radius: calc(3px * var(--kz-radius-scale, 1));
+  background: var(--kz-status-list-fill);
+  clip-path: inset(100% 0 0 0);
+  transition:
+    clip-path calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-status-list-ease) calc((var(--i, 0) * 0.07s + var(--d, 0) * 0.012s) * var(--kz-motion-scale, 1)),
+    opacity calc(0.2s * var(--kz-motion-scale, 1));
+}
+
+.kodza-status-list.is-drawn .kodza-status-list__day {
+  clip-path: inset(0);
+}
+
+.kodza-status-list__day--degraded {
+  background: linear-gradient(to top, var(--kz-status-list-fill) 50%, transparent 0);
+  box-shadow: inset 0 0 0 1px var(--kz-status-list-track);
+}
+
+.kodza-status-list__day--outage {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--kz-status-list-track);
+}
+
+.kodza-status-list__day--maintenance {
+  background: repeating-linear-gradient(-45deg, var(--kz-status-list-track) 0 1px, transparent 1px 5px);
+  box-shadow: inset 0 0 0 1px var(--kz-status-list-track);
+}
+
+/* A day without data: a mark on the floor */
+.kodza-status-list__day--none {
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--kz-status-list-track);
+}
+
+.kodza-status-list__days.is-pointing .kodza-status-list__day:not(.is-active) {
+  opacity: var(--kz-status-list-dim);
+}
+
+.kodza-status-list__note {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* The line under the bars rolls: the old one goes up, the new one comes from below */
+.kodza-status-list__roll {
+  display: inline-grid;
+  max-width: 100%;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.kodza-status-list__roll > span {
+  grid-area: 1 / 1;
+  justify-self: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kodza-status-list__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Set by the script while it lowers the bars at once (kodza:replay) */
+.kodza-status-list.is-reset .kodza-status-list__day {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-status-list *,
+  .kodza-status-list *::before,
+  .kodza-status-list *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard c9f2926f4cb8 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-status-list__summary):not(#_),
+:where(.kodza-status-list__mark):not(#_),
+:where(.kodza-status-list__range):not(#_),
+:where(.kodza-status-list__list):not(#_),
+:where(.kodza-status-list__item):not(#_),
+:where(.kodza-status-list__note):not(#_) {
+  transition-duration: revert;
+  transition-delay: revert;
+}
+
+:where(.kodza-status-list__days):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-status-list__day):not(#_) {
+  box-shadow: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-status-list__head:not(#_),
+.kodza-status-list__name:not(#_),
+.kodza-status-list__state:not(#_),
+.kodza-status-list__roll:not(#_),
+.kodza-status-list__live:not(#_),
+.kodza-status-list__summary span:where(:not([class*="kodza-"])):not(#_),
+.kodza-status-list__roll span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-status-list__summary:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-status-list__mark:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-status-list__range:not(#_),
+.kodza-status-list__note:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-status-list__list:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-status-list__item:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-status-list__days:not(#_) {
+  box-sizing: revert;
+  box-shadow: revert;
+}
+
+.kodza-status-list__day:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-status-list__mark:not(#_):where(:not([hidden])),
+.kodza-status-list__range:not(#_):where(:not([hidden])),
+.kodza-status-list__day:not(#_):where(:not([hidden])),
+.kodza-status-list__note:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-status-list__mark:not(#_):where([hidden]),
+.kodza-status-list__range:not(#_):where([hidden]),
+.kodza-status-list__day:not(#_):where([hidden]),
+.kodza-status-list__note:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-status-list__summary:not(#_) {
+  display: flex;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.kodza-status-list__range:not(#_),
+.kodza-status-list__note:not(#_) {
+  margin: 0;
+  color: var(--kz-status-list-muted);
+  font-family: var(--kz-font-label, var(--kz-status-list-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-status-list__list:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-status-list__item:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--kz-status-list-grid);
+}
+
+.kodza-status-list__item:first-child:not(#_) {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.kodza-status-list__item:last-child:not(#_) {
+  padding-bottom: 0;
+}
+
+.kodza-status-list__mark:not(#_) {
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.kodza-status-list__mark--outage:not(#_) {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.kodza-status-list__days:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-status-list-fg);
+  outline-offset: 6px;
+}
+
+.kodza-status-list__day:not(#_) {
+  box-sizing: border-box;
+  border-radius: calc(3px * var(--kz-radius-scale, 1));
+  background: var(--kz-status-list-fill);
+  transition: clip-path calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-status-list-ease) calc((var(--i, 0) * 0.07s + var(--d, 0) * 0.012s) * var(--kz-motion-scale, 1)),
+    opacity calc(0.2s * var(--kz-motion-scale, 1));
+}
+
+.kodza-status-list__day--degraded:not(#_) {
+  background: linear-gradient(to top, var(--kz-status-list-fill) 50%, transparent 0);
+  box-shadow: inset 0 0 0 1px var(--kz-status-list-track);
+}
+
+.kodza-status-list__day--outage:not(#_) {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--kz-status-list-track);
+}
+
+.kodza-status-list__day--maintenance:not(#_) {
+  background: repeating-linear-gradient(-45deg, var(--kz-status-list-track) 0 1px, transparent 1px 5px);
+  box-shadow: inset 0 0 0 1px var(--kz-status-list-track);
+}
+
+.kodza-status-list.is-reset .kodza-status-list__day:not(#_) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-status-list *:where(p, i, ul, li):not(#_) {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

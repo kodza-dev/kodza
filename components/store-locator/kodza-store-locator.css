@@ -1,0 +1,1708 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Store Locator
+   The places as a list, and the map of the one you pick. Each place says whether it is open right
+   now, worked out from its hours in its own time zone; the pills keep the open ones or the ones
+   with a service, and Near me sorts the list by distance and writes it on every line. Picking a
+   place slides the highlight to it, lifts the pin and sweeps the new map over the old one. The
+   map is OpenStreetMap's own embed: no key, no account, no library. Without the script, the list
+   simply shows, hours and directions included.
+   Everything is tuned with the --kz-store-locator-* variables. */
+.kodza-store-locator {
+  --kz-store-locator-bg: var(--kz-color-paper, #ffffff);
+  --kz-store-locator-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-store-locator-ink: var(--kz-color-accent, var(--kz-store-locator-fg)); /* the chosen filter, Near me, the pin */
+  --kz-store-locator-on-ink: var(--kz-color-on-accent, var(--kz-store-locator-bg));
+  --kz-store-locator-muted: color-mix(in srgb, var(--kz-store-locator-fg) 62%, transparent);
+  --kz-store-locator-border: color-mix(in srgb, var(--kz-store-locator-fg) 10%, transparent);
+  --kz-store-locator-highlight: color-mix(in srgb, var(--kz-store-locator-fg) 6%, transparent); /* under the chosen place */
+  --kz-store-locator-map-bg: color-mix(in srgb, var(--kz-store-locator-fg) 6%, var(--kz-store-locator-bg)); /* while the map loads */
+  --kz-store-locator-map-filter: grayscale(1) contrast(1.05); /* "none" for the map in its own colours */
+  --kz-store-locator-height: 600px; /* the list and the map side by side */
+  --kz-store-locator-sticky-top: 8px; /* on a narrow screen the map stays in view over the list: the height of a fixed header goes here */
+  --kz-store-locator-mono: var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  --kz-store-locator-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  border-radius: calc(16px * var(--kz-radius-scale, 1));
+  background: var(--kz-store-locator-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-store-locator-border);
+  color: var(--kz-store-locator-fg);
+}
+
+.kodza-store-locator.is-ready {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  height: var(--kz-store-locator-height);
+}
+
+/* Set by the script under 720 px: the map first, the whole list under it */
+.kodza-store-locator.is-ready.is-narrow {
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+}
+
+.kodza-store-locator__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: 28px 14px 14px;
+}
+
+.kodza-store-locator__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title near"
+    "count near";
+  align-items: center;
+  column-gap: 16px;
+  padding: 0 14px;
+}
+
+.kodza-store-locator__title {
+  grid-area: title;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.kodza-store-locator__count,
+.kodza-store-locator__distance,
+.kodza-store-locator__tags,
+.kodza-store-locator__caption-hours,
+.kodza-store-locator__credit {
+  font-family: var(--kz-font-label, var(--kz-store-locator-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+}
+
+.kodza-store-locator__count {
+  grid-area: count;
+  margin: 2px 0 0;
+  color: var(--kz-store-locator-muted);
+}
+
+/* A word the script changes: the old one and the new one share a cell while they roll */
+.kodza-store-locator__roll {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.kodza-store-locator__word {
+  grid-area: 1 / 1;
+  justify-self: start;
+  white-space: nowrap;
+}
+
+.kodza-store-locator__near {
+  display: inline-flex;
+  grid-area: near;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px 0 13px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-store-locator-ink);
+  color: var(--kz-store-locator-on-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-store-locator__near svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-store-locator-ease);
+}
+
+/* Room for the descenders, which a one-line box would cut while the word rolls */
+.kodza-store-locator__near .kodza-store-locator__roll {
+  padding: 0.25em 0;
+}
+
+.kodza-store-locator__near[aria-busy="true"] {
+  cursor: progress;
+}
+
+.kodza-store-locator__near[aria-busy="true"] svg {
+  animation: kodza-store-locator-seek calc(1.2s * var(--kz-motion-scale, 1)) ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .kodza-store-locator__near:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+.kodza-store-locator__near:focus-visible {
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: 2px;
+}
+
+@keyframes kodza-store-locator-seek {
+  50% {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* The filters: one ink pill slides from one to the next, and the label under it turns to the
+   paper colour exactly at its edges (a second row of labels, cut to the same shape) */
+.kodza-store-locator__pills {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: calc(100% - 28px);
+  margin: 0 14px;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: var(--kz-radius-pill, 999px);
+  box-shadow: inset 0 0 0 1px var(--kz-store-locator-border);
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--kz-fade-left, 0px), #000 calc(100% - var(--kz-fade-right, 0px)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--kz-fade-left, 0px), #000 calc(100% - var(--kz-fade-right, 0px)), transparent);
+}
+
+.kodza-store-locator__indicator,
+.kodza-store-locator__mirror {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  width: var(--kz-ind-w, 100%);
+  border-radius: var(--kz-radius-pill, 999px);
+  clip-path: inset(4px var(--kz-ind-r, 100%) 4px var(--kz-ind-l, 0) round var(--kz-radius-pill, 999px));
+  pointer-events: none;
+}
+
+.kodza-store-locator__indicator {
+  background: var(--kz-store-locator-ink);
+}
+
+.kodza-store-locator__mirror {
+  display: flex;
+  padding: 4px;
+  color: var(--kz-store-locator-on-ink);
+}
+
+.kodza-store-locator.is-live .kodza-store-locator__indicator,
+.kodza-store-locator.is-live .kodza-store-locator__mirror {
+  transition: clip-path calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-store-locator-ease);
+}
+
+.kodza-store-locator__pill,
+.kodza-store-locator__ghost {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+}
+
+.kodza-store-locator__pill {
+  position: relative;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: none;
+  color: var(--kz-store-locator-muted);
+  cursor: pointer;
+  transition: color calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-store-locator__pill[aria-pressed="true"] {
+  color: var(--kz-store-locator-fg);
+}
+
+@media (hover: hover) {
+  .kodza-store-locator__pill:hover {
+    color: var(--kz-store-locator-fg);
+  }
+}
+
+.kodza-store-locator__pill:focus-visible {
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: -2px;
+}
+
+/* Made by the script around the list: it scrolls beside the map, and carries the highlight */
+.kodza-store-locator__scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--kz-store-locator-border) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--kz-fade-top, 0px), #000 calc(100% - var(--kz-fade, 0px)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--kz-fade-top, 0px), #000 calc(100% - var(--kz-fade, 0px)), transparent);
+}
+
+.kodza-store-locator.is-narrow .kodza-store-locator__scroll {
+  flex: none;
+  overflow: visible;
+}
+
+/* While its height follows a filter, on a narrow screen */
+.kodza-store-locator__scroll.is-moving {
+  overflow: hidden;
+}
+
+.kodza-store-locator__highlight {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--kz-hl-full, 100%);
+  background: var(--kz-store-locator-highlight);
+  opacity: 0;
+  clip-path: inset(var(--kz-hl-t, 0) 0 var(--kz-hl-b, 100%) 0 round calc(12px * var(--kz-radius-scale, 1)));
+  pointer-events: none;
+}
+
+.kodza-store-locator__highlight.is-on {
+  opacity: 1;
+}
+
+.kodza-store-locator.is-live .kodza-store-locator__highlight {
+  transition:
+    clip-path calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-store-locator-ease),
+    opacity calc(0.3s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-store-locator__list {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-store-locator__place {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name distance"
+    "address address"
+    "hours link"
+    "tags tags";
+  align-items: baseline;
+  column-gap: 16px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px;
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-store-locator__place[hidden] {
+  display: none;
+}
+
+/* A line a filter sends away fades out where it was, out of the flow: the others are already
+   gliding to their new place */
+.kodza-store-locator__place.is-leaving {
+  position: absolute;
+  top: var(--kz-leave-top, 0);
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .kodza-store-locator.is-ready .kodza-store-locator__place:hover {
+    background: color-mix(in srgb, var(--kz-store-locator-fg) 3%, transparent);
+  }
+}
+
+.kodza-store-locator__name {
+  grid-area: name;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+/* The name becomes a button that covers its whole line: the place is picked from anywhere on it */
+.kodza-store-locator__pick {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kodza-store-locator__pick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+}
+
+.kodza-store-locator__pick:focus-visible {
+  outline: none;
+}
+
+.kodza-store-locator__pick:focus-visible::after {
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: -2px;
+}
+
+.kodza-store-locator__distance {
+  grid-area: distance;
+  color: var(--kz-store-locator-muted);
+}
+
+.kodza-store-locator__address,
+.kodza-store-locator__hours,
+.kodza-store-locator__status {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kodza-store-locator__address {
+  grid-area: address;
+  color: var(--kz-store-locator-muted);
+  text-wrap: pretty;
+}
+
+.kodza-store-locator__hours {
+  grid-area: hours;
+  color: var(--kz-store-locator-muted);
+}
+
+/* With the script, the line says "Open" or "Closed" where the hours were; the written hours move
+   to the map's caption, and stay in the line for screen readers */
+.kodza-store-locator.is-ready .kodza-store-locator__place.has-status .kodza-store-locator__hours {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kodza-store-locator__status {
+  display: flex;
+  grid-area: hours;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Open or closed is told by the shape as well: a full dot, or a ring */
+.kodza-store-locator__dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--kz-store-locator-muted);
+  transition:
+    background-color calc(0.3s * var(--kz-motion-scale, 1)) ease,
+    box-shadow calc(0.3s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-store-locator__place.is-open .kodza-store-locator__dot {
+  background: var(--kz-store-locator-fg);
+  box-shadow: inset 0 0 0 1.5px var(--kz-store-locator-fg);
+}
+
+.kodza-store-locator__place:not(.is-open) .kodza-store-locator__status {
+  color: var(--kz-store-locator-muted);
+}
+
+.kodza-store-locator__link {
+  position: relative;
+  z-index: 1;
+  grid-area: link;
+  justify-self: end;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  line-height: var(--kz-font-label-leading, 1.5);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--kz-store-locator-fg) 30%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-store-locator__link:hover {
+    text-decoration-color: var(--kz-store-locator-fg);
+  }
+}
+
+.kodza-store-locator__link:focus-visible {
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: 3px;
+}
+
+.kodza-store-locator__tags {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: tags;
+  gap: 2px 0;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--kz-store-locator-muted);
+  list-style: none;
+}
+
+.kodza-store-locator__tag {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-store-locator__tag + .kodza-store-locator__tag::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  margin: 0 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.kodza-store-locator__empty {
+  margin: 0;
+  padding: 14px;
+  color: var(--kz-store-locator-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.kodza-store-locator__empty[hidden] {
+  display: none;
+}
+
+.kodza-store-locator__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The map, made by the script. It is a picture of the place, not a map to drive: it takes no
+   click and no wheel, so the page scrolls over it */
+.kodza-store-locator__map {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 8px;
+  overflow: hidden;
+  border-radius: calc(8px * var(--kz-radius-scale, 1));
+  background: var(--kz-store-locator-map-bg);
+}
+
+/* On a narrow screen the map stays in view while the list passes under it; the ring of paper
+   around it hides the lines in its margin */
+.kodza-store-locator.is-narrow .kodza-store-locator__map {
+  position: sticky;
+  top: var(--kz-store-locator-sticky-top);
+  z-index: 2;
+  order: -1;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 0;
+  box-shadow: 0 0 0 8px var(--kz-store-locator-bg);
+}
+
+.kodza-store-locator__tiles,
+.kodza-store-locator__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.kodza-store-locator__tiles {
+  filter: var(--kz-store-locator-map-filter);
+  pointer-events: none;
+}
+
+.kodza-store-locator__layer {
+  overflow: hidden;
+  background: var(--kz-store-locator-map-bg);
+}
+
+/* Larger than its layer on every side: the embed's own buttons and credit line fall outside,
+   and the place stays in the middle */
+.kodza-store-locator__frame {
+  position: absolute;
+  top: -60px;
+  left: -60px;
+  width: calc(100% + 120px);
+  height: calc(100% + 120px);
+  border: 0;
+}
+
+.kodza-store-locator__pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  color: var(--kz-store-locator-ink);
+  pointer-events: none;
+}
+
+/* A place without coordinates has no map: no pin either */
+.kodza-store-locator__map.is-lost .kodza-store-locator__pin {
+  opacity: 0;
+}
+
+.kodza-store-locator__marker {
+  position: absolute;
+  bottom: 0;
+  left: -15px;
+  width: 30px;
+  height: 38px;
+  overflow: visible;
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-store-locator-ease);
+}
+
+.kodza-store-locator__marker circle {
+  fill: var(--kz-store-locator-on-ink);
+}
+
+.kodza-store-locator__shadow {
+  position: absolute;
+  top: -3px;
+  left: -8px;
+  width: 16px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.32);
+  transition:
+    transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-store-locator-ease),
+    opacity calc(0.5s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-store-locator__ring {
+  position: absolute;
+  top: -28px;
+  left: -28px;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* While the next map loads, the pin is in the air */
+.kodza-store-locator__map.is-loading .kodza-store-locator__marker {
+  transform: translateY(-14px);
+}
+
+.kodza-store-locator__map.is-loading .kodza-store-locator__shadow {
+  opacity: 0.5;
+  transform: scale(0.6);
+}
+
+.kodza-store-locator__caption {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: grid;
+  gap: 2px;
+  box-sizing: border-box;
+  max-width: calc(100% - 24px);
+  padding: 12px 16px;
+  overflow: hidden;
+  border-radius: calc(10px * var(--kz-radius-scale, 1));
+  background: var(--kz-store-locator-bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.kodza-store-locator__caption-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.kodza-store-locator__caption-hours {
+  color: var(--kz-store-locator-muted);
+}
+
+/* On a narrow screen the map is small: the caption keeps the name, the hours are in the list */
+.kodza-store-locator.is-narrow .kodza-store-locator__caption {
+  bottom: 8px;
+  left: 8px;
+  padding: 8px 12px;
+}
+
+.kodza-store-locator.is-narrow .kodza-store-locator__caption-hours {
+  display: none;
+}
+
+.kodza-store-locator__credit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-store-locator-bg);
+  color: var(--kz-store-locator-muted);
+  text-decoration: none;
+  transition: color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-store-locator__credit:hover {
+    color: var(--kz-store-locator-fg);
+  }
+}
+
+.kodza-store-locator__credit:focus-visible {
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: 2px;
+}
+
+/* Without the script: the places in two columns when there is room */
+@media (min-width: 720px) {
+  .kodza-store-locator:not(.is-ready) .kodza-store-locator__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-store-locator *,
+  .kodza-store-locator *::before,
+  .kodza-store-locator *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Theming example — on a dark background:
+.dark-section .kodza-store-locator {
+  --kz-store-locator-bg: #161616;
+  --kz-store-locator-fg: #f2f2f0;
+  --kz-store-locator-on-ink: #0a0a0a;
+  --kz-store-locator-map-filter: grayscale(1) invert(1) brightness(1.8) contrast(0.92);
+}
+*/
+
+/* kodza-guard 24e809f88eb9 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-store-locator__head):not(#_),
+:where(.kodza-store-locator__title):not(#_),
+:where(.kodza-store-locator__count):not(#_),
+:where(.kodza-store-locator__list):not(#_),
+:where(.kodza-store-locator__name):not(#_),
+:where(.kodza-store-locator__address):not(#_),
+:where(.kodza-store-locator__tags):not(#_),
+:where(.kodza-store-locator__tag):not(#_),
+:where(.kodza-store-locator__empty):not(#_),
+:where(.kodza-store-locator__live):not(#_),
+:where(.kodza-store-locator__frame):not(#_) {
+  transition-duration: revert;
+}
+
+:where(.kodza-store-locator__near):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+  transition-duration: revert;
+}
+
+:where(.kodza-store-locator__pill):not(#_),
+:where(.kodza-store-locator__credit):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-store-locator__place):not(#_) {
+  background-color: revert;
+  background-image: revert;
+}
+
+:where(.kodza-store-locator__pick):not(#_) {
+  outline: revert;
+  transition-duration: revert;
+}
+
+:where(.kodza-store-locator__hours):not(#_) {
+  position: revert;
+  transition-duration: revert;
+}
+
+:where(.kodza-store-locator__status):not(#_) {
+  color: revert;
+  transition-duration: revert;
+}
+
+:where(.kodza-store-locator__link):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-store-locator__empty):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-store-locator__empty):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-store-locator__head:not(#_) {
+  border: revert;
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__title:not(#_),
+.kodza-store-locator__name:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__count:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__roll:not(#_),
+.kodza-store-locator__word:not(#_),
+.kodza-store-locator__scroll:not(#_),
+.kodza-store-locator__highlight:not(#_),
+.kodza-store-locator__distance:not(#_),
+.kodza-store-locator__map:not(#_),
+.kodza-store-locator__tiles:not(#_),
+.kodza-store-locator__layer:not(#_),
+.kodza-store-locator__pin:not(#_),
+.kodza-store-locator__shadow:not(#_),
+.kodza-store-locator__caption-name:not(#_),
+.kodza-store-locator__caption-hours:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-store-locator__near:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+  min-height: revert;
+}
+
+.kodza-store-locator__pill:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-store-locator__list:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__place:not(#_) {
+  border: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-store-locator__pick:not(#_) {
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-store-locator__address:not(#_),
+.kodza-store-locator__status:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__hours:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__tags:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__tag:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__link:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-store-locator__empty:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__live:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__frame:not(#_) {
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-store-locator__marker:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-store-locator__credit:not(#_) {
+  border: revert;
+  margin: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-store-locator__near svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-store-locator__title:not(#_):where(:not([hidden])),
+.kodza-store-locator__count:not(#_):where(:not([hidden])),
+.kodza-store-locator__name:not(#_):where(:not([hidden])),
+.kodza-store-locator__pick:not(#_):where(:not([hidden])),
+.kodza-store-locator__address:not(#_):where(:not([hidden])),
+.kodza-store-locator__hours:not(#_):where(:not([hidden])),
+.kodza-store-locator__link:not(#_):where(:not([hidden])),
+.kodza-store-locator__live:not(#_):where(:not([hidden])),
+.kodza-store-locator__frame:not(#_):where(:not([hidden])),
+.kodza-store-locator__marker:not(#_):where(:not([hidden])),
+.kodza-store-locator__credit:not(#_):where(:not([hidden])),
+.kodza-store-locator__near svg:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-store-locator__title:not(#_):where([hidden]),
+.kodza-store-locator__count:not(#_):where([hidden]),
+.kodza-store-locator__name:not(#_):where([hidden]),
+.kodza-store-locator__pick:not(#_):where([hidden]),
+.kodza-store-locator__address:not(#_):where([hidden]),
+.kodza-store-locator__hours:not(#_):where([hidden]),
+.kodza-store-locator__link:not(#_):where([hidden]),
+.kodza-store-locator__live:not(#_):where([hidden]),
+.kodza-store-locator__frame:not(#_):where([hidden]),
+.kodza-store-locator__marker:not(#_):where([hidden]),
+.kodza-store-locator__credit:not(#_):where([hidden]),
+.kodza-store-locator__near svg:where(:not([class*="kodza-"])):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-store-locator__pick:not(#_)::after,
+.kodza-store-locator__tag:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-store-locator__head:not(#_) {
+  display: grid;
+  padding: 0 14px;
+}
+
+.kodza-store-locator__title:not(#_) {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.kodza-store-locator__count:not(#_),
+.kodza-store-locator__tags:not(#_),
+.kodza-store-locator__credit:not(#_) {
+  font-family: var(--kz-font-label, var(--kz-store-locator-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+}
+
+.kodza-store-locator__count:not(#_) {
+  margin: 2px 0 0;
+  color: var(--kz-store-locator-muted);
+}
+
+.kodza-store-locator__near:not(#_) {
+  display: inline-flex;
+  grid-area: near;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px 0 13px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-store-locator-ink);
+  color: var(--kz-store-locator-on-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-store-locator__near svg:not(#_) {
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-store-locator-ease);
+}
+
+.kodza-store-locator__near[aria-busy="true"]:not(#_) {
+  cursor: progress;
+}
+
+.kodza-store-locator__near[aria-busy="true"] svg:not(#_) {
+  animation: kodza-store-locator-seek calc(1.2s * var(--kz-motion-scale, 1)) ease-in-out infinite;
+}
+
+.kodza-store-locator__near:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: 2px;
+}
+
+.kodza-store-locator.is-live .kodza-store-locator__indicator:not(#_),
+.kodza-store-locator.is-live .kodza-store-locator__mirror:not(#_) {
+  transition: clip-path calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-store-locator-ease);
+}
+
+.kodza-store-locator__pill:not(#_) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+}
+
+.kodza-store-locator__pill:not(#_) {
+  position: relative;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: none;
+  color: var(--kz-store-locator-muted);
+  cursor: pointer;
+  transition: color calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-store-locator__pill[aria-pressed="true"]:not(#_) {
+  color: var(--kz-store-locator-fg);
+}
+
+@media (hover: hover) {
+  .kodza-store-locator__pill:hover:not(#_) {
+    color: var(--kz-store-locator-fg);
+  }
+}
+
+.kodza-store-locator__pill:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: -2px;
+}
+
+.kodza-store-locator.is-live .kodza-store-locator__highlight:not(#_) {
+  transition: clip-path calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-store-locator-ease),
+    opacity calc(0.3s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-store-locator__list:not(#_) {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-store-locator__place:not(#_) {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px;
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-store-locator__place[hidden]:not(#_) {
+  display: none;
+}
+
+.kodza-store-locator__place.is-leaving:not(#_) {
+  position: absolute;
+}
+
+@media (hover: hover) {
+  .kodza-store-locator.is-ready .kodza-store-locator__place:hover:not(#_) {
+    background: color-mix(in srgb, var(--kz-store-locator-fg) 3%, transparent);
+  }
+}
+
+.kodza-store-locator__name:not(#_) {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.kodza-store-locator__pick:not(#_) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kodza-store-locator__pick:not(#_)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+}
+
+.kodza-store-locator__pick:focus-visible:not(#_) {
+  outline: none;
+}
+
+.kodza-store-locator__pick:focus-visible:not(#_)::after {
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: -2px;
+}
+
+.kodza-store-locator__address:not(#_),
+.kodza-store-locator__hours:not(#_),
+.kodza-store-locator__status:not(#_) {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kodza-store-locator__address:not(#_) {
+  color: var(--kz-store-locator-muted);
+}
+
+.kodza-store-locator__hours:not(#_) {
+  color: var(--kz-store-locator-muted);
+}
+
+.kodza-store-locator.is-ready .kodza-store-locator__place.has-status .kodza-store-locator__hours:not(#_) {
+  position: absolute;
+}
+
+.kodza-store-locator__status:not(#_) {
+  display: flex;
+}
+
+.kodza-store-locator__place:not(.is-open) .kodza-store-locator__status:not(#_) {
+  color: var(--kz-store-locator-muted);
+}
+
+.kodza-store-locator__link:not(#_) {
+  position: relative;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  line-height: var(--kz-font-label-leading, 1.5);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--kz-store-locator-fg) 30%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-store-locator__link:hover:not(#_) {
+    text-decoration-color: var(--kz-store-locator-fg);
+  }
+}
+
+.kodza-store-locator__link:focus-visible:not(#_) {
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: 3px;
+}
+
+.kodza-store-locator__tags:not(#_) {
+  display: flex;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--kz-store-locator-muted);
+  list-style: none;
+}
+
+.kodza-store-locator__tag:not(#_) {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-store-locator__empty:not(#_) {
+  margin: 0;
+  padding: 14px;
+  color: var(--kz-store-locator-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.kodza-store-locator__empty[hidden]:not(#_) {
+  display: none;
+}
+
+.kodza-store-locator__live:not(#_) {
+  position: absolute;
+}
+
+.kodza-store-locator__frame:not(#_) {
+  position: absolute;
+  border: 0;
+}
+
+.kodza-store-locator__marker:not(#_) {
+  position: absolute;
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-store-locator-ease);
+}
+
+.kodza-store-locator__credit:not(#_) {
+  position: absolute;
+  padding: 3px 8px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-store-locator-bg);
+  color: var(--kz-store-locator-muted);
+  text-decoration: none;
+  transition: color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-store-locator__credit:hover:not(#_) {
+    color: var(--kz-store-locator-fg);
+  }
+}
+
+.kodza-store-locator__credit:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-store-locator-fg);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-store-locator *:not(#_),
+  .kodza-store-locator *:not(#_)::before,
+  .kodza-store-locator *:not(#_)::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
