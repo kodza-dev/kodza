@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 296. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 298. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-296 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+298 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -259,7 +259,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Cards</b> · 9</summary>
+<summary><b>Cards</b> · 10</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -268,6 +268,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Expandable Card](components/expandable-card/) | A row of cards where one is always open: click another and it widens while the others step back. Stacked on small screens. | [Demo](https://kodza.dev/components/expandable-card/) |
 | [Flip Card](components/flip-card/) | A two-sided card you take by an edge: it turns over from the side under the mouse, and the face that arrives lays its lines down one by one from behind a mask. Click or hover, reversible mid-turn. | [Demo](https://kodza.dev/components/flip-card/) |
 | [Listing Card](components/listing-card/) | A rental or property card: each photo sweeps over the last one with a slight depth, under the finger too, the dots stretch to the new photo, and the heart fills with ink and says Saved. | [Demo](https://kodza.dev/components/listing-card/) |
+| [Lookbook Card](components/lookbook-card/) | A photo card with its spec sheet behind: on hover, focus or tap the photo pulls up along a straight edge, with a little parallax, and the lines rise from their masks. | [Demo](https://kodza.dev/components/lookbook-card/) |
 | [Pricing Plans](components/pricing-plans/) | Three plans in one block, the featured one inked and lifted out. Switch to yearly and only the digits that change roll to their new value. | [Demo](https://kodza.dev/components/pricing-plans/) |
 | [Profile Card](components/profile-card/) | A person you can reach: portrait, role, the time where they are rolling on the minute, whether they take calls now, real links, and Save contact writing a .vcf with the photo. Author box variant. | [Demo](https://kodza.dev/components/profile-card/) |
 | [Stack Cards](components/stack-cards/) | A pile of cards you throw: the top one leaves on the side you threw it, turned by your speed, and slides back under while the others step forward. Prev, Next, arrow keys and a rolling counter. | [Demo](https://kodza.dev/components/stack-cards/) |
@@ -330,7 +331,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Image effects</b> · 9</summary>
+<summary><b>Image effects</b> · 10</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -343,6 +344,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Make Way Grid](components/make-way-grid/) | A grid of pictures where the one you click takes two by two cells and the others slide out of its way, then its caption card unfolds from the name pill. Two columns in narrow containers. | [Demo](https://kodza.dev/components/make-way-grid/) |
 | [Pixel Reveal](components/pixel-reveal/) | Lazy images come into focus: a flat placeholder holds their place, then the decoded image is drawn on a canvas in four pixel steps before turning sharp. Cached images show at once. | [Demo](https://kodza.dev/components/pixel-reveal/) |
 | [Progressive Blur](components/progressive-blur/) | A blur that builds up toward an edge with no hard line, eight backdrop-filter layers deep. Under a photo caption, under a bar on top of a list, at the bottom of what scrolls. CSS only. | [Demo](https://kodza.dev/components/progressive-blur/) |
+| [Scroll Bend](components/scroll-bend/) | A picture that bends with the speed of the scroll, like a sheet of paper: its middle rises, its corners hold, and at rest it lies flat. Native WebGL, drawn from the real img. | [Demo](https://kodza.dev/components/scroll-bend/) |
 
 </details>
 

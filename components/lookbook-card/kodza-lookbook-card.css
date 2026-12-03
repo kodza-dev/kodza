@@ -1,0 +1,648 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Lookbook Card
+   A photo card with its spec sheet behind the photo. On hover, focus or tap, the photo pulls up out
+   of the way along one straight edge, drifting up a little as it goes (parallax), and uncovers the
+   sheet on an ink ground. Then the lines rise from their masks, each one as the edge passes it:
+   the figures first, the label last. Escape puts the photo back.
+   The card is focusable (tabindex="0"): everything on the sheet is in the markup, so a screen reader
+   reads it all, open or not. The photo can be any size, it is cropped to the card.
+   Variants: (default) a 4:5 card, the photo pulls up; --wide, a 3:2 card whose photo pulls to the
+   left, the sheet on its right (a 4:5 card again below 560 px wide).
+   Everything is tuned with the --kz-lookbook-card-* variables. */
+.kodza-lookbook-card {
+  --kz-lookbook-card-bg: var(--kz-color-ink, #0a0a0a); /* the sheet's ground */
+  --kz-lookbook-card-fg: var(--kz-color-paper, #ffffff); /* its text */
+  --kz-lookbook-card-muted: color-mix(in srgb, var(--kz-lookbook-card-fg) 70%, transparent);
+  --kz-lookbook-card-rule: color-mix(in srgb, var(--kz-lookbook-card-fg) 18%, transparent);
+  --kz-lookbook-card-border: transparent;
+  --kz-lookbook-card-ring: var(--kz-color-ink, #0a0a0a); /* the keyboard focus ring */
+  --kz-lookbook-card-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-lookbook-card-pad: 24px;
+  --kz-lookbook-card-ratio: 4 / 5;
+  --kz-lookbook-card-sheet: 60%; /* the share of the card the photo gives up (more if the text needs it) */
+  --kz-lookbook-card-sheet-wide: 50%; /* the same, on a --wide card */
+  --kz-lookbook-card-drift: 14%; /* how far the photo rises as it pulls up */
+  --kz-lookbook-card-open: calc(0.85s * var(--kz-motion-scale, 1)); /* the photo pulling up */
+  --kz-lookbook-card-close: calc(0.6s * var(--kz-motion-scale, 1)); /* and coming back */
+  --kz-lookbook-card-after: calc(0.2s * var(--kz-motion-scale, 1)); /* the first line waits for the edge */
+  --kz-lookbook-card-stagger: calc(0.11s * var(--kz-motion-scale, 1)); /* then one line every */
+  --kz-lookbook-card-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --kz-lookbook-card-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --kz-lookbook-card-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+
+  position: relative;
+  display: block;
+  border-radius: var(--kz-lookbook-card-radius);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-lookbook-card:focus {
+  outline: none;
+}
+
+.kodza-lookbook-card:focus-visible {
+  outline: 2px solid var(--kz-lookbook-card-ring);
+  outline-offset: 3px;
+}
+
+.kodza-lookbook-card__frame {
+  position: relative;
+  margin: 0;
+  aspect-ratio: var(--kz-lookbook-card-ratio);
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--kz-lookbook-card-bg);
+  color: var(--kz-lookbook-card-fg);
+  isolation: isolate;
+}
+
+.kodza-lookbook-card__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--kz-lookbook-card-border);
+  pointer-events: none;
+}
+
+/* The photo is cut by a straight edge (clip-path), and the picture inside drifts up behind it */
+.kodza-lookbook-card__media {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--kz-lookbook-card-close) var(--kz-lookbook-card-ease);
+}
+
+.kodza-lookbook-card__image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  transform-origin: 50% 0;
+  transition: transform calc(1s * var(--kz-motion-scale, 1)) var(--kz-lookbook-card-ease-out);
+}
+
+.kodza-lookbook-card__sheet {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: var(--kz-lookbook-card-sheet);
+  max-height: 100%;
+  padding: var(--kz-lookbook-card-pad);
+  pointer-events: none;
+}
+
+/* Each line rises from behind its own mask */
+.kodza-lookbook-card__line {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.kodza-lookbook-card__line > * {
+  transform: translateY(105%);
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.kodza-lookbook-card__line:last-child {
+  margin-top: 8px;
+}
+
+/* The edge passes the bottom line first: the figures rise first, the label last */
+.kodza-lookbook-card__line:nth-last-child(2) { --kz-lookbook-card-i: 1; }
+.kodza-lookbook-card__line:nth-last-child(3) { --kz-lookbook-card-i: 2; }
+.kodza-lookbook-card__line:nth-last-child(4) { --kz-lookbook-card-i: 3; }
+.kodza-lookbook-card__line:nth-last-child(5) { --kz-lookbook-card-i: 4; }
+.kodza-lookbook-card__line:nth-last-child(6) { --kz-lookbook-card-i: 5; }
+
+.kodza-lookbook-card.is-open .kodza-lookbook-card__media,
+.kodza-lookbook-card:not(.is-ready):focus-within .kodza-lookbook-card__media {
+  clip-path: inset(0 0 var(--kz-lookbook-card-cut, var(--kz-lookbook-card-sheet)) 0);
+  transition-duration: var(--kz-lookbook-card-open);
+}
+
+.kodza-lookbook-card.is-open .kodza-lookbook-card__image,
+.kodza-lookbook-card:not(.is-ready):focus-within .kodza-lookbook-card__image {
+  transform: translateY(calc(var(--kz-lookbook-card-drift) * -1)) scale(1.04);
+}
+
+.kodza-lookbook-card.is-open .kodza-lookbook-card__sheet,
+.kodza-lookbook-card:not(.is-ready):focus-within .kodza-lookbook-card__sheet {
+  pointer-events: auto;
+}
+
+.kodza-lookbook-card.is-open .kodza-lookbook-card__line > *,
+.kodza-lookbook-card:not(.is-ready):focus-within .kodza-lookbook-card__line > * {
+  transform: none;
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) var(--kz-lookbook-card-ease-out)
+    calc(var(--kz-lookbook-card-after) + var(--kz-lookbook-card-i, 0) * var(--kz-lookbook-card-stagger));
+}
+
+.kodza-lookbook-card__meta,
+.kodza-lookbook-card__facts dt {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-lookbook-card-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-lookbook-card-muted);
+}
+
+.kodza-lookbook-card__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(22px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.2;
+  letter-spacing: var(--kz-font-display-tracking, -0.02em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: inherit;
+  text-wrap: balance;
+}
+
+.kodza-lookbook-card__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--kz-lookbook-card-muted);
+  text-wrap: pretty;
+}
+
+.kodza-lookbook-card__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--kz-lookbook-card-rule);
+}
+
+.kodza-lookbook-card__facts div {
+  min-width: 0;
+}
+
+.kodza-lookbook-card__facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --wide: a 3:2 card, the photo pulls to the left and the sheet stands on its right */
+.kodza-lookbook-card--wide {
+  container-type: inline-size;
+  width: 100%;
+}
+
+@container (min-width: 560px) {
+  .kodza-lookbook-card--wide .kodza-lookbook-card__frame {
+    --kz-lookbook-card-ratio: 3 / 2;
+    --kz-lookbook-card-sheet: var(--kz-lookbook-card-sheet-wide);
+  }
+
+  .kodza-lookbook-card--wide .kodza-lookbook-card__image {
+    transform-origin: 0 50%;
+  }
+
+  .kodza-lookbook-card--wide .kodza-lookbook-card__sheet {
+    inset: 0 0 0 auto;
+    width: var(--kz-lookbook-card-sheet);
+    min-height: 0;
+  }
+
+  /* Here the edge passes every line at once, as it crosses their left side: they rise top down */
+  .kodza-lookbook-card--wide .kodza-lookbook-card__line { --kz-lookbook-card-i: 0; }
+  .kodza-lookbook-card--wide .kodza-lookbook-card__line:nth-child(2) { --kz-lookbook-card-i: 1; }
+  .kodza-lookbook-card--wide .kodza-lookbook-card__line:nth-child(3) { --kz-lookbook-card-i: 2; }
+  .kodza-lookbook-card--wide .kodza-lookbook-card__line:nth-child(4) { --kz-lookbook-card-i: 3; }
+  .kodza-lookbook-card--wide .kodza-lookbook-card__line:nth-child(5) { --kz-lookbook-card-i: 4; }
+
+  .kodza-lookbook-card--wide .kodza-lookbook-card__sheet {
+    --kz-lookbook-card-after: calc(0.5s * var(--kz-motion-scale, 1));
+    --kz-lookbook-card-stagger: calc(0.06s * var(--kz-motion-scale, 1));
+  }
+
+  .kodza-lookbook-card--wide.is-open .kodza-lookbook-card__media,
+  .kodza-lookbook-card--wide:not(.is-ready):focus-within .kodza-lookbook-card__media {
+    clip-path: inset(0 var(--kz-lookbook-card-sheet) 0 0);
+  }
+
+  .kodza-lookbook-card--wide.is-open .kodza-lookbook-card__image,
+  .kodza-lookbook-card--wide:not(.is-ready):focus-within .kodza-lookbook-card__image {
+    transform: translateX(calc(var(--kz-lookbook-card-drift) * -1)) scale(1.04);
+  }
+}
+
+/* Without motion the photo and the sheet swap in place */
+.kodza-lookbook-card.is-still .kodza-lookbook-card__media,
+.kodza-lookbook-card.is-still .kodza-lookbook-card__image,
+.kodza-lookbook-card.is-still .kodza-lookbook-card__line > * {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-lookbook-card__media,
+  .kodza-lookbook-card__image,
+  .kodza-lookbook-card__line > * {
+    transition: none !important;
+  }
+}
+
+/* kodza-guard 87ef1b6023b4 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-lookbook-card):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-lookbook-card:not(#_) {
+  box-sizing: revert;
+  box-shadow: revert;
+}
+
+.kodza-lookbook-card__frame:not(#_) {
+  border: revert;
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lookbook-card__media:not(#_),
+.kodza-lookbook-card__line:not(#_),
+.kodza-lookbook-card__facts div:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lookbook-card__facts :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-lookbook-card__image:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lookbook-card__sheet:not(#_) {
+  border: revert;
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lookbook-card__meta:not(#_),
+.kodza-lookbook-card__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lookbook-card__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lookbook-card__facts:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lookbook-card__facts dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lookbook-card__facts :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lookbook-card__facts dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lookbook-card__facts :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lookbook-card__frame:not(#_):where(:not([hidden])),
+.kodza-lookbook-card__meta:not(#_):where(:not([hidden])),
+.kodza-lookbook-card__title:not(#_):where(:not([hidden])),
+.kodza-lookbook-card__text:not(#_):where(:not([hidden])),
+.kodza-lookbook-card__facts dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lookbook-card__facts :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-lookbook-card__facts dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lookbook-card__facts :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-lookbook-card__frame:not(#_):where([hidden]),
+.kodza-lookbook-card__meta:not(#_):where([hidden]),
+.kodza-lookbook-card__title:not(#_):where([hidden]),
+.kodza-lookbook-card__text:not(#_):where([hidden]),
+.kodza-lookbook-card__facts dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lookbook-card__facts :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-lookbook-card__facts dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lookbook-card__facts :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-lookbook-card__frame:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-lookbook-card:focus:not(#_) {
+  outline: none;
+}
+
+.kodza-lookbook-card:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-lookbook-card-ring);
+  outline-offset: 3px;
+}
+
+.kodza-lookbook-card__frame:not(#_) {
+  position: relative;
+  margin: 0;
+  border-radius: inherit;
+  background: var(--kz-lookbook-card-bg);
+  color: var(--kz-lookbook-card-fg);
+}
+
+.kodza-lookbook-card__image:not(#_) {
+  display: block;
+  max-width: none;
+  margin: 0;
+  transition: transform calc(1s * var(--kz-motion-scale, 1)) var(--kz-lookbook-card-ease-out);
+}
+
+.kodza-lookbook-card__sheet:not(#_) {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  max-height: 100%;
+  padding: var(--kz-lookbook-card-pad);
+}
+
+.kodza-lookbook-card__line > *:not(#_) {
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.kodza-lookbook-card.is-open .kodza-lookbook-card__line > *:not(#_),
+.kodza-lookbook-card:not(.is-ready):focus-within .kodza-lookbook-card__line > *:not(#_) {
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) var(--kz-lookbook-card-ease-out)
+    calc(var(--kz-lookbook-card-after) + var(--kz-lookbook-card-i, 0) * var(--kz-lookbook-card-stagger));
+}
+
+.kodza-lookbook-card__meta:not(#_),
+.kodza-lookbook-card__facts dt:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-lookbook-card-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-lookbook-card-muted);
+}
+
+.kodza-lookbook-card__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(22px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.2;
+  letter-spacing: var(--kz-font-display-tracking, -0.02em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: inherit;
+}
+
+.kodza-lookbook-card__text:not(#_) {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--kz-lookbook-card-muted);
+}
+
+.kodza-lookbook-card__facts:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--kz-lookbook-card-rule);
+}
+
+.kodza-lookbook-card__facts dd:not(#_) {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.kodza-lookbook-card.is-still .kodza-lookbook-card__image:not(#_),
+.kodza-lookbook-card.is-still .kodza-lookbook-card__line > *:not(#_) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-lookbook-card__image:not(#_),
+  .kodza-lookbook-card__line > *:not(#_) {
+    transition: none !important;
+  }
+}
