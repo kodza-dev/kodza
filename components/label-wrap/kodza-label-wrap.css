@@ -1,0 +1,483 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Label Wrap
+   A product label in plain HTML, wrapped around a jar, a can or a bottle. With html-in-canvas
+   (Chrome 157+) the browser draws the label itself onto a 3D object in WebGL: it hugs the curve,
+   the studio light slides across it, its edges turn away, and the object spins in, follows a drag
+   and turns to face the name while it is typed. Elsewhere, and with reduced motion, the same label
+   lies flat and still updates as you type.
+   Everything is tuned with the --kz-label-wrap-* variables. */
+.kodza-label-wrap {
+  --kz-label-wrap-fg: var(--kz-color-ink, #0a0a0a); /* the field under the object */
+  --kz-label-wrap-bg: var(--kz-color-paper, #ffffff);
+  --kz-label-wrap-muted: color-mix(in srgb, var(--kz-label-wrap-fg) 60%, transparent);
+  --kz-label-wrap-line: color-mix(in srgb, var(--kz-label-wrap-fg) 14%, transparent);
+  --kz-label-wrap-line-hover: color-mix(in srgb, var(--kz-label-wrap-fg) 30%, transparent);
+  --kz-label-wrap-halo: color-mix(in srgb, var(--kz-label-wrap-fg) 4%, transparent);
+  --kz-label-wrap-label-ink: var(--kz-color-ink, #0a0a0a); /* the printed label */
+  --kz-label-wrap-label-paper: var(--kz-color-paper, #ffffff);
+  --kz-label-wrap-body: #1d1d1c; /* the glazed jar, the bottle's glass */
+  --kz-label-wrap-metal: #c9c9c5; /* the can, the bottle's cap */
+  --kz-label-wrap-wax: #ebe8e1;
+  --kz-label-wrap-shadow: 0.34; /* the darkest of the ground shadow, 0 to 1 */
+  --kz-label-wrap-label-width: 640px; /* sets the object's size: it wraps this width */
+  --kz-label-wrap-label-height: 190px;
+  --kz-label-wrap-height: 440px; /* the stage the object turns in */
+  --kz-label-wrap-field-width: var(--kz-field-width, 320px);
+  --kz-label-wrap-field-radius: calc(12px * var(--kz-radius-scale, 1));
+  --kz-label-wrap-duration: 0.4s;
+  --kz-label-wrap-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  width: 100%;
+  color: var(--kz-label-wrap-fg);
+}
+
+.kodza-label-wrap[data-shape="can"] {
+  --kz-label-wrap-label-height: 250px;
+  --kz-label-wrap-height: 480px;
+}
+
+.kodza-label-wrap[data-shape="bottle"] {
+  --kz-label-wrap-label-width: 480px;
+  --kz-label-wrap-label-height: 200px;
+  --kz-label-wrap-height: 540px;
+}
+
+.kodza-label-wrap__stage {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 24px 0;
+  container-type: inline-size;
+}
+
+.kodza-label-wrap.is-drawn .kodza-label-wrap__stage {
+  height: var(--kz-label-wrap-height);
+  padding: 0;
+  overflow: clip;
+  border-radius: calc(16px * var(--kz-radius-scale, 1));
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kodza-label-wrap.is-drawn .kodza-label-wrap__stage.is-grabbing {
+  cursor: grabbing;
+}
+
+.kodza-label-wrap__stage:focus-visible {
+  outline: 2px solid var(--kz-label-wrap-fg);
+  outline-offset: 4px;
+}
+
+.kodza-label-wrap__canvas {
+  position: absolute;
+  top: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.kodza-label-wrap__label {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+  width: min(100%, var(--kz-label-wrap-label-width));
+  height: var(--kz-label-wrap-label-height);
+  padding: 12px;
+  background: var(--kz-label-wrap-label-paper);
+  color: var(--kz-label-wrap-label-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 22px 44px -24px rgba(0, 0, 0, 0.35);
+}
+
+/* The printed frame */
+.kodza-label-wrap__label::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid color-mix(in srgb, var(--kz-label-wrap-label-ink) 85%, transparent);
+  pointer-events: none;
+}
+
+/* Drawn on the object: the label keeps its full width, whatever the stage, and the canvas paints it */
+.kodza-label-wrap.is-drawn .kodza-label-wrap__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--kz-label-wrap-label-width);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.kodza-label-wrap__side,
+.kodza-label-wrap__face {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+.kodza-label-wrap__face {
+  align-items: center;
+  border-inline: 1px solid color-mix(in srgb, var(--kz-label-wrap-label-ink) 18%, transparent);
+  text-align: center;
+}
+
+.kodza-label-wrap__tag,
+.kodza-label-wrap__meta {
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 10px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, 0.08em);
+  line-height: var(--kz-font-label-leading, 1.3);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-label-wrap__meta {
+  color: color-mix(in srgb, var(--kz-label-wrap-label-ink) 62%, transparent);
+}
+
+.kodza-label-wrap__lead {
+  margin-top: auto;
+  color: color-mix(in srgb, var(--kz-label-wrap-label-ink) 62%, transparent);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.kodza-label-wrap__name {
+  display: block;
+  max-width: 100%;
+  margin-bottom: auto;
+  padding-inline: 0.04em;
+  overflow: hidden;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(46px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  text-transform: var(--kz-font-display-case, none);
+  white-space: nowrap;
+}
+
+.kodza-label-wrap__figure {
+  margin-top: auto;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(32px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  line-height: 1.1;
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-label-wrap__note {
+  margin-top: 6px;
+  color: color-mix(in srgb, var(--kz-label-wrap-label-ink) 72%, transparent);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.kodza-label-wrap__side:last-child .kodza-label-wrap__note {
+  margin-top: auto;
+}
+
+.kodza-label-wrap__code {
+  display: block;
+  height: 26px;
+  margin-top: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--kz-label-wrap-label-ink) 0 1px,
+    transparent 1px 3px,
+    var(--kz-label-wrap-label-ink) 3px 5px,
+    transparent 5px 6px,
+    var(--kz-label-wrap-label-ink) 6px 7px,
+    transparent 7px 10px,
+    var(--kz-label-wrap-label-ink) 10px 13px,
+    transparent 13px 15px
+  );
+}
+
+/* Flat on a narrow screen: the face alone */
+@container (max-width: 520px) {
+  .kodza-label-wrap:not(.is-drawn) .kodza-label-wrap__label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kodza-label-wrap:not(.is-drawn) .kodza-label-wrap__side {
+    display: none;
+  }
+
+  .kodza-label-wrap:not(.is-drawn) .kodza-label-wrap__face {
+    border-inline: 0;
+  }
+}
+
+/* The field, a Kodza Text Field: the label folds up above the text once focused or filled */
+.kodza-label-wrap__field {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--kz-label-wrap-field-width);
+  height: 56px;
+  padding: 0 16px 9px;
+  border-radius: var(--kz-label-wrap-field-radius);
+  background: var(--kz-label-wrap-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-label-wrap-line);
+  cursor: text;
+  transition: box-shadow calc(var(--kz-label-wrap-duration) * 0.625 * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-label-wrap__field:hover {
+  box-shadow: inset 0 0 0 1px var(--kz-label-wrap-line-hover);
+}
+
+.kodza-label-wrap__field:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--kz-label-wrap-fg), 0 0 0 4px var(--kz-label-wrap-halo);
+}
+
+.kodza-label-wrap__input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  outline: none;
+}
+
+.kodza-label-wrap__hint {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  color: var(--kz-label-wrap-muted);
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transform-origin: left top;
+  transition: transform calc(var(--kz-label-wrap-duration) * 0.875 * var(--kz-motion-scale, 1)) var(--kz-label-wrap-ease);
+}
+
+.kodza-label-wrap__field:focus-within .kodza-label-wrap__hint,
+.kodza-label-wrap__input:not(:placeholder-shown) ~ .kodza-label-wrap__hint {
+  transform: translateY(-18px) scale(0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-label-wrap *,
+  .kodza-label-wrap *::before,
+  .kodza-label-wrap *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard 24fc1571fb6d — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-label-wrap__stage):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-label-wrap__figure):not(#_),
+:where(.kodza-label-wrap__input):not(#_) {
+  transition-duration: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-label-wrap:not(#_),
+.kodza-label-wrap__canvas:not(#_),
+.kodza-label-wrap__side:not(#_),
+.kodza-label-wrap__tag:not(#_),
+.kodza-label-wrap__note:not(#_),
+.kodza-label-wrap__face:not(#_),
+.kodza-label-wrap__lead:not(#_),
+.kodza-label-wrap__name:not(#_),
+.kodza-label-wrap__meta:not(#_),
+.kodza-label-wrap__code:not(#_),
+.kodza-label-wrap__hint:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-label-wrap__stage:not(#_) {
+  box-shadow: revert;
+}
+
+.kodza-label-wrap__figure:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  margin-right: revert;
+  margin-bottom: revert;
+  margin-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-label-wrap__field:not(#_) {
+  border: revert;
+  margin: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-label-wrap__input:not(#_) {
+  margin: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-label-wrap__figure:not(#_):where(:not([hidden])),
+.kodza-label-wrap__input:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-label-wrap__figure:not(#_):where([hidden]),
+.kodza-label-wrap__input:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-label-wrap__label:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-label-wrap__stage:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-label-wrap-fg);
+  outline-offset: 4px;
+}
+
+.kodza-label-wrap__figure:not(#_) {
+  margin-top: auto;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(32px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  line-height: 1.1;
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-label-wrap__field:not(#_) {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  max-width: var(--kz-label-wrap-field-width);
+  padding: 0 16px 9px;
+  border-radius: var(--kz-label-wrap-field-radius);
+  background: var(--kz-label-wrap-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-label-wrap-line);
+  transition: box-shadow calc(var(--kz-label-wrap-duration) * 0.625 * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-label-wrap__field:hover:not(#_) {
+  box-shadow: inset 0 0 0 1px var(--kz-label-wrap-line-hover);
+}
+
+.kodza-label-wrap__field:focus-within:not(#_) {
+  box-shadow: inset 0 0 0 1.5px var(--kz-label-wrap-fg), 0 0 0 4px var(--kz-label-wrap-halo);
+}
+
+.kodza-label-wrap__input:not(#_) {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-label-wrap *:not(#_),
+  .kodza-label-wrap *:not(#_)::before,
+  .kodza-label-wrap *:not(#_)::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

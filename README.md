@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 295. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 296. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-295 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+296 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -591,7 +591,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>E-commerce</b> · 11</summary>
+<summary><b>E-commerce</b> · 12</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -599,6 +599,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Cart Drawer](components/cart-drawer/) | Side cart for a shop: an added product flies into the bag, the drawer opens and the line slides in. Quantities change in place, Undo after a removal, prices roll, free shipping fills up. | [Demo](https://kodza.dev/components/cart-drawer/) |
 | [Filter Chips](components/filter-chips/) | Filter chips over a list you already have: real checkboxes in a GET form the shop already reads, chips that fill with ink, tags that lift into the head and counts that roll. | [Demo](https://kodza.dev/components/filter-chips/) |
 | [Free Shipping Bar](components/free-shipping-bar/) | A free shipping progress bar that listens to the cart: the amount left rolls digit by digit, a small van rides the line, and the sentence rolls into a thank-you once the threshold is met. | [Demo](https://kodza.dev/components/free-shipping-bar/) |
+| [Label Wrap](components/label-wrap/) | A product label in real HTML, wrapped around a jar, a can or a bottle that spins, follows a drag and turns to the name as it is typed. Drawn into WebGL by the browser (html-in-canvas, Chrome 157+). | [Demo](https://kodza.dev/components/label-wrap/) |
 | [Product Card](components/product-card/) | A shop grid card: the second photo rises on hover (a swipe on phones), colour swatches swap the photos in place, and Add rolls into the sizes and sends the form to the cart. | [Demo](https://kodza.dev/components/product-card/) |
 | [Product Gallery](components/product-gallery/) | The photos of a product page: each slides in from the side you head to and zooms towards the mouse, a click opens it full screen, and a colour chosen on the page switches the photos. | [Demo](https://kodza.dev/components/product-gallery/) |
 | [Product Grid](components/product-grid/) | A shop collection grid with category pills, colour dots and a sort: cards that go step back, the rest glide to their place, the count rolls and the address keeps the filters. | [Demo](https://kodza.dev/components/product-grid/) |
