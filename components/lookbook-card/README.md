@@ -11,7 +11,7 @@ A photo card with its spec sheet behind: on hover, focus or tap the photo pulls 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-lookbook-card.html`](kodza-lookbook-card.html) | 2.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-lookbook-card.css`](kodza-lookbook-card.css) | 21.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-lookbook-card.css`](kodza-lookbook-card.css) | 21.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-lookbook-card.js`](kodza-lookbook-card.js) | 7.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -55,7 +55,7 @@ CSS variables, set on `[data-kodza-lookbook-card]` itself:
 | `--kz-lookbook-card-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |
 | `--kz-lookbook-card-pad` | `24px` |  |
 | `--kz-lookbook-card-ratio` | `4 / 5` |  |
-| `--kz-lookbook-card-sheet` | `60%` | the share of the card the photo gives up (more if the text needs it) |
+| `--kz-lookbook-card-sheet` | `30%` | the least the photo gives up: it pulls up as far as the text needs |
 | `--kz-lookbook-card-sheet-wide` | `50%` | the same, on a --wide card |
 | `--kz-lookbook-card-drift` | `14%` | how far the photo rises as it pulls up |
 | `--kz-lookbook-card-open` | `calc(0.85s * var(--kz-motion-scale, 1))` | the photo pulling up |
