@@ -24,7 +24,7 @@ WordPress, Shopify, React: the steps are in the [docs](https://kodza.dev/docs/#w
 
 ## Or ask your AI
 
-Plug Kodza in once (Claude Code here; Codex, Cursor and VS Code in the [docs](https://kodza.dev/docs/#install)):
+Plug Kodza in once (Claude Code here; ChatGPT, Codex, Cursor and VS Code in the [docs](https://kodza.dev/docs/#install)):
 
 ```bash
 claude mcp add -t http kodza https://kodza.dev/api/mcp
