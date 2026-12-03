@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 298. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 303. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-298 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+303 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -426,6 +426,19 @@ Written like it's going live tomorrow. Because it probably is.
 | [Path Draw](components/path-draw/) | Any SVG drawn with strokes draws itself stroke by stroke at a steady pen speed, then fills in. Once on entering the screen, or tied to the scroll. | [Demo](https://kodza.dev/components/path-draw/) |
 | [Scroll Path](components/scroll-path/) | A line drawn through the steps of a section as you read: it swings from step to step, fills each marker it reaches and ends with a ring around the button. | [Demo](https://kodza.dev/components/scroll-path/) |
 | [Section Curve](components/section-curve/) | A section whose top edge comes up curved and pulls flat as it lands, tied to the scroll; scroll back up and it bends again. | [Demo](https://kodza.dev/components/section-curve/) |
+
+</details>
+
+<details>
+<summary><b>3D & WebGL</b> · 5</summary>
+
+| Component | What it does | |
+| --- | --- | --- |
+| [Dot Globe](components/dot-globe/) | A section beside a WebGL globe in fine dots (or dashes, halftone, pixels), shaded by the real sun. It turns from place to place with each local time, and follows a drag or the arrow keys. A plain list without WebGL. | [Demo](https://kodza.dev/components/dot-globe/) |
+| [Fold Reveal](components/fold-reveal/) | A folding phone pinned to the scroll, built in CSS 3D at its real size: it turns, then opens, and the same page reflows from the cover screen to the wide inner screen, its width and media query read out below. | [Demo](https://kodza.dev/components/fold-reveal/) |
+| [Phone Fan](components/phone-fan/) | A gallery of app screens fanned out in WebGL: the phone in front faces you, the others turn towards it. Drag, flick, click or use the arrows; the front phone's caption rolls in under the stage, and it loops. | [Demo](https://kodza.dev/components/phone-fan/) |
+| [Phone Tour](components/phone-tour/) | A product tour pinned to the scroll: a WebGL phone slides to a new screen at each stop, lights the part a caption talks about and links them with a wire. | [Demo](https://kodza.dev/components/phone-tour/) |
+| [Relief Map](components/relief-map/) | A section set in real terrain, in WebGL, lit by the sun over that place at this minute, shadows cast across the ridges. A slider moves the sun; drag or arrows turn the view. | [Demo](https://kodza.dev/components/relief-map/) |
 
 </details>
 

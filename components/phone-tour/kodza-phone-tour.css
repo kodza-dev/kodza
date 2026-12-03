@@ -1,0 +1,834 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Phone Tour
+   A product tour pinned to the scroll: one phone drawn in WebGL in the middle, a caption on either
+   side. At each stop the phone holds still while the next screen slides in, a wire draws from the
+   caption to the exact spot on the screen, and the rest of the glass dims around what it talks
+   about. The screens are the pictures of the markup. Without WebGL, they sit in a flat phone drawn
+   in CSS. Tuned with the --kz-phone-tour-* variables. */
+.kodza-phone-tour {
+  --kz-phone-tour-bg: var(--kz-color-page, #f2f2f0);        /* the paper */
+  --kz-phone-tour-ink: var(--kz-color-ink, #0a0a0a);       /* the text and the wire */
+  --kz-phone-tour-muted: color-mix(in srgb, var(--kz-phone-tour-ink) 62%, transparent);
+  --kz-phone-tour-wire: color-mix(in srgb, var(--kz-phone-tour-ink) 70%, transparent);
+  --kz-phone-tour-numeral: var(--kz-phone-tour-ink); /* the big stop number facing the caption */
+  --kz-phone-tour-body: #1d1d1c;      /* the shell and its metal edge */
+  --kz-phone-tour-shine: 1;           /* reflections on the metal and the glass, 0 to 1 */
+  --kz-phone-tour-height: max(560px, 100vh);   /* the pinned view */
+  --kz-phone-tour-step: clamp(420px, 70vh, 820px); /* the scroll each stop holds */
+  --kz-phone-tour-stage: min(84vh, 820px);      /* the phone's height */
+  --kz-phone-tour-stage-small: min(52vh, 440px); /* the same, under 760 px wide */
+  --kz-phone-tour-width: var(--kz-page-width, 1440px);
+  --kz-phone-tour-side: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 120px 0 0;
+  background: var(--kz-phone-tour-bg);
+  color: var(--kz-phone-tour-ink);
+}
+
+.kodza-phone-tour__head {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  gap: 28px 64px;
+  align-items: end;
+  padding: 0 max(var(--kz-phone-tour-side), (100% - var(--kz-phone-tour-width)) / 2);
+}
+
+.kodza-phone-tour__eyebrow {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--kz-phone-tour-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-phone-tour__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(44px, 6.4vw, 96px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.95;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+/* Each line in its own mask: the words rise from behind it */
+.kodza-phone-tour__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  white-space: nowrap;
+}
+
+.kodza-phone-tour__rise {
+  display: block;
+}
+
+.kodza-phone-tour__lead {
+  margin: 0;
+  color: var(--kz-phone-tour-muted);
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.kodza-phone-tour__track {
+  position: relative;
+  height: calc(var(--kz-phone-tour-count, 4) * var(--kz-phone-tour-step) + var(--kz-phone-tour-height));
+}
+
+/* The view that stays while the track scrolls: the phone in the middle column, the captions in the
+   outer ones */
+.kodza-phone-tour__pin {
+  --kz-phone-tour-columns: minmax(0, 1fr) calc(var(--kz-phone-tour-stage) * 0.62) minmax(0, 1fr);
+
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--kz-phone-tour-columns);
+  align-items: center;
+  column-gap: clamp(32px, 5vw, 96px);
+  height: var(--kz-phone-tour-height);
+  padding: 0 max(var(--kz-phone-tour-side), (100% - var(--kz-phone-tour-width)) / 2);
+}
+
+.kodza-phone-tour__stage {
+  position: relative;
+  grid-row: 1;
+  grid-column: 2;
+  height: var(--kz-phone-tour-stage);
+}
+
+.kodza-phone-tour__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--kz-phone-tour-body); /* read by the script: the shell's colour */
+  pointer-events: none;
+}
+
+/* The flat phone, the same size as the drawn one: without WebGL it shows the current screen, with
+   it, it hides under the canvas and only lends its pictures */
+.kodza-phone-tour__device {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  box-sizing: border-box;
+  display: grid;
+  height: 92%;
+  aspect-ratio: 0.4863;
+  padding: calc(var(--kz-phone-tour-stage) * 0.021);
+  border-radius: calc(var(--kz-phone-tour-stage) * 0.069);
+  background: var(--kz-phone-tour-body);
+  translate: -50% 0;
+}
+
+.kodza-phone-tour__screen {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: calc(var(--kz-phone-tour-stage) * 0.048);
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transition: opacity calc(0.4s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-phone-tour__screen.is-current,
+.kodza-phone-tour:not(.is-ready) .kodza-phone-tour__screen:first-child {
+  opacity: 1;
+}
+
+.kodza-phone-tour.is-live .kodza-phone-tour__device {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kodza-phone-tour__steps {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--kz-phone-tour-columns);
+  align-items: center;
+  column-gap: clamp(32px, 5vw, 96px);
+  margin: 0;
+  padding: 0 max(var(--kz-phone-tour-side), (100% - var(--kz-phone-tour-width)) / 2);
+  list-style: none;
+  pointer-events: none;
+}
+
+/* Every caption of a side in one cell: the one that leaves and the one that comes share it */
+.kodza-phone-tour__step {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: end;
+  width: min(100%, 340px);
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-phone-tour__step[data-side="right"] {
+  grid-column: 3;
+  justify-self: start;
+}
+
+.kodza-phone-tour__index {
+  margin: 0 0 14px;
+  color: var(--kz-phone-tour-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-phone-tour__step-title {
+  margin: 0 0 14px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(24px, 2.4vw, 34px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.08;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, inherit);
+  text-wrap: balance;
+}
+
+.kodza-phone-tour__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+/* A caption to come waits under its mask, one gone by has left above it */
+.kodza-phone-tour__in {
+  display: block;
+  transform: translateY(105%);
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.kodza-phone-tour__step.is-past .kodza-phone-tour__in {
+  transform: translateY(-105%);
+}
+
+.kodza-phone-tour__text {
+  margin: 0;
+  color: var(--kz-phone-tour-muted);
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity calc(0.3s * var(--kz-motion-scale, 1)) ease,
+    transform calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-phone-tour__step.is-past .kodza-phone-tour__text {
+  transform: translateY(-10px);
+}
+
+.kodza-phone-tour__step.is-current .kodza-phone-tour__in,
+.kodza-phone-tour:not(.is-ready) .kodza-phone-tour__step:first-child .kodza-phone-tour__in {
+  transform: none;
+  transition-duration: calc(0.9s * var(--kz-motion-scale, 1));
+  transition-delay: calc(0.32s * var(--kz-motion-scale, 1));
+}
+
+.kodza-phone-tour__step.is-current .kodza-phone-tour__step-title .kodza-phone-tour__in {
+  transition-delay: calc(0.4s * var(--kz-motion-scale, 1));
+}
+
+.kodza-phone-tour__step.is-current .kodza-phone-tour__text,
+.kodza-phone-tour:not(.is-ready) .kodza-phone-tour__step:first-child .kodza-phone-tour__text {
+  opacity: 1;
+  transform: none;
+  transition-duration: calc(0.6s * var(--kz-motion-scale, 1)), calc(0.9s * var(--kz-motion-scale, 1));
+  transition-delay: calc(0.55s * var(--kz-motion-scale, 1));
+}
+
+/* The wire, drawn by the script from the caption to its spot on the screen */
+/* The stop number, written by the script on the side the caption leaves empty: it rolls out of one
+   column and into the other as the stop changes */
+.kodza-phone-tour__numeral {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: end;
+  display: grid;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  color: var(--kz-phone-tour-numeral);
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(96px, 12vw, 200px) * var(--kz-font-display-scale, 1));
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kodza-phone-tour__numeral[data-column="right"] {
+  grid-column: 3;
+  justify-self: start;
+}
+
+.kodza-phone-tour__numeral-in {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.08em;
+}
+
+.kodza-phone-tour__numeral-of {
+  margin-top: 0.5em;
+  color: var(--kz-phone-tour-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-phone-tour__wire {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.kodza-phone-tour__wire-line {
+  fill: none;
+  stroke: var(--kz-phone-tour-wire);
+  stroke-width: 1px;
+  stroke-dasharray: 1 1;
+  stroke-linejoin: round;
+}
+
+.kodza-phone-tour__wire-dot {
+  fill: var(--kz-phone-tour-ink);
+  stroke: var(--kz-phone-tour-bg);
+  stroke-width: 2px;
+}
+
+.kodza-phone-tour__wire-ring {
+  fill: none;
+  stroke: var(--kz-phone-tour-ink);
+  stroke-width: 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kodza-phone-tour.is-ready:not(.is-shown) .kodza-phone-tour__rise {
+    transform: translateY(105%);
+  }
+
+  .kodza-phone-tour.is-ready:not(.is-shown) .kodza-phone-tour__lead {
+    opacity: 0;
+  }
+}
+
+/* One column: the phone on top, the caption under it */
+@media (max-width: 760px) {
+  .kodza-phone-tour {
+    padding-top: 80px;
+  }
+
+  .kodza-phone-tour__head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .kodza-phone-tour__line {
+    white-space: normal;
+  }
+
+  .kodza-phone-tour__pin {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: 36px;
+  }
+
+  .kodza-phone-tour__stage {
+    grid-column: 1;
+    justify-self: center;
+    width: calc(var(--kz-phone-tour-stage-small) * 0.62);
+    height: var(--kz-phone-tour-stage-small);
+  }
+
+  .kodza-phone-tour__device {
+    padding: calc(var(--kz-phone-tour-stage-small) * 0.021);
+    border-radius: calc(var(--kz-phone-tour-stage-small) * 0.069);
+  }
+
+  .kodza-phone-tour__screen {
+    border-radius: calc(var(--kz-phone-tour-stage-small) * 0.048);
+  }
+
+  .kodza-phone-tour__steps {
+    position: static;
+    grid-row: 2;
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+
+  .kodza-phone-tour__step,
+  .kodza-phone-tour__step[data-side="right"] {
+    grid-column: 1;
+    justify-self: center;
+    align-self: start;
+    width: min(100%, 420px);
+    text-align: center;
+  }
+
+  .kodza-phone-tour__step-title {
+    margin-bottom: 10px;
+  }
+
+  .kodza-phone-tour__numeral {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-phone-tour__in,
+  .kodza-phone-tour__text,
+  .kodza-phone-tour__screen {
+    transition: none !important;
+  }
+}
+
+/* kodza-guard 3faaeadc5167 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-phone-tour__step):not(#_) {
+  text-align: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-phone-tour__eyebrow:not(#_),
+.kodza-phone-tour__index:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-phone-tour__line:not(#_),
+.kodza-phone-tour__rise:not(#_),
+.kodza-phone-tour__track:not(#_),
+.kodza-phone-tour__stage:not(#_),
+.kodza-phone-tour__canvas:not(#_),
+.kodza-phone-tour__mask:not(#_),
+.kodza-phone-tour__in:not(#_),
+.kodza-phone-tour__numeral:not(#_),
+.kodza-phone-tour__numeral-in:not(#_),
+.kodza-phone-tour__numeral-of:not(#_),
+.kodza-phone-tour__wire-line:not(#_),
+.kodza-phone-tour__wire-ring:not(#_),
+.kodza-phone-tour__wire-dot:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-phone-tour__title:not(#_),
+.kodza-phone-tour__step-title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-phone-tour__lead:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-phone-tour__screen:not(#_) {
+  border: revert;
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-phone-tour__steps:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-phone-tour__step:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-phone-tour__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-phone-tour__wire:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-phone-tour__eyebrow:not(#_):where(:not([hidden])),
+.kodza-phone-tour__title:not(#_):where(:not([hidden])),
+.kodza-phone-tour__lead:not(#_):where(:not([hidden])),
+.kodza-phone-tour__step:not(#_):where(:not([hidden])),
+.kodza-phone-tour__index:not(#_):where(:not([hidden])),
+.kodza-phone-tour__step-title:not(#_):where(:not([hidden])),
+.kodza-phone-tour__text:not(#_):where(:not([hidden])),
+.kodza-phone-tour__wire:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-phone-tour__eyebrow:not(#_):where([hidden]),
+.kodza-phone-tour__title:not(#_):where([hidden]),
+.kodza-phone-tour__lead:not(#_):where([hidden]),
+.kodza-phone-tour__step:not(#_):where([hidden]),
+.kodza-phone-tour__index:not(#_):where([hidden]),
+.kodza-phone-tour__step-title:not(#_):where([hidden]),
+.kodza-phone-tour__text:not(#_):where([hidden]),
+.kodza-phone-tour__wire:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-phone-tour__eyebrow:not(#_) {
+  margin: 0;
+  color: var(--kz-phone-tour-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-phone-tour__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(44px, 6.4vw, 96px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.95;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-phone-tour__lead:not(#_) {
+  margin: 0;
+  color: var(--kz-phone-tour-muted);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.kodza-phone-tour__screen:not(#_) {
+  display: block;
+  margin: 0;
+  border-radius: calc(var(--kz-phone-tour-stage) * 0.048);
+  transition: opacity calc(0.4s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-phone-tour__steps:not(#_) {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  margin: 0;
+  padding: 0 max(var(--kz-phone-tour-side), (100% - var(--kz-phone-tour-width)) / 2);
+  list-style: none;
+}
+
+.kodza-phone-tour__step:not(#_) {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-phone-tour__index:not(#_) {
+  margin: 0 0 14px;
+  color: var(--kz-phone-tour-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-phone-tour__step-title:not(#_) {
+  margin: 0 0 14px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(24px, 2.4vw, 34px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.08;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-phone-tour__text:not(#_) {
+  margin: 0;
+  color: var(--kz-phone-tour-muted);
+  font-size: 16px;
+  line-height: 1.55;
+  transition: opacity calc(0.3s * var(--kz-motion-scale, 1)) ease,
+    transform calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-phone-tour__step.is-current .kodza-phone-tour__text:not(#_),
+.kodza-phone-tour:not(.is-ready) .kodza-phone-tour__step:first-child .kodza-phone-tour__text:not(#_) {
+  transition-duration: calc(0.6s * var(--kz-motion-scale, 1)), calc(0.9s * var(--kz-motion-scale, 1));
+  transition-delay: calc(0.55s * var(--kz-motion-scale, 1));
+}
+
+.kodza-phone-tour__wire:not(#_) {
+  position: absolute;
+}
+
+@media (max-width: 760px) {
+  .kodza-phone-tour__screen:not(#_) {
+    border-radius: calc(var(--kz-phone-tour-stage-small) * 0.048);
+  }
+}
+
+@media (max-width: 760px) {
+  .kodza-phone-tour__steps:not(#_) {
+    position: static;
+    padding: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .kodza-phone-tour__step:not(#_),
+  .kodza-phone-tour__step[data-side="right"]:not(#_) {
+    text-align: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .kodza-phone-tour__step-title:not(#_) {
+    margin-bottom: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-phone-tour__text:not(#_),
+  .kodza-phone-tour__screen:not(#_) {
+    transition: none !important;
+  }
+}

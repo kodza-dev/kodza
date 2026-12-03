@@ -1,0 +1,1130 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Relief Map
+   A section set in a piece of real terrain, in WebGL: the view comes down from above as the relief
+   rises, and stops low in the valley haze, facing the first peak. The light is the real sun over
+   that place at this minute, its shadows cast across the ridges. A slider moves the sun through
+   the day; the peaks keep their labels, hidden when a ridge stands in front. Drag or the arrow
+   keys turn the view around the summit. Without WebGL, the peaks stay a plain list.
+   Tuned with the --kz-relief-map-* variables. */
+.kodza-relief-map {
+  --kz-relief-map-bg: var(--kz-color-page, #f2f2f0);              /* the sky, and the haze the ridges fade into */
+  --kz-relief-map-ink: var(--kz-color-ink, #0a0a0a);             /* text, contour lines, labels */
+  --kz-relief-map-muted: color-mix(in srgb, var(--kz-relief-map-ink) 62%, transparent);
+  --kz-relief-map-lit: var(--kz-color-paper, #ffffff);            /* a slope facing the sun */
+  --kz-relief-map-shade: color-mix(in srgb, var(--kz-relief-map-ink) 58%, var(--kz-relief-map-lit)); /* a slope in shadow */
+  --kz-relief-map-lines: 0.3;            /* contour lines, 0 to 1: one every 100 m, a stronger one every 500 m */
+  --kz-relief-map-relief: 1.15;          /* vertical scale: 1 is true to life */
+  --kz-relief-map-height: 820px;         /* the section, on a computer */
+  --kz-relief-map-text: 640px;           /* the column of text over the sky */
+  --kz-relief-map-width: var(--kz-page-width, 1440px);
+  --kz-relief-map-side: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--kz-relief-map-height);
+  padding: 96px max(var(--kz-relief-map-side), (100% - var(--kz-relief-map-width)) / 2);
+  overflow: hidden;
+  background: var(--kz-relief-map-bg);
+  color: var(--kz-relief-map-ink);
+}
+
+.kodza-relief-map__content {
+  position: relative;
+  z-index: 1;
+  max-width: var(--kz-relief-map-text);
+}
+
+.kodza-relief-map__eyebrow {
+  margin: 0 0 20px;
+  color: var(--kz-relief-map-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-relief-map__title {
+  margin: 0 0 24px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(40px, 5.4vw, 80px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.96;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-relief-map__line {
+  display: block;
+}
+
+.kodza-relief-map__lead {
+  max-width: 30em;
+  margin: 0 0 28px;
+  color: var(--kz-relief-map-muted);
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.kodza-relief-map__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+
+.kodza-relief-map__button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-relief-map-ink);
+  color: var(--kz-relief-map-bg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity calc(0.18s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-relief-map__button:hover {
+  opacity: 0.86;
+}
+
+.kodza-relief-map__button--ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.kodza-relief-map__button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.kodza-relief-map__figure {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.kodza-relief-map__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.kodza-relief-map__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The script reads its colours here: ink, sunlit slope, shaded slope, haze */
+  color: var(--kz-relief-map-ink);
+  border: 0 solid;
+  outline: 0 none;
+  outline-color: var(--kz-relief-map-bg);
+  border-top-color: var(--kz-relief-map-lit);
+  border-bottom-color: var(--kz-relief-map-shade);
+  pointer-events: none;
+  /* The terrain thins out behind the text, into the sky's colour, so the paragraph stays read */
+  mask-image: radial-gradient(ellipse calc(var(--kz-relief-map-text) + 160px) 62% at 0 34%, rgb(0 0 0 / 0.22) 45%, #000);
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__stage {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__stage.is-grabbing {
+  cursor: grabbing;
+}
+
+.kodza-relief-map__stage:focus-visible {
+  outline: 2px solid var(--kz-relief-map-ink);
+  outline-offset: -8px;
+}
+
+/* The peaks: a column of labels at the bottom, until the script sets them on the relief */
+.kodza-relief-map__marks {
+  position: absolute;
+  right: max(var(--kz-relief-map-side), (100% - var(--kz-relief-map-width)) / 2);
+  bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-relief-map__mark {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-relief-map-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-relief-map-ink) 14%, transparent);
+  color: var(--kz-relief-map-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+}
+
+.kodza-relief-map__alt {
+  color: var(--kz-relief-map-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, inherit);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On the relief: each label on a stem above its peak, gone when a ridge stands in front */
+.kodza-relief-map.is-live .kodza-relief-map__marks {
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: calc(var(--kz-relief-map-x, 0px) - 50%) calc(var(--kz-relief-map-y, 0px) - 100% - 26px);
+  opacity: 0;
+  transition: opacity calc(0.35s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__mark::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 26px;
+  background: var(--kz-relief-map-ink);
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__mark::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 26px);
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--kz-relief-map-ink);
+  box-shadow: 0 0 0 2px var(--kz-relief-map-lit);
+  translate: -50% -50%;
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__mark.is-on {
+  opacity: 1;
+}
+
+/* The first peak, the one the page is about, in ink */
+.kodza-relief-map.is-live .kodza-relief-map__mark:first-child {
+  background: var(--kz-relief-map-ink);
+  box-shadow: none;
+  color: var(--kz-relief-map-bg);
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__mark:first-child .kodza-relief-map__alt {
+  color: color-mix(in srgb, var(--kz-relief-map-bg) 66%, transparent);
+}
+
+/* The hour of the sun, written by the script at the foot of the section */
+.kodza-relief-map__clock {
+  position: absolute;
+  bottom: 40px;
+  left: max(var(--kz-relief-map-side), (100% - var(--kz-relief-map-width)) / 2);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(440px, 100% - 2 * var(--kz-relief-map-side));
+}
+
+.kodza-relief-map__sun {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--kz-relief-map-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+/* The day on the track: night darker, daylight lighter, from today's sunrise and sunset */
+.kodza-relief-map__range {
+  --kz-relief-map-night: color-mix(in srgb, var(--kz-relief-map-ink) 30%, transparent);
+  --kz-relief-map-day: color-mix(in srgb, var(--kz-relief-map-ink) 9%, transparent);
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.kodza-relief-map__range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: linear-gradient(90deg,
+    var(--kz-relief-map-night) var(--kz-relief-map-dawn, 25%),
+    var(--kz-relief-map-day) var(--kz-relief-map-dawn, 25%) var(--kz-relief-map-dusk, 75%),
+    var(--kz-relief-map-night) var(--kz-relief-map-dusk, 75%));
+}
+
+.kodza-relief-map__range::-moz-range-track {
+  height: 4px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: linear-gradient(90deg,
+    var(--kz-relief-map-night) var(--kz-relief-map-dawn, 25%),
+    var(--kz-relief-map-day) var(--kz-relief-map-dawn, 25%) var(--kz-relief-map-dusk, 75%),
+    var(--kz-relief-map-night) var(--kz-relief-map-dusk, 75%));
+}
+
+.kodza-relief-map__range::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kz-relief-map-ink);
+  box-shadow: 0 0 0 3px var(--kz-relief-map-bg);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.kodza-relief-map__range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kz-relief-map-ink);
+  box-shadow: 0 0 0 3px var(--kz-relief-map-bg);
+}
+
+.kodza-relief-map__range:focus-visible {
+  outline: 2px solid var(--kz-relief-map-ink);
+  outline-offset: 2px;
+  border-radius: var(--kz-radius-pill, 999px);
+}
+
+.kodza-relief-map__hour {
+  min-width: 5ch;
+  color: var(--kz-relief-map-ink);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-relief-map__now {
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-relief-map-ink) 22%, transparent);
+  color: var(--kz-relief-map-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+  cursor: pointer;
+  transition:
+    background-color calc(0.2s * var(--kz-motion-scale, 1)) ease,
+    color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+/* Following the real time: the button in ink */
+.kodza-relief-map__now[aria-pressed="true"] {
+  background: var(--kz-relief-map-ink);
+  box-shadow: none;
+  color: var(--kz-relief-map-bg);
+  cursor: default;
+}
+
+.kodza-relief-map__now:focus-visible {
+  outline: 2px solid var(--kz-relief-map-ink);
+  outline-offset: 3px;
+}
+
+.kodza-relief-map__caption {
+  position: absolute;
+  right: max(var(--kz-relief-map-side), (100% - var(--kz-relief-map-width)) / 2);
+  bottom: 40px;
+  z-index: 1;
+  max-width: 300px;
+  margin: 0;
+  text-align: right;
+  color: var(--kz-relief-map-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 11px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+/* In one column, the text first and the terrain under it, edge to edge */
+@media (max-width: 860px) {
+  .kodza-relief-map {
+    min-height: 0;
+    padding-top: 72px;
+    padding-bottom: 40px;
+  }
+
+  .kodza-relief-map__figure {
+    position: relative;
+    margin: 32px calc(-1 * var(--kz-relief-map-side)) 0;
+  }
+
+  .kodza-relief-map__stage {
+    position: relative;
+    height: 440px;
+  }
+
+  .kodza-relief-map__canvas {
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+
+  .kodza-relief-map__marks {
+    right: var(--kz-relief-map-side);
+    bottom: 24px;
+  }
+
+  .kodza-relief-map__clock,
+  .kodza-relief-map__caption {
+    position: static;
+    width: auto;
+    max-width: none;
+    padding-inline: var(--kz-relief-map-side);
+    text-align: left;
+  }
+
+  .kodza-relief-map__clock {
+    margin-top: 16px;
+  }
+
+  .kodza-relief-map__caption {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-relief-map__button,
+  .kodza-relief-map__now,
+  .kodza-relief-map.is-live .kodza-relief-map__mark {
+    transition: none;
+  }
+}
+
+/* kodza-guard 99c9282e9182 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-relief-map__button):not(#_) {
+  outline: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-relief-map__stage):not(#_),
+:where(.kodza-relief-map__now):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-relief-map__mark):not(#_) {
+  transition: revert;
+  position: revert;
+}
+
+:where(.kodza-relief-map__range):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-relief-map__caption):not(#_) {
+  padding-right: revert;
+  padding-left: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-relief-map__content:not(#_),
+.kodza-relief-map__line:not(#_),
+.kodza-relief-map__canvas:not(#_),
+.kodza-relief-map__alt:not(#_),
+.kodza-relief-map__clock:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-relief-map__eyebrow:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__lead:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__actions:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__button:not(#_) {
+  border: revert;
+  margin: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__figure:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__stage:not(#_) {
+  box-sizing: revert;
+  box-shadow: revert;
+}
+
+.kodza-relief-map__marks:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__mark:not(#_) {
+  border: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__sun:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__range:not(#_) {
+  border: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-relief-map__hour:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__now:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-relief-map__caption:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  padding-top: revert;
+  padding-bottom: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-relief-map__eyebrow:not(#_):where(:not([hidden])),
+.kodza-relief-map__title:not(#_):where(:not([hidden])),
+.kodza-relief-map__lead:not(#_):where(:not([hidden])),
+.kodza-relief-map__figure:not(#_):where(:not([hidden])),
+.kodza-relief-map__range:not(#_):where(:not([hidden])),
+.kodza-relief-map__hour:not(#_):where(:not([hidden])),
+.kodza-relief-map__now:not(#_):where(:not([hidden])),
+.kodza-relief-map__caption:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-relief-map__eyebrow:not(#_):where([hidden]),
+.kodza-relief-map__title:not(#_):where([hidden]),
+.kodza-relief-map__lead:not(#_):where([hidden]),
+.kodza-relief-map__figure:not(#_):where([hidden]),
+.kodza-relief-map__range:not(#_):where([hidden]),
+.kodza-relief-map__hour:not(#_):where([hidden]),
+.kodza-relief-map__now:not(#_):where([hidden]),
+.kodza-relief-map__caption:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-relief-map__mark:not(#_)::before,
+.kodza-relief-map__mark:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-relief-map__eyebrow:not(#_) {
+  margin: 0 0 20px;
+  color: var(--kz-relief-map-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-relief-map__title:not(#_) {
+  margin: 0 0 24px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(40px, 5.4vw, 80px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.96;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-relief-map__lead:not(#_) {
+  max-width: 30em;
+  margin: 0 0 28px;
+  color: var(--kz-relief-map-muted);
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.5;
+}
+
+.kodza-relief-map__actions:not(#_) {
+  display: flex;
+  margin: 0;
+}
+
+.kodza-relief-map__button:not(#_) {
+  box-sizing: border-box;
+  display: inline-flex;
+  padding: 0 22px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-relief-map-ink);
+  color: var(--kz-relief-map-bg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+  transition: opacity calc(0.18s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-relief-map__button--ghost:not(#_) {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.kodza-relief-map__button:focus-visible:not(#_) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.kodza-relief-map__figure:not(#_) {
+  position: absolute;
+  margin: 0;
+}
+
+.kodza-relief-map__stage:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-relief-map-ink);
+  outline-offset: -8px;
+}
+
+.kodza-relief-map__marks:not(#_) {
+  position: absolute;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-relief-map__mark:not(#_) {
+  box-sizing: border-box;
+  display: inline-flex;
+  margin: 0;
+  padding: 0 11px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-relief-map-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-relief-map-ink) 14%, transparent);
+  color: var(--kz-relief-map-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__marks:not(#_) {
+  display: block;
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__mark:not(#_) {
+  position: absolute;
+  transition: opacity calc(0.35s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-relief-map.is-live .kodza-relief-map__mark:first-child:not(#_) {
+  background: var(--kz-relief-map-ink);
+  box-shadow: none;
+  color: var(--kz-relief-map-bg);
+}
+
+.kodza-relief-map__sun:not(#_) {
+  display: flex;
+  color: var(--kz-relief-map-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-relief-map__range:not(#_) {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.kodza-relief-map__range:not(#_)::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: linear-gradient(90deg,
+    var(--kz-relief-map-night) var(--kz-relief-map-dawn, 25%),
+    var(--kz-relief-map-day) var(--kz-relief-map-dawn, 25%) var(--kz-relief-map-dusk, 75%),
+    var(--kz-relief-map-night) var(--kz-relief-map-dusk, 75%));
+}
+
+.kodza-relief-map__range:not(#_)::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kz-relief-map-ink);
+  box-shadow: 0 0 0 3px var(--kz-relief-map-bg);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.kodza-relief-map__range:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-relief-map-ink);
+  outline-offset: 2px;
+  border-radius: var(--kz-radius-pill, 999px);
+}
+
+.kodza-relief-map__hour:not(#_) {
+  color: var(--kz-relief-map-ink);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, 0);
+}
+
+.kodza-relief-map__now:not(#_) {
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-relief-map-ink) 22%, transparent);
+  color: var(--kz-relief-map-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+  cursor: pointer;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease,
+    color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-relief-map__now[aria-pressed="true"]:not(#_) {
+  background: var(--kz-relief-map-ink);
+  box-shadow: none;
+  color: var(--kz-relief-map-bg);
+  cursor: default;
+}
+
+.kodza-relief-map__now:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-relief-map-ink);
+  outline-offset: 3px;
+}
+
+.kodza-relief-map__caption:not(#_) {
+  position: absolute;
+  max-width: 300px;
+  margin: 0;
+  text-align: right;
+  color: var(--kz-relief-map-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 11px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+@media (max-width: 860px) {
+  .kodza-relief-map__figure:not(#_) {
+    position: relative;
+    margin: 32px calc(-1 * var(--kz-relief-map-side)) 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .kodza-relief-map__caption:not(#_) {
+    position: static;
+    max-width: none;
+    padding-inline: var(--kz-relief-map-side);
+    text-align: left;
+  }
+}
+
+@media (max-width: 860px) {
+  .kodza-relief-map__caption:not(#_) {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-relief-map__button:not(#_),
+  .kodza-relief-map.is-live .kodza-relief-map__mark:not(#_) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-relief-map__now:not(#_) {
+    transition: none;
+  }
+}

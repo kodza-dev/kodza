@@ -1,0 +1,665 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Dot Globe
+   A section beside a globe of fine dots, in WebGL. The land comes from a small mask copied with
+   the component, the night side from the real sun at this minute. Each place gets its dot, its
+   name and its local time; the globe turns from one to the next, a ring of dots on the ground,
+   and follows a drag or the arrow keys. Without WebGL, the places stay a plain list in a circle.
+   Tuned with the --kz-dot-globe-* variables. */
+.kodza-dot-globe {
+  --kz-dot-globe-bg: var(--kz-color-page, #f2f2f0);          /* the paper */
+  --kz-dot-globe-ink: var(--kz-color-ink, #0a0a0a);         /* the dots, the text, the button */
+  --kz-dot-globe-muted: color-mix(in srgb, var(--kz-dot-globe-ink) 62%, transparent);
+  --kz-dot-globe-size: 600px;            /* the globe's box, labels around it included */
+  --kz-dot-globe-gap: 6.5px;             /* from one dot of land to the next, facing you */
+  --kz-dot-globe-dot: 1.25px;            /* dot radius, facing you */
+  --kz-dot-globe-day: 0.85;              /* land in daylight, 0 to 1 */
+  --kz-dot-globe-night: 0.42;            /* land at night */
+  --kz-dot-globe-back: 0.07;             /* the far side, seen through */
+  --kz-dot-globe-width: var(--kz-page-width, 1440px);         /* the text column and the globe */
+  --kz-dot-globe-side: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--kz-dot-globe-size));
+  align-items: center;
+  gap: 40px 56px;
+  width: 100%;
+  padding: 96px max(var(--kz-dot-globe-side), (100% - var(--kz-dot-globe-width)) / 2);
+  overflow: hidden;
+  background: var(--kz-dot-globe-bg);
+  color: var(--kz-dot-globe-ink);
+}
+
+.kodza-dot-globe__content {
+  min-width: 0;
+}
+
+.kodza-dot-globe__eyebrow {
+  margin: 0 0 20px;
+  color: var(--kz-dot-globe-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-dot-globe__title {
+  margin: 0 0 24px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(40px, 5.4vw, 80px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.96;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-dot-globe__line {
+  display: block;
+}
+
+.kodza-dot-globe__lead {
+  max-width: 30em;
+  margin: 0 0 28px;
+  color: var(--kz-dot-globe-muted);
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.kodza-dot-globe__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+
+.kodza-dot-globe__button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-dot-globe-ink);
+  color: var(--kz-dot-globe-bg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity calc(0.18s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-dot-globe__button:hover {
+  opacity: 0.86;
+}
+
+.kodza-dot-globe__button--ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.kodza-dot-globe__button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* The globe's box: square, the sphere inset in it, room left around for the labels */
+.kodza-dot-globe__stage {
+  position: relative;
+  width: 100%;
+  max-width: var(--kz-dot-globe-size);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+
+/* The sphere's edge, a hairline: the globe's outline before the dots, and without WebGL */
+.kodza-dot-globe__stage::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-dot-globe-ink) 12%, transparent);
+  pointer-events: none;
+}
+
+.kodza-dot-globe__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--kz-dot-globe-ink); /* the script reads the dot colour here */
+  pointer-events: none;
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__stage {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__stage.is-grabbing {
+  cursor: grabbing;
+}
+
+.kodza-dot-globe__stage:focus-visible {
+  outline: 2px solid var(--kz-dot-globe-ink);
+  outline-offset: -10%;
+}
+
+/* The places: a column of labels in the circle, until the script sets them on the globe */
+.kodza-dot-globe__places {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-dot-globe__place {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px 0 10px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-dot-globe-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-dot-globe-ink) 14%, transparent);
+  color: var(--kz-dot-globe-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+}
+
+.kodza-dot-globe__time {
+  color: var(--kz-dot-globe-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, inherit);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On the globe: each label beside its dot (the dot is drawn on the ground), gone on the far side */
+.kodza-dot-globe.is-live .kodza-dot-globe__places {
+  display: block;
+  pointer-events: none;
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__place {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: calc(var(--kz-dot-globe-x, 0px) + 14px) calc(var(--kz-dot-globe-y, 0px) - 50%);
+  opacity: 0;
+  transition:
+    opacity calc(0.45s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1),
+    background-color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    color 0s linear calc(0.08s * var(--kz-motion-scale, 1)),
+    box-shadow calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__time {
+  transition: color 0s linear calc(0.08s * var(--kz-motion-scale, 1));
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__place.is-left {
+  translate: calc(var(--kz-dot-globe-x, 0px) - 100% - 14px) calc(var(--kz-dot-globe-y, 0px) - 50%);
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__place.is-on {
+  opacity: 1;
+}
+
+/* Where the globe has turned to: the label turns to ink */
+.kodza-dot-globe.is-live .kodza-dot-globe__place.is-active {
+  background: var(--kz-dot-globe-ink);
+  box-shadow: none;
+  color: var(--kz-dot-globe-bg);
+}
+
+.kodza-dot-globe__place.is-active .kodza-dot-globe__time {
+  color: color-mix(in srgb, var(--kz-dot-globe-bg) 66%, transparent);
+}
+
+@media (max-width: 860px) {
+  .kodza-dot-globe {
+    --kz-dot-globe-gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 72px;
+    padding-bottom: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-dot-globe__button,
+  .kodza-dot-globe.is-live .kodza-dot-globe__place,
+  .kodza-dot-globe.is-live .kodza-dot-globe__time {
+    transition: none;
+  }
+}
+
+/* kodza-guard 19f0d732c0d5 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-dot-globe__button):not(#_) {
+  outline: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-dot-globe__stage):not(#_) {
+  outline: revert;
+}
+
+:where(.kodza-dot-globe__place):not(#_) {
+  transition: revert;
+  position: revert;
+}
+
+:where(.kodza-dot-globe__time):not(#_) {
+  transition: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-dot-globe__content:not(#_),
+.kodza-dot-globe__line:not(#_),
+.kodza-dot-globe__canvas:not(#_),
+.kodza-dot-globe__name:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-dot-globe__eyebrow:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-dot-globe__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-dot-globe__lead:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-dot-globe__actions:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-dot-globe__button:not(#_) {
+  border: revert;
+  margin: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-dot-globe__stage:not(#_) {
+  box-sizing: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+}
+
+.kodza-dot-globe__places:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-dot-globe__place:not(#_) {
+  border: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-dot-globe__time:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-dot-globe__eyebrow:not(#_):where(:not([hidden])),
+.kodza-dot-globe__title:not(#_):where(:not([hidden])),
+.kodza-dot-globe__lead:not(#_):where(:not([hidden])),
+.kodza-dot-globe__time:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-dot-globe__eyebrow:not(#_):where([hidden]),
+.kodza-dot-globe__title:not(#_):where([hidden]),
+.kodza-dot-globe__lead:not(#_):where([hidden]),
+.kodza-dot-globe__time:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-dot-globe__stage:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-dot-globe__eyebrow:not(#_) {
+  margin: 0 0 20px;
+  color: var(--kz-dot-globe-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-dot-globe__title:not(#_) {
+  margin: 0 0 24px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(40px, 5.4vw, 80px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.96;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-dot-globe__lead:not(#_) {
+  max-width: 30em;
+  margin: 0 0 28px;
+  color: var(--kz-dot-globe-muted);
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.5;
+}
+
+.kodza-dot-globe__actions:not(#_) {
+  display: flex;
+  margin: 0;
+}
+
+.kodza-dot-globe__button:not(#_) {
+  box-sizing: border-box;
+  display: inline-flex;
+  padding: 0 22px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-dot-globe-ink);
+  color: var(--kz-dot-globe-bg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+  transition: opacity calc(0.18s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-dot-globe__button--ghost:not(#_) {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.kodza-dot-globe__button:focus-visible:not(#_) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.kodza-dot-globe__stage:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-dot-globe-ink);
+}
+
+.kodza-dot-globe__places:not(#_) {
+  position: absolute;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-dot-globe__place:not(#_) {
+  box-sizing: border-box;
+  display: inline-flex;
+  margin: 0;
+  padding: 0 11px 0 10px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-dot-globe-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-dot-globe-ink) 14%, transparent);
+  color: var(--kz-dot-globe-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-dot-globe__time:not(#_) {
+  color: var(--kz-dot-globe-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, inherit);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__places:not(#_) {
+  display: block;
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__place:not(#_) {
+  position: absolute;
+  transition: opacity calc(0.45s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1),
+    background-color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    color 0s linear calc(0.08s * var(--kz-motion-scale, 1)),
+    box-shadow calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__time:not(#_) {
+  transition: color 0s linear calc(0.08s * var(--kz-motion-scale, 1));
+}
+
+.kodza-dot-globe.is-live .kodza-dot-globe__place.is-active:not(#_) {
+  background: var(--kz-dot-globe-ink);
+  box-shadow: none;
+  color: var(--kz-dot-globe-bg);
+}
+
+.kodza-dot-globe__place.is-active .kodza-dot-globe__time:not(#_) {
+  color: color-mix(in srgb, var(--kz-dot-globe-bg) 66%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-dot-globe__button:not(#_),
+  .kodza-dot-globe.is-live .kodza-dot-globe__place:not(#_),
+  .kodza-dot-globe.is-live .kodza-dot-globe__time:not(#_) {
+    transition: none;
+  }
+}
