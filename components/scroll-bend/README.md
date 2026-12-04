@@ -4,7 +4,7 @@
 
 A picture that bends with the speed of the scroll, like a sheet of paper: its middle rises, its corners hold, and at rest it lies flat. Native WebGL, drawn from the real img.
 
-**[Live demo](https://kodza.dev/components/scroll-bend/)** · Image effects · HTML, CSS, JS · No dependencies
+**[Live demo](https://kodza.dev/components/scroll-bend/)** · 3D & WebGL · HTML, CSS, JS · No dependencies
 
 ## Files
 

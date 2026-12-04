@@ -4,7 +4,7 @@
 
 A photo card with its spec sheet behind: on hover, focus or tap the photo pulls up along a straight edge, with a little parallax, and the lines rise from their masks.
 
-**[Live demo](https://kodza.dev/components/lookbook-card/)** · Cards · HTML, CSS, JS · No dependencies
+**[Live demo](https://kodza.dev/components/lookbook-card/)** · 3D & WebGL · HTML, CSS, JS · No dependencies
 
 ## Files
 

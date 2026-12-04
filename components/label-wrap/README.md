@@ -4,7 +4,7 @@
 
 A product label in real HTML, wrapped around a jar, a can or a bottle that spins, follows a drag and turns to the name as it is typed. Drawn into WebGL by the browser (html-in-canvas, Chrome 157+).
 
-**[Live demo](https://kodza.dev/components/label-wrap/)** · E-commerce · HTML, CSS, JS · No dependencies
+**[Live demo](https://kodza.dev/components/label-wrap/)** · 3D & WebGL · HTML, CSS, JS · No dependencies
 
 ## Files
 

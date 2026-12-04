@@ -259,7 +259,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Cards</b> · 10</summary>
+<summary><b>Cards</b> · 9</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -268,7 +268,6 @@ Written like it's going live tomorrow. Because it probably is.
 | [Expandable Card](components/expandable-card/) | A row of cards where one is always open: click another and it widens while the others step back. Stacked on small screens. | [Demo](https://kodza.dev/components/expandable-card/) |
 | [Flip Card](components/flip-card/) | A two-sided card you take by an edge: it turns over from the side under the mouse, and the face that arrives lays its lines down one by one from behind a mask. Click or hover, reversible mid-turn. | [Demo](https://kodza.dev/components/flip-card/) |
 | [Listing Card](components/listing-card/) | A rental or property card: each photo sweeps over the last one with a slight depth, under the finger too, the dots stretch to the new photo, and the heart fills with ink and says Saved. | [Demo](https://kodza.dev/components/listing-card/) |
-| [Lookbook Card](components/lookbook-card/) | A photo card with its spec sheet behind: on hover, focus or tap the photo pulls up along a straight edge, with a little parallax, and the lines rise from their masks. | [Demo](https://kodza.dev/components/lookbook-card/) |
 | [Pricing Plans](components/pricing-plans/) | Three plans in one block, the featured one inked and lifted out. Switch to yearly and only the digits that change roll to their new value. | [Demo](https://kodza.dev/components/pricing-plans/) |
 | [Profile Card](components/profile-card/) | A person you can reach: portrait, role, the time where they are rolling on the minute, whether they take calls now, real links, and Save contact writing a .vcf with the photo. Author box variant. | [Demo](https://kodza.dev/components/profile-card/) |
 | [Stack Cards](components/stack-cards/) | A pile of cards you throw: the top one leaves on the side you threw it, turned by your speed, and slides back under while the others step forward. Prev, Next, arrow keys and a rolling counter. | [Demo](https://kodza.dev/components/stack-cards/) |
@@ -331,7 +330,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Image effects</b> · 10</summary>
+<summary><b>Image effects</b> · 9</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -344,7 +343,6 @@ Written like it's going live tomorrow. Because it probably is.
 | [Make Way Grid](components/make-way-grid/) | A grid of pictures where the one you click takes two by two cells and the others slide out of its way, then its caption card unfolds from the name pill. Two columns in narrow containers. | [Demo](https://kodza.dev/components/make-way-grid/) |
 | [Pixel Reveal](components/pixel-reveal/) | Lazy images come into focus: a flat placeholder holds their place, then the decoded image is drawn on a canvas in four pixel steps before turning sharp. Cached images show at once. | [Demo](https://kodza.dev/components/pixel-reveal/) |
 | [Progressive Blur](components/progressive-blur/) | A blur that builds up toward an edge with no hard line, eight backdrop-filter layers deep. Under a photo caption, under a bar on top of a list, at the bottom of what scrolls. CSS only. | [Demo](https://kodza.dev/components/progressive-blur/) |
-| [Scroll Bend](components/scroll-bend/) | A picture that bends with the speed of the scroll, like a sheet of paper: its middle rises, its corners hold, and at rest it lies flat. Native WebGL, drawn from the real img. | [Demo](https://kodza.dev/components/scroll-bend/) |
 
 </details>
 
@@ -430,24 +428,27 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>3D & WebGL</b> · 5</summary>
-
-| Component | What it does | |
-| --- | --- | --- |
-| [Dot Globe](components/dot-globe/) | A section beside a WebGL globe in fine dots (or dashes, halftone, pixels), shaded by the real sun. It turns from place to place with each local time, and follows a drag or the arrow keys. A plain list without WebGL. | [Demo](https://kodza.dev/components/dot-globe/) |
-| [Fold Reveal](components/fold-reveal/) | A folding phone pinned to the scroll, built in CSS 3D at its real size: it turns, then opens, and the same page reflows from the cover screen to the wide inner screen, its width and media query read out below. | [Demo](https://kodza.dev/components/fold-reveal/) |
-| [Phone Fan](components/phone-fan/) | A gallery of app screens fanned out in WebGL: the phone in front faces you, the others turn towards it. Drag, flick, click or use the arrows; the front phone's caption rolls in under the stage, and it loops. | [Demo](https://kodza.dev/components/phone-fan/) |
-| [Phone Tour](components/phone-tour/) | A product tour pinned to the scroll: a WebGL phone slides to a new screen at each stop, lights the part a caption talks about and links them with a wire. | [Demo](https://kodza.dev/components/phone-tour/) |
-| [Relief Map](components/relief-map/) | A section set in real terrain, in WebGL, lit by the sun over that place at this minute, shadows cast across the ridges. A slider moves the sun; drag or arrows turn the view. | [Demo](https://kodza.dev/components/relief-map/) |
-
-</details>
-
-<details>
-<summary><b>Hero</b> · 18</summary>
+<summary><b>3D & WebGL</b> · 9</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Dither Develop](components/dither-develop/) | A cover hero that develops like a print in the tray: a 1-bit dither, darks first, then the real HTML. Drawn into WebGL by the browser (html-in-canvas, Chrome 157+). | [Demo](https://kodza.dev/components/dither-develop/) |
+| [Dot Globe](components/dot-globe/) | A section beside a WebGL globe in fine dots (or dashes, halftone, pixels), shaded by the real sun. It turns from place to place with each local time, and follows a drag or the arrow keys. A plain list without WebGL. | [Demo](https://kodza.dev/components/dot-globe/) |
+| [Fold Reveal](components/fold-reveal/) | A folding phone pinned to the scroll, built in CSS 3D at its real size: it turns, then opens, and the same page reflows from the cover screen to the wide inner screen, its width and media query read out below. | [Demo](https://kodza.dev/components/fold-reveal/) |
+| [Label Wrap](components/label-wrap/) | A product label in real HTML, wrapped around a jar, a can or a bottle that spins, follows a drag and turns to the name as it is typed. Drawn into WebGL by the browser (html-in-canvas, Chrome 157+). | [Demo](https://kodza.dev/components/label-wrap/) |
+| [Lookbook Card](components/lookbook-card/) | A photo card with its spec sheet behind: on hover, focus or tap the photo pulls up along a straight edge, with a little parallax, and the lines rise from their masks. | [Demo](https://kodza.dev/components/lookbook-card/) |
+| [Phone Fan](components/phone-fan/) | A gallery of app screens fanned out in WebGL: the phone in front faces you, the others turn towards it. Drag, flick, click or use the arrows; the front phone's caption rolls in under the stage, and it loops. | [Demo](https://kodza.dev/components/phone-fan/) |
+| [Phone Tour](components/phone-tour/) | A product tour pinned to the scroll: a WebGL phone slides to a new screen at each stop, lights the part a caption talks about and links them with a wire. | [Demo](https://kodza.dev/components/phone-tour/) |
+| [Relief Map](components/relief-map/) | A section set in real terrain, in WebGL, lit by the sun over that place at this minute, shadows cast across the ridges. A slider moves the sun; drag or arrows turn the view. | [Demo](https://kodza.dev/components/relief-map/) |
+| [Scroll Bend](components/scroll-bend/) | A picture that bends with the speed of the scroll, like a sheet of paper: its middle rises, its corners hold, and at rest it lies flat. Native WebGL, drawn from the real img. | [Demo](https://kodza.dev/components/scroll-bend/) |
+
+</details>
+
+<details>
+<summary><b>Hero</b> · 17</summary>
+
+| Component | What it does | |
+| --- | --- | --- |
 | [Hero Centered](components/hero-centered/) | A centred hero with an announcement pill, a headline whose lines rise out of their masks, one sentence and two pill buttons. CSS only, the entrance plays on load. | [Demo](https://kodza.dev/components/hero-centered/) |
 | [Hero Collage](components/hero-collage/) | A centred hero with pictures scattered around the title: they open one after the other, then follow the mouse a little, each at its own depth. | [Demo](https://kodza.dev/components/hero-collage/) |
 | [Hero Cover](components/hero-cover/) | A cover hero: a full-width picture under a monochrome veil, the title at the bottom left. The picture opens from the top edge, the title lines rise. A modifier sets it mid-page, played on scroll. | [Demo](https://kodza.dev/components/hero-cover/) |
@@ -606,7 +607,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>E-commerce</b> · 12</summary>
+<summary><b>E-commerce</b> · 11</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -614,7 +615,6 @@ Written like it's going live tomorrow. Because it probably is.
 | [Cart Drawer](components/cart-drawer/) | Side cart for a shop: an added product flies into the bag, the drawer opens and the line slides in. Quantities change in place, Undo after a removal, prices roll, free shipping fills up. | [Demo](https://kodza.dev/components/cart-drawer/) |
 | [Filter Chips](components/filter-chips/) | Filter chips over a list you already have: real checkboxes in a GET form the shop already reads, chips that fill with ink, tags that lift into the head and counts that roll. | [Demo](https://kodza.dev/components/filter-chips/) |
 | [Free Shipping Bar](components/free-shipping-bar/) | A free shipping progress bar that listens to the cart: the amount left rolls digit by digit, a small van rides the line, and the sentence rolls into a thank-you once the threshold is met. | [Demo](https://kodza.dev/components/free-shipping-bar/) |
-| [Label Wrap](components/label-wrap/) | A product label in real HTML, wrapped around a jar, a can or a bottle that spins, follows a drag and turns to the name as it is typed. Drawn into WebGL by the browser (html-in-canvas, Chrome 157+). | [Demo](https://kodza.dev/components/label-wrap/) |
 | [Product Card](components/product-card/) | A shop grid card: the second photo rises on hover (a swipe on phones), colour swatches swap the photos in place, and Add rolls into the sizes and sends the form to the cart. | [Demo](https://kodza.dev/components/product-card/) |
 | [Product Gallery](components/product-gallery/) | The photos of a product page: each slides in from the side you head to and zooms towards the mouse, a click opens it full screen, and a colour chosen on the page switches the photos. | [Demo](https://kodza.dev/components/product-gallery/) |
 | [Product Grid](components/product-grid/) | A shop collection grid with category pills, colour dots and a sort: cards that go step back, the rest glide to their place, the count rolls and the address keeps the filters. | [Demo](https://kodza.dev/components/product-grid/) |

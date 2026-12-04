@@ -4,7 +4,7 @@
 
 A cover hero that develops like a print in the tray: a 1-bit dither, darks first, then the real HTML. Drawn into WebGL by the browser (html-in-canvas, Chrome 157+).
 
-**[Live demo](https://kodza.dev/components/dither-develop/)** · Hero · HTML, CSS, JS · No dependencies
+**[Live demo](https://kodza.dev/components/dither-develop/)** · 3D & WebGL · HTML, CSS, JS · No dependencies
 
 ## Files
 
