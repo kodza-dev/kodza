@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 311. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 317. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-311 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+317 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -162,7 +162,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Navigation</b> · 21</summary>
+<summary><b>Navigation</b> · 22</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -183,6 +183,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Sidebar Menu](components/sidebar-toggle-menu/) | A side panel that slides in over the page, then big links rise one by one. A real dialog: focus kept inside, Escape to leave. No GSAP. | [Demo](https://kodza.dev/components/sidebar-toggle-menu/) |
 | [Staggered Horizontal Menu](components/menu-horizontal-stagger-reverse/) | A button that lets its links out one by one, nearest first, and calls them back in reverse. Its label rolls to "Close". No GSAP. | [Demo](https://kodza.dev/components/menu-horizontal-stagger-reverse/) |
 | [Stepper](components/stepper/) | A flow in four steps: the line fills, a check draws itself on each finished step and the content slides in from where you are heading. | [Demo](https://kodza.dev/components/stepper/) |
+| [Sticky Subnav](components/sticky-subnav/) | A product page's second bar: it slides in once the title is behind you, an ink pill follows the section you read, and the buy button opens when the page's own one scrolls away. | [Demo](https://kodza.dev/components/sticky-subnav/) |
 | [Table of Contents](components/table-of-contents/) | A summary card built from your headings: an ink marker follows the section you read, a ring fills, the time left counts down. A bar on phones. | [Demo](https://kodza.dev/components/table-of-contents/) |
 | [Tabs](components/tabs-component/) | Tabs with a pill (or a line) that slides to the chosen one, a panel that comes in from its side, and the full keyboard pattern. | [Demo](https://kodza.dev/components/tabs-component/) |
 | [Theme Toggle](components/theme-toggle/) | A button that switches the page between light and dark, sun to moon. It starts from the system, keeps the visitor's choice, and swaps images that have a night version. | [Demo](https://kodza.dev/components/theme-toggle/) |
@@ -259,7 +260,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Cards</b> · 9</summary>
+<summary><b>Cards</b> · 10</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -270,13 +271,14 @@ Written like it's going live tomorrow. Because it probably is.
 | [Listing Card](components/listing-card/) | A rental or property card: each photo sweeps over the last one with a slight depth, under the finger too, the dots stretch to the new photo, and the heart fills with ink and says Saved. | [Demo](https://kodza.dev/components/listing-card/) |
 | [Pricing Plans](components/pricing-plans/) | Three plans in one block, the featured one inked and lifted out. Switch to yearly and only the digits that change roll to their new value. | [Demo](https://kodza.dev/components/pricing-plans/) |
 | [Profile Card](components/profile-card/) | A person you can reach: portrait, role, the time where they are rolling on the minute, whether they take calls now, real links, and Save contact writing a .vcf with the photo. Author box variant. | [Demo](https://kodza.dev/components/profile-card/) |
+| [Seat Pricing](components/seat-pricing/) | A price that follows the seat count on a real range input: the total, the price per seat and the yearly saving roll digit by digit, the plan changes name past each threshold, and billing slides like a pill. | [Demo](https://kodza.dev/components/seat-pricing/) |
 | [Stack Cards](components/stack-cards/) | A pile of cards you throw: the top one leaves on the side you threw it, turned by your speed, and slides back under while the others step forward. Prev, Next, arrow keys and a rolling counter. | [Demo](https://kodza.dev/components/stack-cards/) |
 | [Sticky Cards](components/sticky-cards/) | Cards that stack as you scroll, each covered card stepping back and darkening. Plain position: sticky and a few lines of JS. No GSAP. | [Demo](https://kodza.dev/components/sticky-cards/) |
 
 </details>
 
 <details>
-<summary><b>Media</b> · 11</summary>
+<summary><b>Media</b> · 12</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -284,6 +286,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Carousel](components/carousel/) | A native scroll-snap carousel that works before the script loads. Then: page buttons, a rolling count, a progress bar or dots, and mouse drag with a throw. Never steals the wheel. | [Demo](https://kodza.dev/components/carousel/) |
 | [Curved Strip](components/curved-strip/) | A row of photos set inside a curved wall in native WebGL: it rises in from the middle, glides on its own, follows a drag with inertia, and the middle photo's caption rolls in underneath. | [Demo](https://kodza.dev/components/curved-strip/) |
 | [Fullscreen Slider](components/slider-horizontal-fullscreen/) | Full-bleed slides that change with a curtain while the title rises from a mask. Horizontal or vertical, buttons, arrow keys and swipe. No GSAP. | [Demo](https://kodza.dev/components/slider-horizontal-fullscreen/) |
+| [Hover Scrub](components/hover-scrub/) | A project card whose video follows the pointer instead of playing. A ▶ pill with the length rolls to a counter, the track fills, and the video eases back to the start on leave. | [Demo](https://kodza.dev/components/hover-scrub/) |
 | [Image Gallery](components/image-gallery/) | An editorial image grid: each image grows into a fullscreen viewer in one continuous motion, with curtain transitions between images and keyboard and swipe support. | [Demo](https://kodza.dev/components/image-gallery/) |
 | [Image Hotspots](components/image-hotspots/) | Points on a picture, each opening a card about what it marks. One card serves them all: it glides from point to point while its text rolls. | [Demo](https://kodza.dev/components/image-hotspots/) |
 | [Lightbox](components/lightbox/) | Wrap an article and every picture in it opens large: it grows from its own place to the screen, arrows or a swipe go to the next, and it returns to its place on Escape. | [Demo](https://kodza.dev/components/lightbox/) |
@@ -366,7 +369,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Scroll</b> · 14</summary>
+<summary><b>Scroll</b> · 15</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -384,6 +387,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Section Tone Shift](components/section-tone-shift/) | The page turns from paper to ink as a marked section takes the middle of the screen, the colour following the scroll. The text changes side halfway, and an event tells your header. | [Demo](https://kodza.dev/components/section-tone-shift/) |
 | [Sticky Scroll Reveal](components/sticky-scroll-reveal/) | A block that pins itself while big statements take turns as you scroll: each line leaves through its own mask while the next one rises. | [Demo](https://kodza.dev/components/sticky-scroll-reveal/) |
 | [Sticky Steps](components/sticky-steps/) | A picture pinned on one side, steps scrolling on the other: each step draws its picture over the last like a curtain, and the counter rolls along. | [Demo](https://kodza.dev/components/sticky-steps/) |
+| [Zoom Through](components/zoom-through/) | A word cut out of the page, a photo behind it: scroll dives through one of its letters until the photo fills the screen, then the title rises line by line. The letter is picked from the glyphs. | [Demo](https://kodza.dev/components/zoom-through/) |
 
 </details>
 
@@ -604,13 +608,23 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Portfolio & projects</b> · 3</summary>
+<summary><b>Portfolio & projects</b> · 4</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Deck Deal](components/deck-deal/) | A portfolio grid that waits as a fanned deck of pictures. Deal sends the cards to their places one by one on a small arc, each caption rising as its card lands. Gather plays it back. | [Demo](https://kodza.dev/components/deck-deal/) |
+| [Drag Wall](components/drag-wall/) | A wall of projects bigger than the screen that you drag in every direction, with inertia. It repeats without a seam, steps back while it travels, and a click opens a picture from its tile. | [Demo](https://kodza.dev/components/drag-wall/) |
 | [Index Split](components/index-split/) | A project index that splits open at the row you pick: rows above leave by the top, rows below by the bottom, the thumbnail grows into a full cover and the name becomes its title. Close or Escape plays it back. | [Demo](https://kodza.dev/components/index-split/) |
 | [Spec Sheet](components/spec-sheet/) | A product or project section: its name very big, a pinned spec sheet beside its pictures, and tabs that wipe the name across with the pictures while every value rolls to the next model. | [Demo](https://kodza.dev/components/spec-sheet/) |
+
+</details>
+
+<details>
+<summary><b>404 & coming soon</b> · 1</summary>
+
+| Component | What it does | |
+| --- | --- | --- |
+| [Not Found](components/not-found/) | A 404 page that compares the address with the site's own pages and corrects it letter by letter, swapped letters crossing in an arc, then links to the right page. A field corrects any other address the same way. | [Demo](https://kodza.dev/components/not-found/) |
 
 </details>
 

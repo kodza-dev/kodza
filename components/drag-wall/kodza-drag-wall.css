@@ -1,0 +1,1416 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Drag Wall
+   A project wall bigger than the screen, moved by hand in every direction. It comes in from one
+   picture; a project opens from its tile, with its number, name, type and place, and steps to the
+   next. Without the script, the list is a grid of links to the pictures.
+   Settings: the variables below; the script's constants (tile size, glide, drift, pull-back, arrival). */
+.kodza-drag-wall {
+  --kz-drag-wall-height: 100svh; /* the wall's height once it runs: the screen, or a px value */
+  --kz-drag-wall-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-drag-wall-bg: var(--kz-color-page, #f2f2f0); /* behind an open picture */
+  --kz-drag-wall-chip: var(--kz-color-paper, #fff); /* the chips and Close */
+  --kz-drag-wall-dim: color-mix(in srgb, var(--kz-drag-wall-ink) 62%, transparent);
+  --kz-drag-wall-line: color-mix(in srgb, var(--kz-drag-wall-ink) 10%, transparent);
+  --kz-drag-wall-rule: color-mix(in srgb, var(--kz-drag-wall-ink) 24%, transparent); /* the lines between an open project's details */
+  --kz-drag-wall-empty: color-mix(in srgb, var(--kz-drag-wall-ink) 8%, transparent); /* a tile before its picture */
+  --kz-drag-wall-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+  --kz-drag-wall-radius: calc(10px * var(--kz-radius-scale, 1));
+  --kz-drag-wall-photo-radius: calc(12px * var(--kz-radius-scale, 1));
+  --kz-drag-wall-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-drag-wall-panel: clamp(280px, 28cqi, 400px); /* the text column beside an open picture, on a wall 900px wide or more */
+  --kz-drag-wall-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --kz-drag-wall-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  position: relative;
+  box-sizing: border-box;
+  color: var(--kz-drag-wall-ink);
+}
+
+.kodza-drag-wall__list {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--kz-drag-wall-gutter);
+  list-style: none;
+  columns: 4 200px;
+  column-gap: 16px;
+}
+
+.kodza-drag-wall__item {
+  margin: 0 0 24px;
+  padding: 0;
+  break-inside: avoid;
+}
+
+.kodza-drag-wall__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.kodza-drag-wall__link:focus-visible {
+  outline: 2px solid var(--kz-drag-wall-ink);
+  outline-offset: 4px;
+  border-radius: var(--kz-drag-wall-radius);
+}
+
+.kodza-drag-wall__image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0 0 8px;
+  border-radius: var(--kz-drag-wall-radius);
+  background: var(--kz-drag-wall-empty);
+}
+
+.kodza-drag-wall__image,
+.kodza-drag-wall__name {
+  flex: 0 0 100%;
+}
+
+.kodza-drag-wall__name {
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(15px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.3;
+  letter-spacing: var(--kz-font-display-tracking, -0.01em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-drag-wall__kind,
+.kodza-drag-wall__where,
+.kodza-drag-wall__year,
+.kodza-drag-wall__label {
+  color: var(--kz-drag-wall-dim);
+  font-family: var(--kz-font-label, var(--kz-drag-wall-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-drag-wall__where::before,
+.kodza-drag-wall__year::before {
+  content: "·";
+  content: "·" / "";
+  margin: 0 0.6em;
+}
+
+.kodza-drag-wall__hud {
+  display: none;
+}
+
+.kodza-drag-wall.is-ready {
+  container: kodza-drag-wall / inline-size;
+  width: 100%;
+  height: var(--kz-drag-wall-height);
+  overflow: hidden;
+  contain: paint;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+/* The keyboard frame sits above the tiles, which would hide an inset shadow on the wall itself */
+.kodza-drag-wall.is-ready::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.kodza-drag-wall.is-ready:focus-visible::after {
+  box-shadow: inset 0 0 0 2px var(--kz-drag-wall-ink);
+}
+
+/* A finger lets the page scroll up and down past the wall, and drags it sideways */
+@media (pointer: coarse) {
+  .kodza-drag-wall.is-ready {
+    touch-action: pan-y;
+  }
+}
+
+.kodza-drag-wall.is-dragging {
+  cursor: grabbing;
+}
+
+/* The arrival is drawn frame by frame by the script: the tiles keep no fixed raster while it zooms */
+.kodza-drag-wall.is-arriving .kodza-drag-wall__tile {
+  will-change: auto;
+}
+
+.kodza-drag-wall.is-arriving .kodza-drag-wall__picture {
+  transition: none;
+}
+
+/* Once it runs, the list stays for screen readers only: the wall below is drawn from it */
+.kodza-drag-wall.is-ready .kodza-drag-wall__list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  columns: auto;
+}
+
+.kodza-drag-wall__layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+.kodza-drag-wall__tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--kz-drag-wall-radius);
+  background: var(--kz-drag-wall-empty);
+  will-change: transform;
+}
+
+.kodza-drag-wall__tile.is-aimed {
+  outline: 2px solid var(--kz-drag-wall-ink);
+  outline-offset: 3px;
+}
+
+.kodza-drag-wall__picture {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+@media (hover: hover) {
+  .kodza-drag-wall__picture {
+    transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out);
+  }
+
+  .kodza-drag-wall:not(.is-dragging) .kodza-drag-wall__tile:hover .kodza-drag-wall__picture {
+    transform: scale(1.04);
+  }
+}
+
+.kodza-drag-wall.is-ready .kodza-drag-wall__hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--kz-drag-wall-gutter);
+  pointer-events: none;
+  /* Closing: it waits for the caption to leave, which sits in the same place on a phone */
+  transition: opacity calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out) calc(0.4s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__hud {
+  opacity: 0;
+  transition-duration: calc(0.25s * var(--kz-motion-scale, 1));
+  transition-delay: 0s;
+}
+
+.kodza-drag-wall__chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-drag-wall-chip);
+  color: var(--kz-drag-wall-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+  font-family: var(--kz-font-label, var(--kz-drag-wall-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  white-space: pre; /* a flex box would drop the spaces around the count */
+}
+
+.kodza-drag-wall.is-ready .kodza-drag-wall__chip {
+  transition:
+    opacity calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out),
+    transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out);
+}
+
+.kodza-drag-wall.is-ready .kodza-drag-wall__chip + .kodza-drag-wall__chip {
+  transition-delay: calc(0.08s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-arriving .kodza-drag-wall__chip {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.kodza-drag-wall__view {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  cursor: zoom-out;
+}
+
+.kodza-drag-wall__view[hidden] {
+  display: none;
+}
+
+.kodza-drag-wall__veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--kz-drag-wall-bg) 90%, transparent);
+  opacity: 0;
+  /* Closing: it clears while the picture flies home, evenly, so the wall comes back as it lands */
+  transition: opacity calc(0.72s * var(--kz-motion-scale, 1)) cubic-bezier(0.45, 0, 0.3, 1);
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__veil {
+  opacity: 1;
+  transition: opacity calc(0.55s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out);
+}
+
+.kodza-drag-wall__photo {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  margin: 0;
+  border-radius: var(--kz-drag-wall-photo-radius);
+  transform-origin: 0 0;
+  background: var(--kz-drag-wall-empty);
+}
+
+.kodza-drag-wall__photo-image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+
+.kodza-drag-wall__mask {
+  display: grid;
+  overflow: hidden;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.kodza-drag-wall__mask[hidden] {
+  display: none;
+}
+
+.kodza-drag-wall__counter {
+  position: absolute;
+  top: 16px;
+  left: var(--kz-drag-wall-gutter);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-drag-wall-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.kodza-drag-wall__total {
+  color: var(--kz-drag-wall-dim);
+}
+
+.kodza-drag-wall__index,
+.kodza-drag-wall__total,
+.kodza-drag-wall__type,
+.kodza-drag-wall__place,
+.kodza-drag-wall__date {
+  display: block;
+  grid-area: 1 / 1;
+  transform: translateY(110%);
+  transition: transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-ease);
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__index,
+.kodza-drag-wall.is-open .kodza-drag-wall__total,
+.kodza-drag-wall.is-open .kodza-drag-wall__type,
+.kodza-drag-wall.is-open .kodza-drag-wall__place,
+.kodza-drag-wall.is-open .kodza-drag-wall__date {
+  transform: none;
+  transition: transform calc(0.8s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out) calc(0.3s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__index {
+  transition-duration: calc(1s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__total {
+  transition-delay: calc(0.4s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__type {
+  transition-delay: calc(0.5s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__place {
+  transition-delay: calc(0.56s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__date {
+  transition-delay: calc(0.62s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall__controls {
+  position: absolute;
+  top: 16px;
+  right: var(--kz-drag-wall-gutter);
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.kodza-drag-wall__step,
+.kodza-drag-wall__close {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  border: 1px solid var(--kz-drag-wall-line);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-drag-wall-chip);
+  color: var(--kz-drag-wall-ink);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out),
+    transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out),
+    background-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out),
+    border-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out),
+    color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out);
+}
+
+.kodza-drag-wall__step {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+}
+
+.kodza-drag-wall__step svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.kodza-drag-wall__close {
+  padding: 0 16px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__step,
+.kodza-drag-wall.is-open .kodza-drag-wall__close {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.3s * var(--kz-motion-scale, 1)), calc(0.3s * var(--kz-motion-scale, 1)), 0s, 0s, 0s;
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__step + .kodza-drag-wall__step {
+  transition-delay: calc(0.34s * var(--kz-motion-scale, 1)), calc(0.34s * var(--kz-motion-scale, 1)), 0s, 0s, 0s;
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__close {
+  transition-delay: calc(0.38s * var(--kz-motion-scale, 1)), calc(0.38s * var(--kz-motion-scale, 1)), 0s, 0s, 0s;
+}
+
+.kodza-drag-wall__step:hover,
+.kodza-drag-wall__close:hover {
+  border-color: var(--kz-drag-wall-ink);
+  background: var(--kz-drag-wall-ink);
+  color: var(--kz-drag-wall-chip);
+}
+
+.kodza-drag-wall__step:focus-visible,
+.kodza-drag-wall__close:focus-visible {
+  outline: 2px solid var(--kz-drag-wall-ink);
+  outline-offset: 2px;
+}
+
+.kodza-drag-wall__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(20px, var(--kz-drag-wall-gutter), env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--kz-drag-wall-gutter);
+  pointer-events: none;
+}
+
+.kodza-drag-wall__title {
+  position: relative;
+  display: grid;
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+  color: var(--kz-drag-wall-ink);
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(32px, 4.4cqi, 64px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-drag-wall__lines {
+  display: block;
+  grid-area: 1 / 1;
+  align-self: end;
+}
+
+/* The name going away, while the next one comes in: out of the flow, held at the same bottom */
+.kodza-drag-wall__lines.is-leaving {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.kodza-drag-wall__line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  margin: -0.1em -0.05em;
+  padding: 0.1em 0.05em;
+}
+
+.kodza-drag-wall__word {
+  display: inline-block;
+  transform: translateY(125%);
+  transition: transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-ease);
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__word {
+  transform: none;
+  transition: transform calc(0.9s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out) calc((0.38s + var(--i, 0) * 0.07s) * var(--kz-motion-scale, 1));
+}
+
+/* Type, place, year: a row each, drawn by its own line */
+.kodza-drag-wall__details {
+  position: relative;
+  display: grid;
+  flex: 0 1 340px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-drag-wall__row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 10px 0;
+}
+
+.kodza-drag-wall__row[hidden] {
+  display: none;
+}
+
+.kodza-drag-wall__row::before,
+.kodza-drag-wall__details::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--kz-drag-wall-rule);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-ease);
+}
+
+.kodza-drag-wall__details::after {
+  top: auto;
+  bottom: 0;
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__row::before,
+.kodza-drag-wall.is-open .kodza-drag-wall__details::after {
+  transform: none;
+  transform-origin: 0 50%;
+  transition: transform calc(0.9s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out) calc(0.34s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__row:nth-child(2)::before {
+  transition-delay: calc(0.42s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__row:nth-child(3)::before {
+  transition-delay: calc(0.5s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__details::after {
+  transition-delay: calc(0.58s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall__label {
+  flex: none;
+  margin: 0;
+  opacity: 0;
+  transition: opacity calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out);
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__label {
+  opacity: 1;
+  transition: opacity calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out) calc(0.5s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall__value {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--kz-drag-wall-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: end;
+}
+
+@container kodza-drag-wall (max-width: 600px) {
+  .kodza-drag-wall__details {
+    flex: 0 0 100%;
+  }
+}
+
+/* A wide wall: the caption becomes a column on the right, with the number in big at its top */
+@container kodza-drag-wall (min-width: 900px) {
+  .kodza-drag-wall__controls {
+    top: var(--kz-drag-wall-gutter);
+  }
+
+  .kodza-drag-wall__counter {
+    top: calc(var(--kz-drag-wall-gutter) + 60px);
+    left: auto;
+    right: var(--kz-drag-wall-gutter);
+    align-items: flex-start;
+    gap: 12px;
+    width: var(--kz-drag-wall-panel);
+    height: auto;
+    font-family: inherit;
+  }
+
+  .kodza-drag-wall__total {
+    font-family: var(--kz-font-label, var(--kz-drag-wall-mono));
+  }
+
+  .kodza-drag-wall__index {
+    font-family: var(--kz-font-display, inherit);
+    font-size: calc(clamp(64px, 9cqi, 132px) * var(--kz-font-display-scale, 1));
+    font-weight: var(--kz-font-display-weight, 600);
+    line-height: 0.9;
+    letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  }
+
+  .kodza-drag-wall__caption {
+    left: auto;
+    right: var(--kz-drag-wall-gutter);
+    bottom: max(var(--kz-drag-wall-gutter), env(safe-area-inset-bottom, 0px));
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 28px;
+    width: var(--kz-drag-wall-panel);
+    padding: 0;
+  }
+
+  .kodza-drag-wall__title {
+    flex: none;
+    font-size: calc(clamp(36px, 3.8cqi, 60px) * var(--kz-font-display-scale, 1));
+  }
+
+  .kodza-drag-wall__details {
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-drag-wall__picture,
+  .kodza-drag-wall.is-ready .kodza-drag-wall__hud,
+  .kodza-drag-wall.is-ready .kodza-drag-wall__chip,
+  .kodza-drag-wall__veil,
+  .kodza-drag-wall.is-open .kodza-drag-wall__veil,
+  .kodza-drag-wall__index,
+  .kodza-drag-wall__total,
+  .kodza-drag-wall__type,
+  .kodza-drag-wall__place,
+  .kodza-drag-wall__date,
+  .kodza-drag-wall.is-open .kodza-drag-wall__index,
+  .kodza-drag-wall.is-open .kodza-drag-wall__total,
+  .kodza-drag-wall.is-open .kodza-drag-wall__type,
+  .kodza-drag-wall.is-open .kodza-drag-wall__place,
+  .kodza-drag-wall.is-open .kodza-drag-wall__date,
+  .kodza-drag-wall__step,
+  .kodza-drag-wall__close,
+  .kodza-drag-wall__row::before,
+  .kodza-drag-wall__details::after,
+  .kodza-drag-wall.is-open .kodza-drag-wall__row::before,
+  .kodza-drag-wall.is-open .kodza-drag-wall__details::after,
+  .kodza-drag-wall__label,
+  .kodza-drag-wall.is-open .kodza-drag-wall__label,
+  .kodza-drag-wall__word,
+  .kodza-drag-wall.is-open .kodza-drag-wall__word {
+    transition: none;
+  }
+}
+
+/* kodza-guard eceb6af592cc — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-drag-wall):not(#_) {
+  outline: revert;
+}
+
+:where(.kodza-drag-wall__list):not(#_) {
+  position: revert;
+}
+
+:where(.kodza-drag-wall__link):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-drag-wall__picture):not(#_) {
+  transition: revert;
+}
+
+:where(.kodza-drag-wall__hud):not(#_) {
+  margin: revert;
+  padding: revert;
+  transition: revert;
+  box-sizing: revert;
+  position: revert;
+}
+
+:where(.kodza-drag-wall__step):not(#_),
+:where(.kodza-drag-wall__close):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-drag-wall:not(#_) {
+  box-shadow: revert;
+  outline-offset: revert;
+}
+
+.kodza-drag-wall__list:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__item:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__link:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__image:not(#_) {
+  border: revert;
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__name:not(#_),
+.kodza-drag-wall__kind:not(#_),
+.kodza-drag-wall__where:not(#_),
+.kodza-drag-wall__year:not(#_),
+.kodza-drag-wall__layer:not(#_),
+.kodza-drag-wall__tile:not(#_),
+.kodza-drag-wall__count:not(#_),
+.kodza-drag-wall__view:not(#_),
+.kodza-drag-wall__veil:not(#_),
+.kodza-drag-wall__mask:not(#_),
+.kodza-drag-wall__index:not(#_),
+.kodza-drag-wall__total:not(#_),
+.kodza-drag-wall__controls:not(#_),
+.kodza-drag-wall__row:not(#_),
+.kodza-drag-wall__type:not(#_),
+.kodza-drag-wall__place:not(#_),
+.kodza-drag-wall__date:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-drag-wall__picture:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__hud:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__counter:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__step:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-drag-wall__close:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-drag-wall__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__details:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__label:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__value:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__step svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-drag-wall__list:not(#_):where(:not([hidden])),
+.kodza-drag-wall__item:not(#_):where(:not([hidden])),
+.kodza-drag-wall__close:not(#_):where(:not([hidden])),
+.kodza-drag-wall__label:not(#_):where(:not([hidden])),
+.kodza-drag-wall__value:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-drag-wall__list:not(#_):where([hidden]),
+.kodza-drag-wall__item:not(#_):where([hidden]),
+.kodza-drag-wall__close:not(#_):where([hidden]),
+.kodza-drag-wall__label:not(#_):where([hidden]),
+.kodza-drag-wall__value:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-drag-wall__where:not(#_)::before,
+.kodza-drag-wall__year:not(#_)::before,
+.kodza-drag-wall:not(#_)::after,
+.kodza-drag-wall__row:not(#_)::before,
+.kodza-drag-wall__details:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-drag-wall__list:not(#_) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--kz-drag-wall-gutter);
+  list-style: none;
+}
+
+.kodza-drag-wall__item:not(#_) {
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.kodza-drag-wall__link:not(#_) {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
+}
+
+.kodza-drag-wall__link:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-drag-wall-ink);
+  outline-offset: 4px;
+  border-radius: var(--kz-drag-wall-radius);
+}
+
+.kodza-drag-wall__image:not(#_) {
+  display: block;
+  max-width: none;
+  margin: 0 0 8px;
+  border-radius: var(--kz-drag-wall-radius);
+  background: var(--kz-drag-wall-empty);
+}
+
+.kodza-drag-wall__label:not(#_) {
+  color: var(--kz-drag-wall-dim);
+  font-family: var(--kz-font-label, var(--kz-drag-wall-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-drag-wall__hud:not(#_) {
+  display: none;
+}
+
+.kodza-drag-wall.is-ready:not(#_) {
+  outline: none;
+}
+
+.kodza-drag-wall.is-arriving .kodza-drag-wall__picture:not(#_) {
+  transition: none;
+}
+
+.kodza-drag-wall.is-ready .kodza-drag-wall__list:not(#_) {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-drag-wall__picture:not(#_) {
+  display: block;
+  max-width: none;
+  margin: 0;
+}
+
+@media (hover: hover) {
+  .kodza-drag-wall__picture:not(#_) {
+    transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out);
+  }
+}
+
+.kodza-drag-wall.is-ready .kodza-drag-wall__hud:not(#_) {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--kz-drag-wall-gutter);
+  transition: opacity calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out) calc(0.4s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__hud:not(#_) {
+  transition-duration: calc(0.25s * var(--kz-motion-scale, 1));
+  transition-delay: 0s;
+}
+
+.kodza-drag-wall__counter:not(#_) {
+  position: absolute;
+  display: flex;
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-drag-wall-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+}
+
+.kodza-drag-wall__step:not(#_),
+.kodza-drag-wall__close:not(#_) {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  border: 1px solid var(--kz-drag-wall-line);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-drag-wall-chip);
+  color: var(--kz-drag-wall-ink);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out),
+    transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out),
+    background-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out),
+    border-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out),
+    color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out);
+}
+
+.kodza-drag-wall__step:not(#_) {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+}
+
+.kodza-drag-wall__step svg:not(#_) {
+  display: block;
+}
+
+.kodza-drag-wall__close:not(#_) {
+  padding: 0 16px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__step:not(#_),
+.kodza-drag-wall.is-open .kodza-drag-wall__close:not(#_) {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.3s * var(--kz-motion-scale, 1)), calc(0.3s * var(--kz-motion-scale, 1)), 0s, 0s, 0s;
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__step + .kodza-drag-wall__step:not(#_) {
+  transition-delay: calc(0.34s * var(--kz-motion-scale, 1)), calc(0.34s * var(--kz-motion-scale, 1)), 0s, 0s, 0s;
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__close:not(#_) {
+  transition-delay: calc(0.38s * var(--kz-motion-scale, 1)), calc(0.38s * var(--kz-motion-scale, 1)), 0s, 0s, 0s;
+}
+
+.kodza-drag-wall__step:hover:not(#_),
+.kodza-drag-wall__close:hover:not(#_) {
+  border-color: var(--kz-drag-wall-ink);
+  background: var(--kz-drag-wall-ink);
+  color: var(--kz-drag-wall-chip);
+}
+
+.kodza-drag-wall__step:focus-visible:not(#_),
+.kodza-drag-wall__close:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-drag-wall-ink);
+  outline-offset: 2px;
+}
+
+.kodza-drag-wall__title:not(#_) {
+  position: relative;
+  display: grid;
+  margin: 0;
+  color: var(--kz-drag-wall-ink);
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(32px, 4.4cqi, 64px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-drag-wall__details:not(#_) {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-drag-wall__label:not(#_) {
+  margin: 0;
+  transition: opacity calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out);
+}
+
+.kodza-drag-wall.is-open .kodza-drag-wall__label:not(#_) {
+  transition: opacity calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-drag-wall-out) calc(0.5s * var(--kz-motion-scale, 1));
+}
+
+.kodza-drag-wall__value:not(#_) {
+  margin: 0;
+  padding: 0;
+  color: var(--kz-drag-wall-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: end;
+}
+
+@container kodza-drag-wall (min-width: 900px) {
+  .kodza-drag-wall__counter:not(#_) {
+    font-family: inherit;
+  }
+}
+
+@container kodza-drag-wall (min-width: 900px) {
+  .kodza-drag-wall__title:not(#_) {
+    font-size: calc(clamp(36px, 3.8cqi, 60px) * var(--kz-font-display-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-drag-wall__picture:not(#_),
+  .kodza-drag-wall.is-ready .kodza-drag-wall__hud:not(#_),
+  .kodza-drag-wall__label:not(#_),
+  .kodza-drag-wall.is-open .kodza-drag-wall__label:not(#_) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-drag-wall__step:not(#_),
+  .kodza-drag-wall__close:not(#_) {
+    transition: none;
+  }
+}

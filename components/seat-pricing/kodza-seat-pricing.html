@@ -1,0 +1,37 @@
+<div class="kodza-seat-pricing" data-kodza-seat-pricing data-currency="USD">
+  <div class="kodza-seat-pricing__calc">
+    <div class="kodza-seat-pricing__top">
+      <div class="kodza-seat-pricing__head">
+        <p class="kodza-seat-pricing__label">Plan</p>
+        <p class="kodza-seat-pricing__plan">Team</p>
+      </div>
+      <div class="kodza-seat-pricing__billing" role="radiogroup" aria-label="Billing">
+        <button class="kodza-seat-pricing__period" type="button" role="radio" aria-checked="true">Monthly</button>
+        <button class="kodza-seat-pricing__period" type="button" role="radio" aria-checked="false" tabindex="-1" data-yearly>Yearly <span class="kodza-seat-pricing__badge">−20%</span></button>
+      </div>
+    </div>
+    <p class="kodza-seat-pricing__tag">Shared library, shared bugs.</p>
+    <p class="kodza-seat-pricing__price"><span class="kodza-seat-pricing__total">$240</span> <span class="kodza-seat-pricing__per">/ month</span></p>
+    <p class="kodza-seat-pricing__line">$20 per seat · 12 seats</p>
+    <div class="kodza-seat-pricing__range">
+      <label class="kodza-seat-pricing__field">
+        <span class="kodza-seat-pricing__label">Seats</span>
+        <input class="kodza-seat-pricing__input" type="range" min="1" max="250" step="1" value="12" data-seats="1-10, 12-24 by 2, 25-100 by 5, 110-250 by 10">
+      </label>
+    </div>
+    <p class="kodza-seat-pricing__note">Switch to yearly and keep $576 a year.</p>
+  </div>
+  <table class="kodza-seat-pricing__table">
+    <caption>Price per seat, per month</caption>
+    <thead>
+      <tr><th scope="col">Plan</th><th scope="col">Seats</th><th scope="col">Monthly</th><th scope="col">Yearly</th></tr>
+    </thead>
+    <tbody>
+      <tr data-from="1" data-monthly="25" data-yearly="20"><th scope="row">Solo <small>Just you. Still shipping.</small></th><td>1</td><td>$25</td><td>$20</td></tr>
+      <tr data-from="2" data-monthly="20" data-yearly="16"><th scope="row">Team <small>Shared library, shared bugs.</small></th><td>2–24</td><td>$20</td><td>$16</td></tr>
+      <tr data-from="25" data-monthly="15" data-yearly="12"><th scope="row">Studio <small>Roles, SSO, invoices that make sense.</small></th><td>25–99</td><td>$15</td><td>$12</td></tr>
+      <tr data-from="100" data-monthly="10" data-yearly="8"><th scope="row">Scale <small>Someone actually picks up the phone.</small></th><td>100+</td><td>$10</td><td>$8</td></tr>
+    </tbody>
+  </table>
+  <a class="kodza-seat-pricing__cta" href="#">Start with 12 seats</a>
+</div>

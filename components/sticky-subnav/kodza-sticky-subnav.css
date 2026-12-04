@@ -1,0 +1,445 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Sticky Subnav
+   The second bar of a product page: the product's name, its sections and a buy button. It waits
+   out of sight while the title is on screen, slides down from under the top edge once you scroll
+   past it, and an ink pill follows the section you are reading. The buy button opens inside the
+   bar once the page's own button is behind you. A click on a section scrolls the page to it and
+   the pill goes straight there, without stopping on the sections in between. On a phone the
+   sections scroll inside the bar and the active one is brought to the middle.
+   Without JavaScript it is a plain bar of anchors, stuck to the top of the page.
+   Put it first in the product's page (the element that holds its h1), before the hero: it sticks
+   for as long as that element is on screen. Its section links point to ids in the page.
+   Settings: the --kz-sticky-subnav-* variables below (--kz-sticky-subnav-top to sit under a site
+   header), data-show-after (what to scroll past before the bar shows, a selector, h1 by default)
+   and data-buy-after (the button to scroll past before the buy button opens, by default the first
+   link in the page that goes where the bar's button goes). */
+.kodza-sticky-subnav {
+  --kz-sticky-subnav-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-sticky-subnav-bg: var(--kz-color-page, #f2f2f0);
+  --kz-sticky-subnav-glass: color-mix(in srgb, var(--kz-sticky-subnav-bg) 84%, transparent);
+  --kz-sticky-subnav-line: color-mix(in srgb, var(--kz-sticky-subnav-fg) 10%, transparent);
+  --kz-sticky-subnav-soft: color-mix(in srgb, var(--kz-sticky-subnav-fg) 6%, transparent);
+  --kz-sticky-subnav-ink: var(--kz-color-accent, var(--kz-sticky-subnav-fg));
+  --kz-sticky-subnav-on-ink: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-sticky-subnav-top: 0px; /* where it sticks: the height of a site header above it */
+  --kz-sticky-subnav-height: 60px;
+  --kz-sticky-subnav-blur: 14px;
+  --kz-sticky-subnav-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-sticky-subnav-width: calc(var(--kz-page-width, 1440px) + 2 * var(--kz-sticky-subnav-gutter));
+  --kz-sticky-subnav-duration: 0.55s;
+  --kz-sticky-subnav-ease: cubic-bezier(0.76, 0, 0.24, 1);
+
+  position: sticky;
+  top: var(--kz-sticky-subnav-top);
+  z-index: 40;
+  height: var(--kz-sticky-subnav-height);
+  overflow: clip;
+  color: var(--kz-sticky-subnav-fg);
+}
+
+/* Started, it takes no room in the page: the hero goes up under it while it waits out of sight */
+.kodza-sticky-subnav.is-ready {
+  margin-bottom: calc(-1 * var(--kz-sticky-subnav-height));
+  pointer-events: none;
+}
+
+.kodza-sticky-subnav__bar {
+  box-sizing: border-box;
+  height: 100%;
+  border-bottom: 1px solid var(--kz-sticky-subnav-line);
+  background: var(--kz-sticky-subnav-glass);
+  -webkit-backdrop-filter: blur(var(--kz-sticky-subnav-blur));
+  backdrop-filter: blur(var(--kz-sticky-subnav-blur));
+  pointer-events: auto;
+}
+
+.kodza-sticky-subnav.is-ready:not(.is-shown) .kodza-sticky-subnav__bar {
+  transform: translateY(-101%);
+}
+
+.kodza-sticky-subnav.is-live .kodza-sticky-subnav__bar {
+  transition: transform calc(var(--kz-sticky-subnav-duration) * var(--kz-motion-scale, 1)) var(--kz-sticky-subnav-ease);
+}
+
+.kodza-sticky-subnav__inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: var(--kz-sticky-subnav-width);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 calc(var(--kz-sticky-subnav-gutter) - 4px) 0 var(--kz-sticky-subnav-gutter);
+}
+
+.kodza-sticky-subnav__name {
+  flex: none;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(15px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  letter-spacing: var(--kz-font-display-tracking, -0.02em);
+  text-transform: var(--kz-font-display-case, inherit);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The sections: a row that scrolls sideways when it runs out of room */
+.kodza-sticky-subnav__nav {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  padding: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.kodza-sticky-subnav__nav::-webkit-scrollbar {
+  display: none;
+}
+
+.kodza-sticky-subnav__track {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin: 0 auto;
+}
+
+.kodza-sticky-subnav__link,
+.kodza-sticky-subnav__ink > span {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kodza-sticky-subnav__link {
+  position: relative;
+  border-radius: var(--kz-radius-pill, 999px);
+  color: var(--kz-sticky-subnav-fg);
+  text-decoration: none;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-sticky-subnav__link:hover {
+    background: var(--kz-sticky-subnav-soft);
+  }
+}
+
+.kodza-sticky-subnav__link:focus-visible {
+  outline: none;
+}
+
+.kodza-sticky-subnav__link:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: 2;
+  border: 2px solid var(--kz-sticky-subnav-fg);
+  border-radius: var(--kz-radius-pill, 999px);
+}
+
+/* The pill: an ink copy of the row (built by the script), cut down to the section you read. The
+   labels inside it are the light ones, so the text turns light exactly at the pill's edges */
+.kodza-sticky-subnav__ink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-sticky-subnav-ink);
+  color: var(--kz-sticky-subnav-on-ink);
+  clip-path: inset(0 100% 0 0 round var(--kz-radius-pill, 999px));
+  pointer-events: none;
+}
+
+.kodza-sticky-subnav.is-live.is-shown .kodza-sticky-subnav__ink {
+  transition: clip-path calc(var(--kz-sticky-subnav-duration) * var(--kz-motion-scale, 1)) var(--kz-sticky-subnav-ease);
+}
+
+/* The buy button folds into nothing until the page's own button is behind you */
+.kodza-sticky-subnav__buy {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.kodza-sticky-subnav.is-ready:not(.is-buy) .kodza-sticky-subnav__buy {
+  grid-template-columns: 0fr;
+}
+
+.kodza-sticky-subnav.is-live .kodza-sticky-subnav__buy {
+  transition: grid-template-columns calc(var(--kz-sticky-subnav-duration) * var(--kz-motion-scale, 1)) var(--kz-sticky-subnav-ease);
+}
+
+.kodza-sticky-subnav__fold {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Its gap to the sections is inside the fold, so a folded button leaves no hole; the margin is
+   also the room its focus ring needs */
+.kodza-sticky-subnav__cta {
+  box-sizing: border-box;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  margin: 4px 4px 4px 12px;
+  padding: 0 16px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-sticky-subnav-ink);
+  color: var(--kz-sticky-subnav-on-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.kodza-sticky-subnav__cta:focus-visible {
+  outline: 2px solid var(--kz-sticky-subnav-fg);
+  outline-offset: 2px;
+}
+
+/* The section heading the keyboard lands on sits in the page: a ring in the heading's own colour, not the browser's */
+.kodza-sticky-subnav__target:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+@media (max-width: 720px) {
+  .kodza-sticky-subnav__name {
+    display: none;
+  }
+
+  .kodza-sticky-subnav__inner {
+    gap: 0;
+    padding-left: calc(var(--kz-sticky-subnav-gutter) - 12px);
+  }
+
+  .kodza-sticky-subnav__link,
+  .kodza-sticky-subnav__ink > span {
+    padding: 0 12px;
+  }
+
+  .kodza-sticky-subnav__cta {
+    margin-left: 6px;
+    padding: 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-sticky-subnav *,
+  .kodza-sticky-subnav *::before,
+  .kodza-sticky-subnav *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard 0d32e311c76d — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-sticky-subnav__nav):not(#_) {
+  transition-duration: revert;
+}
+
+:where(.kodza-sticky-subnav__link):not(#_) {
+  outline: revert;
+  background-color: revert;
+  background-image: revert;
+}
+
+:where(.kodza-sticky-subnav__cta):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+  transition-duration: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-sticky-subnav:not(#_),
+.kodza-sticky-subnav__name:not(#_),
+.kodza-sticky-subnav__track:not(#_),
+.kodza-sticky-subnav__ink:not(#_),
+.kodza-sticky-subnav__buy:not(#_),
+.kodza-sticky-subnav__fold:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-sticky-subnav__nav:not(#_) {
+  border: revert;
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-sticky-subnav__link:not(#_) {
+  border: revert;
+  margin: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-sticky-subnav__cta:not(#_) {
+  border: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-sticky-subnav__link:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-sticky-subnav__nav:not(#_) {
+  display: flex;
+  padding: 4px;
+}
+
+.kodza-sticky-subnav__link:not(#_) {
+  box-sizing: border-box;
+  display: inline-flex;
+  padding: 0 14px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  line-height: 1;
+}
+
+.kodza-sticky-subnav__link:not(#_) {
+  position: relative;
+  border-radius: var(--kz-radius-pill, 999px);
+  color: var(--kz-sticky-subnav-fg);
+  text-decoration: none;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-sticky-subnav__link:hover:not(#_) {
+    background: var(--kz-sticky-subnav-soft);
+  }
+}
+
+.kodza-sticky-subnav__link:focus-visible:not(#_) {
+  outline: none;
+}
+
+.kodza-sticky-subnav__cta:not(#_) {
+  box-sizing: border-box;
+  display: inline-flex;
+  margin: 4px 4px 4px 12px;
+  padding: 0 16px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-sticky-subnav-ink);
+  color: var(--kz-sticky-subnav-on-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.kodza-sticky-subnav__cta:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-sticky-subnav-fg);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .kodza-sticky-subnav__link:not(#_) {
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .kodza-sticky-subnav__cta:not(#_) {
+    margin-left: 6px;
+    padding: 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-sticky-subnav *:where(nav, a):not(#_) {
+    transition-duration: 0.01ms !important;
+  }
+}

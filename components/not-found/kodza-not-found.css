@@ -1,0 +1,866 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Not Found
+   A 404 that fixes the address in front of the reader. It reads the address it was given (the
+   page's own, or data-path), compares it with the pages listed in its map, and corrects it letter
+   by letter: two swapped letters cross in an arc, an extra one falls out, a missing one rises into
+   place. Then it names the mistake and offers the right page. With nothing close, it points to the
+   map. The field below fixes any other address the same way. Nothing is sent anywhere.
+   Everything is tuned with the --kz-not-found-* variables; the script's timings are the constants
+   at the top of component.js. */
+.kodza-not-found {
+  --kz-not-found-bg: var(--kz-color-paper, #ffffff);
+  --kz-not-found-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-not-found-text: color-mix(in srgb, var(--kz-not-found-fg) 74%, transparent);
+  --kz-not-found-muted: color-mix(in srgb, var(--kz-not-found-fg) 62%, transparent);
+  --kz-not-found-line: color-mix(in srgb, var(--kz-not-found-fg) 10%, transparent);
+  --kz-not-found-soft: color-mix(in srgb, var(--kz-not-found-fg) 6%, transparent);
+  --kz-not-found-soft-hover: color-mix(in srgb, var(--kz-not-found-fg) 11%, transparent);
+  --kz-not-found-accent: var(--kz-color-accent, var(--kz-not-found-fg));
+  --kz-not-found-on-accent: var(--kz-color-on-accent, var(--kz-not-found-bg));
+  --kz-not-found-width: min(960px, var(--kz-page-width, 1440px));
+  --kz-not-found-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-not-found-size: clamp(44px, 11cqi, 112px); /* the address, before the script fits a long one to the width */
+  --kz-not-found-field: var(--kz-field-width, 320px);
+  --kz-not-found-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  box-sizing: border-box;
+  container-type: inline-size;
+  width: 100%;
+  max-width: var(--kz-not-found-width);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--kz-not-found-line);
+  border-radius: var(--kz-not-found-radius);
+  background: var(--kz-not-found-bg);
+  color: var(--kz-not-found-fg);
+  text-align: center;
+}
+
+.kodza-not-found__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--kz-not-found-line);
+  color: var(--kz-not-found-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  line-height: var(--kz-font-label-leading, 1.4);
+}
+
+.kodza-not-found__code {
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-not-found__host {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kodza-not-found__body {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  padding: clamp(48px, 8cqi, 88px) 24px clamp(40px, 6cqi, 64px);
+}
+
+/* The address: one line of letters, each in its own box so it can cross, fall or rise. The line
+   keeps its height whatever the fit, so nothing below it moves */
+.kodza-not-found__path {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(var(--kz-not-found-size) * var(--kz-font-display-scale, 1) * 1.2);
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-not-found-size) * var(--kz-font-display-scale, 1) * var(--kz-not-found-fit, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.2;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  white-space: nowrap;
+}
+
+.kodza-not-found__probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* A letter: its box clips what rises or falls, and lets a crossing letter pass sideways */
+.kodza-not-found__glyph {
+  flex: none;
+  display: inline-grid;
+  justify-items: center;
+  clip-path: inset(0 -0.15em);
+}
+
+.kodza-not-found__glyph > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+}
+
+.kodza-not-found__then {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+/* Each line rises from behind its mask; the margin leaves room for the focus ring */
+.kodza-not-found__mask {
+  display: block;
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.kodza-not-found.is-ready:not(.is-said) .kodza-not-found__mask > * {
+  transform: translateY(115%);
+}
+
+/* Out of sight, the buttons are out of the Tab order too */
+.kodza-not-found.is-ready:not(.is-said) .kodza-not-found__actions {
+  visibility: hidden;
+}
+
+.kodza-not-found__message {
+  max-width: 46ch;
+  min-height: 3em;
+  margin: 0;
+  color: var(--kz-not-found-text);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.kodza-not-found__message code {
+  display: inline-block;
+  max-width: 26ch;
+  overflow: hidden;
+  color: var(--kz-not-found-fg);
+  font-family: var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  font-size: 0.9em;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.kodza-not-found__keep {
+  white-space: nowrap;
+}
+
+.kodza-not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.kodza-not-found__go,
+.kodza-not-found__home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--kz-radius-pill, 999px);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-not-found__go {
+  background: var(--kz-not-found-accent);
+  color: var(--kz-not-found-on-accent);
+}
+
+.kodza-not-found__route {
+  font-family: var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  font-size: 0.93em;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.kodza-not-found__home {
+  background: var(--kz-not-found-soft);
+  color: var(--kz-not-found-fg);
+}
+
+/* Without the script nothing is matched, so there is no page to offer; nor when nothing is close */
+.kodza-not-found:not(.is-ready) .kodza-not-found__go,
+.kodza-not-found.is-far .kodza-not-found__go {
+  display: none;
+}
+
+@media (hover: hover) {
+  .kodza-not-found__go:hover {
+    background: color-mix(in srgb, var(--kz-not-found-accent) 84%, var(--kz-not-found-bg));
+  }
+
+  .kodza-not-found__home:hover {
+    background: var(--kz-not-found-soft-hover);
+  }
+}
+
+.kodza-not-found__go:focus-visible,
+.kodza-not-found__home:focus-visible,
+.kodza-not-found__map a:focus-visible {
+  outline: 2px solid var(--kz-not-found-fg);
+  outline-offset: 2px;
+}
+
+.kodza-not-found__try {
+  width: 100%;
+  max-width: var(--kz-not-found-field);
+  margin: 0;
+}
+
+/* The field: the Kodza Text Field box, its label folding up as soon as it is focused or filled */
+.kodza-not-found__field {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  height: 56px;
+  padding: 0 16px 9px;
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+  background: var(--kz-not-found-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-not-found-fg) 14%, transparent);
+  text-align: left;
+  cursor: text;
+  transition: box-shadow calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-not-found__field:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-not-found-fg) 30%, transparent);
+}
+
+.kodza-not-found__field:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--kz-not-found-fg), 0 0 0 4px color-mix(in srgb, var(--kz-not-found-fg) 4%, transparent);
+}
+
+.kodza-not-found__input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  outline: none;
+}
+
+.kodza-not-found__label {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  color: var(--kz-not-found-muted);
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transform-origin: left top;
+  transition: transform calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-not-found-ease);
+}
+
+.kodza-not-found__field:focus-within .kodza-not-found__label,
+.kodza-not-found__input:not(:placeholder-shown) ~ .kodza-not-found__label {
+  transform: translateY(-18px) scale(0.8);
+}
+
+.kodza-not-found__prefix {
+  flex: none;
+  color: var(--kz-not-found-muted);
+  font-size: 15px;
+  line-height: 22px;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    transform calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-not-found-ease);
+}
+
+.kodza-not-found__field:focus-within .kodza-not-found__prefix,
+.kodza-not-found__field:has(.kodza-not-found__input:not(:placeholder-shown)) .kodza-not-found__prefix {
+  opacity: 1;
+  transform: none;
+}
+
+.kodza-not-found__map {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 18px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--kz-not-found-line);
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  line-height: var(--kz-font-label-leading, 1.4);
+}
+
+.kodza-not-found__map-label {
+  color: var(--kz-not-found-muted);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-not-found__map-label::after {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-left: 18px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+}
+
+.kodza-not-found__map a {
+  color: var(--kz-not-found-muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition:
+    color calc(0.2s * var(--kz-motion-scale, 1)) ease,
+    text-decoration-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+/* The page the address was meant to be */
+.kodza-not-found__map a.is-match {
+  color: var(--kz-not-found-fg);
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) {
+  .kodza-not-found__map a:hover {
+    color: var(--kz-not-found-fg);
+    text-decoration-color: currentColor;
+  }
+}
+
+@container (min-width: 640px) {
+  .kodza-not-found__message {
+    min-height: 1.5em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-not-found *,
+  .kodza-not-found *::before,
+  .kodza-not-found *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard 33f7c2c7cd5a — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-not-found__path):not(#_),
+:where(.kodza-not-found__message):not(#_),
+:where(.kodza-not-found__route):not(#_),
+:where(.kodza-not-found__try):not(#_),
+:where(.kodza-not-found__input):not(#_),
+:where(.kodza-not-found__map):not(#_) {
+  transition-duration: revert;
+}
+
+:where(.kodza-not-found__go):not(#_),
+:where(.kodza-not-found__home):not(#_),
+:where(.kodza-not-found__map a:where(:not([class*="kodza-"]))):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-not-found__code:not(#_),
+.kodza-not-found__host:not(#_),
+.kodza-not-found__body:not(#_),
+.kodza-not-found__probe:not(#_),
+.kodza-not-found__glyph:not(#_),
+.kodza-not-found__then:not(#_),
+.kodza-not-found__mask:not(#_),
+.kodza-not-found__actions:not(#_),
+.kodza-not-found__prefix:not(#_),
+.kodza-not-found__label:not(#_),
+.kodza-not-found__map-label:not(#_),
+.kodza-not-found__glyph span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-not-found__path:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-not-found__message:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-not-found__go:not(#_),
+.kodza-not-found__home:not(#_) {
+  border: revert;
+  margin: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-not-found__route:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-not-found__try:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-not-found__field:not(#_) {
+  border: revert;
+  margin: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-not-found__input:not(#_) {
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-not-found__map:not(#_) {
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-not-found__map a:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-not-found__message:not(#_):where(:not([hidden])),
+.kodza-not-found__route:not(#_):where(:not([hidden])),
+.kodza-not-found__try:not(#_):where(:not([hidden])),
+.kodza-not-found__input:not(#_):where(:not([hidden])),
+.kodza-not-found__map a:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-not-found__message:not(#_):where([hidden]),
+.kodza-not-found__route:not(#_):where([hidden]),
+.kodza-not-found__try:not(#_):where([hidden]),
+.kodza-not-found__input:not(#_):where([hidden]),
+.kodza-not-found__map a:where(:not([class*="kodza-"])):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-not-found__map-label:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-not-found:not(#_) {
+  width: min(100%, var(--kz-not-found-width));
+}
+
+.kodza-not-found__path:not(#_) {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-not-found-size) * var(--kz-font-display-scale, 1) * var(--kz-not-found-fit, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.2;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+}
+
+.kodza-not-found__message:not(#_) {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--kz-not-found-text);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.kodza-not-found__go:not(#_),
+.kodza-not-found__home:not(#_) {
+  display: inline-flex;
+  box-sizing: border-box;
+  padding: 0 22px;
+  border-radius: var(--kz-radius-pill, 999px);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-not-found__go:not(#_) {
+  background: var(--kz-not-found-accent);
+  color: var(--kz-not-found-on-accent);
+}
+
+.kodza-not-found__route:not(#_) {
+  font-family: var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  font-size: 0.93em;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.kodza-not-found__home:not(#_) {
+  background: var(--kz-not-found-soft);
+  color: var(--kz-not-found-fg);
+}
+
+.kodza-not-found:not(.is-ready) .kodza-not-found__go:not(#_),
+.kodza-not-found.is-far .kodza-not-found__go:not(#_) {
+  display: none;
+}
+
+@media (hover: hover) {
+  .kodza-not-found__go:hover:not(#_) {
+    background: color-mix(in srgb, var(--kz-not-found-accent) 84%, var(--kz-not-found-bg));
+  }
+}
+
+@media (hover: hover) {
+  .kodza-not-found__home:hover:not(#_) {
+    background: var(--kz-not-found-soft-hover);
+  }
+}
+
+.kodza-not-found__go:focus-visible:not(#_),
+.kodza-not-found__home:focus-visible:not(#_),
+.kodza-not-found__map a:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-not-found-fg);
+  outline-offset: 2px;
+}
+
+.kodza-not-found__try:not(#_) {
+  max-width: var(--kz-not-found-field);
+  margin: 0;
+}
+
+.kodza-not-found__field:not(#_) {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  padding: 0 16px 9px;
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+  background: var(--kz-not-found-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-not-found-fg) 14%, transparent);
+  text-align: left;
+  transition: box-shadow calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-not-found__field:hover:not(#_) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-not-found-fg) 30%, transparent);
+}
+
+.kodza-not-found__field:focus-within:not(#_) {
+  box-shadow: inset 0 0 0 1.5px var(--kz-not-found-fg), 0 0 0 4px color-mix(in srgb, var(--kz-not-found-fg) 4%, transparent);
+}
+
+.kodza-not-found__input:not(#_) {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  outline: none;
+}
+
+.kodza-not-found__map:not(#_) {
+  display: flex;
+  padding: 16px 24px;
+  border-top: 1px solid var(--kz-not-found-line);
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  line-height: var(--kz-font-label-leading, 1.4);
+}
+
+.kodza-not-found__map a:not(#_) {
+  color: var(--kz-not-found-muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: color calc(0.2s * var(--kz-motion-scale, 1)) ease,
+    text-decoration-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-not-found__map a.is-match:not(#_) {
+  color: var(--kz-not-found-fg);
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) {
+  .kodza-not-found__map a:hover:not(#_) {
+    color: var(--kz-not-found-fg);
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-not-found *:not(#_),
+  .kodza-not-found *:not(#_)::before,
+  .kodza-not-found *:not(#_)::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

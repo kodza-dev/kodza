@@ -1,0 +1,435 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Zoom Through
+   A word cut out of the page, the picture behind it. The section holds the screen while you
+   scroll: the camera dives into one letter until the picture fills the screen, then the title
+   rises line after line. Scroll back up and you come back out. The letter is picked on load from
+   the real shape of the glyphs: the one nearest the middle of the word whose last frames show only
+   upright or level edges (a stem, a bar), so the screen opens in clean bands. data-into on the
+   root forces one: the index of the character, 0 first, spaces count. The mask is redrawn on a
+   canvas every frame, so the letter stays sharp at any scale, and the word stays a real heading
+   for screen readers. Without the script, with reduced motion or a site pace of 0: the picture
+   and the title, at rest.
+   Tuned with the --kz-zoom-through-* variables; the pacing is in the constants of component.js. */
+.kodza-zoom-through {
+  /* The scroll the dive and the title take, on top of the screen the section holds */
+  --kz-zoom-through-distance: 220svh;
+  /* The ground the word is cut out of (the page by default), and the labels on it */
+  --kz-zoom-through-ground: var(--kz-color-page, #f2f2f0);
+  --kz-zoom-through-on-ground: var(--kz-color-ink, #0a0a0a);
+  /* The text on the picture, and the shade under it that keeps it readable */
+  --kz-zoom-through-on-image: #ffffff;
+  --kz-zoom-through-scrim: linear-gradient(to bottom, rgba(10, 10, 10, 0) 38%, rgba(10, 10, 10, 0.72));
+  /* The point of the picture that stays in frame on any screen, and the one it settles towards */
+  --kz-zoom-through-focus: 50% 50%;
+  /* The column the text lines up on, and the room kept at the edges of the screen */
+  --kz-zoom-through-width: var(--kz-page-width, 1440px);
+  --kz-zoom-through-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-zoom-through-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+  --kz-zoom-through-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: block;
+}
+
+.kodza-zoom-through__stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100vh;
+  height: 100svh;
+  background: var(--kz-zoom-through-ground);
+  color: var(--kz-zoom-through-on-image);
+}
+
+/* Running: the section is as tall as the dive, the stage holds the screen while it plays */
+.kodza-zoom-through.is-live {
+  height: calc(100vh + var(--kz-zoom-through-distance));
+  height: calc(100svh + var(--kz-zoom-through-distance));
+}
+
+.kodza-zoom-through.is-live .kodza-zoom-through__stage {
+  position: sticky;
+  top: 0;
+}
+
+.kodza-zoom-through__image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  object-position: var(--kz-zoom-through-focus);
+  transform-origin: var(--kz-zoom-through-focus);
+}
+
+.kodza-zoom-through.is-live .kodza-zoom-through__image {
+  transform: scale(1.15);
+  will-change: transform;
+}
+
+/* Until the word is measured and drawn, the picture stays behind the ground */
+.kodza-zoom-through.is-wait .kodza-zoom-through__image {
+  visibility: hidden;
+}
+
+.kodza-zoom-through__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--kz-zoom-through-scrim);
+  pointer-events: none;
+}
+
+.kodza-zoom-through.is-live .kodza-zoom-through__stage::after {
+  opacity: 0;
+  transition: opacity calc(0.9s * var(--kz-motion-scale, 1)) var(--kz-zoom-through-ease);
+}
+
+.kodza-zoom-through.is-live.is-in .kodza-zoom-through__stage::after {
+  opacity: 1;
+}
+
+/* The ground with the word cut out, drawn by the script */
+.kodza-zoom-through__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  color: var(--kz-zoom-through-ground);
+  pointer-events: none;
+}
+
+/* The word is read by screen readers and drawn by the canvas: its font, weight, case and tracking
+   are the ones the canvas draws with */
+.kodza-zoom-through__word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+  font-family: var(--kz-font-display, inherit);
+  font-size: 100px;
+  font-style: normal;
+  font-weight: var(--kz-font-display-weight, 800);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, 0);
+  text-transform: var(--kz-font-display-case, uppercase);
+}
+
+.kodza-zoom-through__top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(var(--kz-zoom-through-width), 100% - 2 * var(--kz-zoom-through-gutter));
+  margin: 0 auto;
+  padding-top: 24px;
+  color: color-mix(in srgb, var(--kz-zoom-through-on-ground) 72%, transparent);
+}
+
+.kodza-zoom-through:not(.is-live) .kodza-zoom-through__top {
+  display: none;
+}
+
+.kodza-zoom-through__label {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--kz-font-label, var(--kz-zoom-through-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-zoom-through__lift {
+  display: block;
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-zoom-through-ease);
+}
+
+.kodza-zoom-through.is-moving .kodza-zoom-through__lift {
+  transform: translateY(-115%);
+}
+
+.kodza-zoom-through__copy {
+  position: absolute;
+  right: 0;
+  bottom: clamp(32px, 6vw, 64px);
+  left: 0;
+  z-index: 3;
+  width: min(var(--kz-zoom-through-width), 100% - 2 * var(--kz-zoom-through-gutter));
+  margin: 0 auto;
+}
+
+.kodza-zoom-through__copy .kodza-zoom-through__label {
+  color: color-mix(in srgb, var(--kz-zoom-through-on-image) 74%, transparent);
+}
+
+.kodza-zoom-through__title {
+  max-width: 14em;
+  margin: 14px 0 0;
+  padding: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(32px, 5vw, 64px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.02;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: var(--kz-zoom-through-on-image);
+}
+
+/* Each line rises from behind its own mask */
+.kodza-zoom-through__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.kodza-zoom-through__rise {
+  display: block;
+  text-wrap: balance;
+}
+
+.kodza-zoom-through.is-live .kodza-zoom-through__rise {
+  transform: translateY(110%);
+  transition: transform calc(0.8s * var(--kz-motion-scale, 1)) var(--kz-zoom-through-ease);
+}
+
+.kodza-zoom-through.is-live.is-in .kodza-zoom-through__rise {
+  transform: none;
+}
+
+.kodza-zoom-through.is-in .kodza-zoom-through__title .kodza-zoom-through__line:nth-child(1) .kodza-zoom-through__rise {
+  transition-delay: calc(0.06s * var(--kz-motion-scale, 1));
+}
+
+.kodza-zoom-through.is-in .kodza-zoom-through__title .kodza-zoom-through__line:nth-child(2) .kodza-zoom-through__rise {
+  transition-delay: calc(0.14s * var(--kz-motion-scale, 1));
+}
+
+.kodza-zoom-through.is-in .kodza-zoom-through__title .kodza-zoom-through__line:nth-child(3) .kodza-zoom-through__rise {
+  transition-delay: calc(0.22s * var(--kz-motion-scale, 1));
+}
+
+.kodza-zoom-through.is-in .kodza-zoom-through__title .kodza-zoom-through__line:nth-child(4) .kodza-zoom-through__rise {
+  transition-delay: calc(0.3s * var(--kz-motion-scale, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-zoom-through__lift,
+  .kodza-zoom-through__rise {
+    transition: none;
+  }
+}
+
+/* kodza-guard 57dc7814e39f — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-zoom-through__label):not(#_) {
+  color: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-zoom-through:not(#_),
+.kodza-zoom-through__stage:not(#_),
+.kodza-zoom-through__veil:not(#_),
+.kodza-zoom-through__lift:not(#_),
+.kodza-zoom-through__copy:not(#_),
+.kodza-zoom-through__line:not(#_),
+.kodza-zoom-through__rise:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-zoom-through__image:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-zoom-through__word:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-zoom-through__label:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-zoom-through__title:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-zoom-through__word:not(#_):where(:not([hidden])),
+.kodza-zoom-through__label:not(#_):where(:not([hidden])),
+.kodza-zoom-through__title:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-zoom-through__word:not(#_):where([hidden]),
+.kodza-zoom-through__label:not(#_):where([hidden]),
+.kodza-zoom-through__title:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-zoom-through__stage:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-zoom-through__image:not(#_) {
+  position: absolute;
+  display: block;
+  max-width: none;
+  margin: 0;
+}
+
+.kodza-zoom-through__word:not(#_) {
+  position: absolute;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: 100px;
+  font-style: normal;
+  font-weight: var(--kz-font-display-weight, 800);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, 0);
+  text-transform: var(--kz-font-display-case, uppercase);
+}
+
+.kodza-zoom-through__label:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-zoom-through-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-zoom-through__copy .kodza-zoom-through__label:not(#_) {
+  color: color-mix(in srgb, var(--kz-zoom-through-on-image) 74%, transparent);
+}
+
+.kodza-zoom-through__title:not(#_) {
+  max-width: 14em;
+  margin: 14px 0 0;
+  padding: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(32px, 5vw, 64px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.02;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: var(--kz-zoom-through-on-image);
+}

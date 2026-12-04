@@ -1,0 +1,1290 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Seat Pricing
+   A per-seat price card on a real range input: the total, the price per seat and the yearly
+   saving roll digit by digit (up when they grow, down when they shrink), the plan's name and
+   line roll when a threshold is crossed, the monthly / yearly switch slides like a pill, and
+   the button repeats the count. Without the script, the table of tiers shows instead.
+   Everything is tuned with the --kz-seat-* variables; tiers, steps and texts live in the
+   markup (see component.js). */
+.kodza-seat-pricing {
+  --kz-seat-bg: var(--kz-color-paper, #ffffff);
+  --kz-seat-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-seat-muted: color-mix(in srgb, var(--kz-seat-fg) 62%, transparent);
+  --kz-seat-border: color-mix(in srgb, var(--kz-seat-fg) 10%, transparent);
+  --kz-seat-rail: color-mix(in srgb, var(--kz-seat-fg) 18%, transparent);
+  --kz-seat-ink: var(--kz-color-accent, var(--kz-seat-fg));
+  --kz-seat-on-ink: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-seat-mono: var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  --kz-seat-width: 640px;
+  --kz-seat-pad: 28px;
+  /* The slider: handle size and rail thickness */
+  --kz-seat-thumb: 20px;
+  --kz-seat-track: 4px;
+  /* The billing pill */
+  --kz-seat-duration: 0.55s;
+  --kz-seat-slide: cubic-bezier(0.76, 0, 0.24, 1);
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--kz-seat-width);
+  padding: var(--kz-seat-pad);
+  border: 1px solid var(--kz-seat-border);
+  border-radius: calc(16px * var(--kz-radius-scale, 1));
+  background: var(--kz-seat-bg);
+  color: var(--kz-seat-fg);
+}
+
+/* Without the script, the table; with it, the calculator */
+.kodza-seat-pricing:not(.is-ready) .kodza-seat-pricing__calc {
+  display: none;
+}
+
+.kodza-seat-pricing.is-ready .kodza-seat-pricing__table {
+  display: none;
+}
+
+.kodza-seat-pricing__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kodza-seat-pricing__label {
+  display: block;
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-seat-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__plan {
+  margin: 8px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(28px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.15;
+  letter-spacing: var(--kz-font-display-tracking, -0.03em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-seat-pricing__tag {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 32px 0 0;
+}
+
+.kodza-seat-pricing__total {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(56px, 10vw, 80px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.05;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The currency sign, raised and small, before or after the number */
+.kodza-seat-pricing__cur {
+  align-self: flex-start;
+  margin: 0.14em 0.04em 0 0;
+  font-size: 0.45em;
+  letter-spacing: 0;
+}
+
+.kodza-seat-pricing__cur--after {
+  margin: 0.14em 0 0 0.08em;
+}
+
+.kodza-seat-pricing__per {
+  margin-left: 10px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 16px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: 0;
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__line {
+  margin: 8px 0 0;
+  font-family: var(--kz-font-label, var(--kz-seat-mono));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  text-transform: var(--kz-font-label-case, none);
+  color: var(--kz-seat-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-seat-pricing__range {
+  margin-top: 32px;
+}
+
+.kodza-seat-pricing__field {
+  display: block;
+  color: var(--kz-seat-muted);
+  transition: color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-seat-pricing__field .kodza-seat-pricing__label {
+  margin-bottom: 14px;
+  color: inherit;
+}
+
+/* Keyboard focus: the label turns to ink, the rail gets a soft halo, the handle a ring */
+.kodza-seat-pricing__field:has(.kodza-seat-pricing__input:focus-visible) {
+  color: var(--kz-seat-fg);
+}
+
+/* The real range input: the ink fill runs to the handle (--kz-seat-fill, 0 to 1) */
+.kodza-seat-pricing__input {
+  --kz-seat-fill: 0;
+  display: block;
+  width: 100%;
+  height: var(--kz-seat-thumb);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.kodza-seat-pricing__input:focus-visible {
+  outline: none;
+}
+
+.kodza-seat-pricing__input::-webkit-slider-runnable-track {
+  height: var(--kz-seat-track);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: linear-gradient(to right, var(--kz-seat-ink) 0 calc(var(--kz-seat-thumb) / 2 + (100% - var(--kz-seat-thumb)) * var(--kz-seat-fill)), var(--kz-seat-rail) 0);
+}
+
+.kodza-seat-pricing__input::-moz-range-track {
+  height: var(--kz-seat-track);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: linear-gradient(to right, var(--kz-seat-ink) 0 calc(var(--kz-seat-thumb) / 2 + (100% - var(--kz-seat-thumb)) * var(--kz-seat-fill)), var(--kz-seat-rail) 0);
+}
+
+.kodza-seat-pricing__input::-webkit-slider-thumb {
+  width: var(--kz-seat-thumb);
+  height: var(--kz-seat-thumb);
+  margin-top: calc((var(--kz-seat-track) - var(--kz-seat-thumb)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--kz-seat-ink);
+  box-shadow: 0 0 0 4px var(--kz-seat-bg);
+  cursor: grab;
+  appearance: none;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-seat-pricing__input::-moz-range-thumb {
+  width: var(--kz-seat-thumb);
+  height: var(--kz-seat-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--kz-seat-ink);
+  box-shadow: 0 0 0 4px var(--kz-seat-bg);
+  cursor: grab;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-seat-pricing__input:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+
+.kodza-seat-pricing__input:active::-moz-range-thumb {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+
+.kodza-seat-pricing__input:focus-visible::-webkit-slider-runnable-track {
+  box-shadow: 0 0 0 3px var(--kz-seat-rail);
+}
+
+.kodza-seat-pricing__input:focus-visible::-moz-range-track {
+  box-shadow: 0 0 0 3px var(--kz-seat-rail);
+}
+
+.kodza-seat-pricing__input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--kz-seat-bg), 0 0 0 6px var(--kz-seat-ink);
+}
+
+.kodza-seat-pricing__input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px var(--kz-seat-bg), 0 0 0 6px var(--kz-seat-ink);
+}
+
+/* Ticks under the rail: the first step, each threshold, the last step */
+.kodza-seat-pricing__ticks {
+  position: relative;
+  display: block;
+  height: 14px;
+  margin-top: 12px;
+  font-family: var(--kz-font-label, var(--kz-seat-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  color: var(--kz-seat-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-seat-pricing__tick {
+  position: absolute;
+  top: 0;
+  left: calc(var(--kz-seat-thumb) / 2 + (100% - var(--kz-seat-thumb)) * var(--kz-seat-at, 0));
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-seat-pricing__tick.is-on {
+  color: var(--kz-seat-fg);
+}
+
+.kodza-seat-pricing__note {
+  margin: 28px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--kz-seat-fg) 74%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-seat-pricing__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 52px;
+  margin-top: 24px;
+  padding: 0 24px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-seat-ink);
+  color: var(--kz-seat-on-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-seat-pricing__cta:hover {
+  background: color-mix(in srgb, var(--kz-seat-ink) 86%, var(--kz-seat-bg));
+}
+
+.kodza-seat-pricing__cta:focus-visible {
+  outline: 2px solid var(--kz-seat-ink);
+  outline-offset: 3px;
+}
+
+/* The monthly / yearly switch: an ink pill cut by clip-path, with a copy of the labels in
+   the light colour cut to the same shape, so the text turns light exactly at its edges */
+.kodza-seat-pricing__billing {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-seat-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-seat-border);
+}
+
+.kodza-seat-pricing__period,
+.kodza-seat-pricing__ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+}
+
+.kodza-seat-pricing__period {
+  position: relative;
+  margin: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: none;
+  color: var(--kz-seat-muted);
+  cursor: pointer;
+  transition: color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-seat-pricing__period:hover,
+.kodza-seat-pricing__period[aria-checked="true"] {
+  color: var(--kz-seat-fg);
+}
+
+.kodza-seat-pricing__period:focus-visible {
+  outline: 2px solid var(--kz-seat-fg);
+  outline-offset: 2px;
+}
+
+.kodza-seat-pricing__ink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  padding: 4px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-seat-ink);
+  color: var(--kz-seat-on-ink);
+  clip-path: inset(4px var(--kz-ind-r, 100%) 4px var(--kz-ind-l, 0) round var(--kz-radius-pill, 999px));
+  pointer-events: none;
+}
+
+.kodza-seat-pricing.is-live .kodza-seat-pricing__ink {
+  transition: clip-path calc(var(--kz-seat-duration) * var(--kz-motion-scale, 1)) var(--kz-seat-slide);
+}
+
+.kodza-seat-pricing__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: color-mix(in srgb, var(--kz-seat-fg) 7%, transparent);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-seat-pricing__ink .kodza-seat-pricing__badge {
+  background: color-mix(in srgb, var(--kz-seat-on-ink) 20%, transparent);
+}
+
+/* The rolling text: each digit or word sits in a slot that clips it, the old one leaves on
+   one side while the new one comes in from the other */
+.kodza-seat-pricing__roll {
+  display: inline-flex;
+}
+
+.kodza-seat-pricing__slot {
+  --kz-seat-bleed: 0px;
+  position: relative;
+  display: inline-grid;
+  margin-block: calc(var(--kz-seat-bleed) * -1);
+  padding-block: var(--kz-seat-bleed);
+  clip-path: inset(0 -0.2em);
+}
+
+.kodza-seat-pricing__slot > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+}
+
+.kodza-seat-pricing__slot--word {
+  --kz-seat-bleed: 0.12em;
+  clip-path: inset(0 0 0 -0.2em);
+}
+
+.kodza-seat-pricing__slot--block {
+  --kz-seat-bleed: 0.12em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  clip-path: inset(0 -0.2em);
+}
+
+.kodza-seat-pricing__slot--block > span {
+  white-space: normal;
+  text-wrap: pretty;
+}
+
+.kodza-seat-pricing__shown {
+  display: block;
+}
+
+.kodza-seat-pricing__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.kodza-seat-pricing__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-seat-pricing__table caption {
+  padding-bottom: 14px;
+  font-family: var(--kz-font-label, var(--kz-seat-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  text-align: left;
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__table th,
+.kodza-seat-pricing__table td {
+  padding: 12px 0;
+  border-top: 1px solid var(--kz-seat-border);
+  vertical-align: top;
+}
+
+.kodza-seat-pricing__table th {
+  font-weight: 600;
+  text-align: left;
+}
+
+.kodza-seat-pricing__table td {
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kodza-seat-pricing__table thead th {
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__table thead th + th {
+  padding-left: 16px;
+  text-align: right;
+}
+
+.kodza-seat-pricing__table small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__table + .kodza-seat-pricing__cta {
+  margin-top: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-seat-pricing.is-live .kodza-seat-pricing__ink,
+  .kodza-seat-pricing__period,
+  .kodza-seat-pricing__field,
+  .kodza-seat-pricing__tick,
+  .kodza-seat-pricing__cta {
+    transition-duration: 0.01ms !important;
+  }
+
+  .kodza-seat-pricing__input::-webkit-slider-thumb {
+    transition-duration: 0.01ms !important;
+  }
+
+  .kodza-seat-pricing__input::-moz-range-thumb {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Theming example — on a dark background:
+.dark-section .kodza-seat-pricing {
+  --kz-seat-bg: #161616;
+  --kz-seat-fg: #f2f2f0;
+  --kz-seat-muted: rgba(242, 242, 240, 0.62);
+  --kz-seat-border: rgba(255, 255, 255, 0.12);
+  --kz-seat-rail: rgba(255, 255, 255, 0.18);
+  --kz-seat-ink: #f2f2f0;
+  --kz-seat-on-ink: #0a0a0a;
+}
+*/
+
+/* kodza-guard 8382f24be417 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-seat-pricing__period):not(#_),
+:where(.kodza-seat-pricing__cta):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-seat-pricing__input):not(#_) {
+  outline: revert;
+}
+
+:where(.kodza-seat-pricing__table th:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+}
+
+:where(.kodza-seat-pricing__table):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-seat-pricing__table):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-seat-pricing__calc:not(#_),
+.kodza-seat-pricing__top:not(#_),
+.kodza-seat-pricing__head:not(#_),
+.kodza-seat-pricing__sr:not(#_),
+.kodza-seat-pricing__slot:not(#_),
+.kodza-seat-pricing__billing:not(#_),
+.kodza-seat-pricing__badge:not(#_),
+.kodza-seat-pricing__ink:not(#_),
+.kodza-seat-pricing__ghost:not(#_),
+.kodza-seat-pricing__total:not(#_),
+.kodza-seat-pricing__cur:not(#_),
+.kodza-seat-pricing__roll:not(#_),
+.kodza-seat-pricing__per:not(#_),
+.kodza-seat-pricing__shown:not(#_),
+.kodza-seat-pricing__range:not(#_),
+.kodza-seat-pricing__ticks:not(#_),
+.kodza-seat-pricing__tick:not(#_),
+.kodza-seat-pricing__slot span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-seat-pricing__label:not(#_),
+.kodza-seat-pricing__line:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__plan:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__period:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-seat-pricing__tag:not(#_),
+.kodza-seat-pricing__note:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__price:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__field:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__input:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-seat-pricing__table:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__cta:not(#_) {
+  border: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  margin-right: revert;
+  margin-bottom: revert;
+  margin-left: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__table caption:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  padding-top: revert;
+  padding-right: revert;
+  padding-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__table thead:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_),
+.kodza-seat-pricing__table tr:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_),
+.kodza-seat-pricing__table tbody:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__table th:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  line-height: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+}
+
+.kodza-seat-pricing__table small:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  margin-right: revert;
+  margin-bottom: revert;
+  margin-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-seat-pricing__table td:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+}
+
+.kodza-seat-pricing__plan:not(#_):where(:not([hidden])),
+.kodza-seat-pricing__tag:not(#_):where(:not([hidden])),
+.kodza-seat-pricing__line:not(#_):where(:not([hidden])),
+.kodza-seat-pricing__note:not(#_):where(:not([hidden])),
+.kodza-seat-pricing__table caption:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-seat-pricing__table thead:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-seat-pricing__table tr:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-seat-pricing__table th:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-seat-pricing__table tbody:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-seat-pricing__table td:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-seat-pricing__plan:not(#_):where([hidden]),
+.kodza-seat-pricing__tag:not(#_):where([hidden]),
+.kodza-seat-pricing__line:not(#_):where([hidden]),
+.kodza-seat-pricing__note:not(#_):where([hidden]),
+.kodza-seat-pricing__table caption:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-seat-pricing__table thead:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-seat-pricing__table tr:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-seat-pricing__table th:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-seat-pricing__table tbody:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-seat-pricing__table td:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-seat-pricing__table :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-seat-pricing:not(#_) {
+  width: min(100%, var(--kz-seat-width));
+}
+
+.kodza-seat-pricing.is-ready .kodza-seat-pricing__table:not(#_) {
+  display: none;
+}
+
+.kodza-seat-pricing__label:where(p):not(#_) {
+  display: block;
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-seat-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__plan:not(#_) {
+  margin: 8px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(28px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.15;
+  letter-spacing: var(--kz-font-display-tracking, -0.03em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-seat-pricing__tag:not(#_) {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__price:not(#_) {
+  display: flex;
+  margin: 32px 0 0;
+}
+
+.kodza-seat-pricing__line:not(#_) {
+  margin: 8px 0 0;
+  font-family: var(--kz-font-label, var(--kz-seat-mono));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  text-transform: var(--kz-font-label-case, none);
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__field:not(#_) {
+  display: block;
+  color: var(--kz-seat-muted);
+  transition: color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-seat-pricing__field:has(.kodza-seat-pricing__input:focus-visible):not(#_) {
+  color: var(--kz-seat-fg);
+}
+
+.kodza-seat-pricing__input:not(#_) {
+  display: block;
+  width: 100%;
+  height: var(--kz-seat-thumb);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.kodza-seat-pricing__input:focus-visible:not(#_) {
+  outline: none;
+}
+
+.kodza-seat-pricing__input:not(#_)::-webkit-slider-runnable-track {
+  height: var(--kz-seat-track);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: linear-gradient(to right, var(--kz-seat-ink) 0 calc(var(--kz-seat-thumb) / 2 + (100% - var(--kz-seat-thumb)) * var(--kz-seat-fill)), var(--kz-seat-rail) 0);
+}
+
+.kodza-seat-pricing__input:not(#_)::-webkit-slider-thumb {
+  width: var(--kz-seat-thumb);
+  height: var(--kz-seat-thumb);
+  margin-top: calc((var(--kz-seat-track) - var(--kz-seat-thumb)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--kz-seat-ink);
+  box-shadow: 0 0 0 4px var(--kz-seat-bg);
+  cursor: grab;
+  appearance: none;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-seat-pricing__input:active:not(#_)::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+
+.kodza-seat-pricing__input:focus-visible:not(#_)::-webkit-slider-runnable-track {
+  box-shadow: 0 0 0 3px var(--kz-seat-rail);
+}
+
+.kodza-seat-pricing__input:focus-visible:not(#_)::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--kz-seat-bg), 0 0 0 6px var(--kz-seat-ink);
+}
+
+.kodza-seat-pricing__note:not(#_) {
+  margin: 28px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--kz-seat-fg) 74%, transparent);
+}
+
+.kodza-seat-pricing__cta:not(#_) {
+  display: flex;
+  box-sizing: border-box;
+  margin-top: 24px;
+  padding: 0 24px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-seat-ink);
+  color: var(--kz-seat-on-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-seat-pricing__cta:hover:not(#_) {
+  background: color-mix(in srgb, var(--kz-seat-ink) 86%, var(--kz-seat-bg));
+}
+
+.kodza-seat-pricing__cta:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-seat-ink);
+  outline-offset: 3px;
+}
+
+.kodza-seat-pricing__period:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+}
+
+.kodza-seat-pricing__period:not(#_) {
+  position: relative;
+  margin: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: none;
+  color: var(--kz-seat-muted);
+  cursor: pointer;
+  transition: color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-seat-pricing__period:hover:not(#_),
+.kodza-seat-pricing__period[aria-checked="true"]:not(#_) {
+  color: var(--kz-seat-fg);
+}
+
+.kodza-seat-pricing__period:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-seat-fg);
+  outline-offset: 2px;
+}
+
+.kodza-seat-pricing__table:not(#_) {
+  font-size: 15px;
+}
+
+.kodza-seat-pricing__table caption:not(#_) {
+  padding-bottom: 14px;
+  font-family: var(--kz-font-label, var(--kz-seat-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  text-align: left;
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__table th:not(#_),
+.kodza-seat-pricing__table td:not(#_) {
+  padding: 12px 0;
+  border-top: 1px solid var(--kz-seat-border);
+  vertical-align: top;
+}
+
+.kodza-seat-pricing__table th:not(#_) {
+  font-weight: 600;
+  text-align: left;
+}
+
+.kodza-seat-pricing__table td:not(#_) {
+  padding-left: 16px;
+  text-align: right;
+}
+
+.kodza-seat-pricing__table thead th:not(#_) {
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__table thead th + th:not(#_) {
+  padding-left: 16px;
+  text-align: right;
+}
+
+.kodza-seat-pricing__table small:not(#_) {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--kz-seat-muted);
+}
+
+.kodza-seat-pricing__table + .kodza-seat-pricing__cta:not(#_) {
+  margin-top: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-seat-pricing__period:not(#_) {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-seat-pricing__field:not(#_),
+  .kodza-seat-pricing__cta:not(#_) {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-seat-pricing__input:not(#_)::-webkit-slider-thumb {
+    transition-duration: 0.01ms !important;
+  }
+}
