@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 306. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 309. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-306 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+309 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -276,12 +276,13 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Media</b> · 10</summary>
+<summary><b>Media</b> · 11</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Before / After](components/before-after/) | Two pictures in one frame and a handle between them: drag it, click and it glides, or use the arrow keys. It nudges once when first seen; the labels step aside. | [Demo](https://kodza.dev/components/before-after/) |
 | [Carousel](components/carousel/) | A native scroll-snap carousel that works before the script loads. Then: page buttons, a rolling count, a progress bar or dots, and mouse drag with a throw. Never steals the wheel. | [Demo](https://kodza.dev/components/carousel/) |
+| [Curved Reel](components/curved-reel/) | A showreel on a curved cinema screen in native WebGL: the edges come towards you in the shade, and the scroll straightens it flat to fill the page while it plays. | [Demo](https://kodza.dev/components/curved-reel/) |
 | [Fullscreen Slider](components/slider-horizontal-fullscreen/) | Full-bleed slides that change with a curtain while the title rises from a mask. Horizontal or vertical, buttons, arrow keys and swipe. No GSAP. | [Demo](https://kodza.dev/components/slider-horizontal-fullscreen/) |
 | [Image Gallery](components/image-gallery/) | An editorial image grid: each image grows into a fullscreen viewer in one continuous motion, with curtain transitions between images and keyboard and swipe support. | [Demo](https://kodza.dev/components/image-gallery/) |
 | [Image Hotspots](components/image-hotspots/) | Points on a picture, each opening a card about what it marks. One card serves them all: it glides from point to point while its text rolls. | [Demo](https://kodza.dev/components/image-hotspots/) |
@@ -330,12 +331,13 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Image effects</b> · 10</summary>
+<summary><b>Image effects</b> · 11</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Direction-Aware Hover](components/direction-aware-hover/) | Tiles whose caption, or a second photo, slides in from the edge the pointer comes from and leaves by the edge it goes out. The keyboard opens it from the bottom; on touch the caption sits under the photo. | [Demo](https://kodza.dev/components/direction-aware-hover/) |
 | [Expanding Panels](components/expanding-panels/) | Full-height photo panels side by side: the one you hover, focus or tap widens as the others close in, its spine title slides away and rises upright with a line of text and a link. Stacked when narrow. | [Demo](https://kodza.dev/components/expanding-panels/) |
+| [Halftone Develop](components/halftone-develop/) | A picture that comes in as a 45° halftone screen: the dots grow as it enters, get finer as it rises, and it develops into the photo. Native WebGL. | [Demo](https://kodza.dev/components/halftone-develop/) |
 | [Hover List Preview](components/hover-list-preview/) | Point at a row and its picture shows in one frame that follows the pointer, wiping to the next picture as you move down the list. Panel mode, keyboard and touch thumbnails included. | [Demo](https://kodza.dev/components/hover-list-preview/) |
 | [Image Hover](components/image-scale/) | Four ways for an image to answer the pointer, inside its own frame: a slow zoom, coming into focus, rounding off, or drifting with the cursor. | [Demo](https://kodza.dev/components/image-scale/) |
 | [Image Reveal](components/image-reveal/) | A picture that unveils itself when it comes into view: a curtain opens from below, from the side or like an iris while the picture settles from a slight zoom. | [Demo](https://kodza.dev/components/image-reveal/) |
@@ -599,11 +601,12 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Portfolio & projects</b> · 3</summary>
+<summary><b>Portfolio & projects</b> · 4</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Deck Deal](components/deck-deal/) | A portfolio grid that waits as a fanned deck of pictures. Deal sends the cards to their places one by one on a small arc, each caption rising as its card lands. Gather plays it back. | [Demo](https://kodza.dev/components/deck-deal/) |
+| [Elastic Open](components/elastic-open/) | A project grid whose photos open in WebGL like a rubber sheet pulled by its edges: the far edge lags, the photo overshoots and settles, then its lines rise. | [Demo](https://kodza.dev/components/elastic-open/) |
 | [Index Split](components/index-split/) | A project index that splits open at the row you pick: rows above leave by the top, rows below by the bottom, the thumbnail grows into a full cover and the name becomes its title. Close or Escape plays it back. | [Demo](https://kodza.dev/components/index-split/) |
 | [Spec Sheet](components/spec-sheet/) | A product or project section: its name very big, a pinned spec sheet beside its pictures, and tabs that wipe the name across with the pictures while every value rolls to the next model. | [Demo](https://kodza.dev/components/spec-sheet/) |
 

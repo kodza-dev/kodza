@@ -1,0 +1,574 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Curved Reel
+   A showreel on a curved cinema screen, a real cylinder in perspective drawn in native WebGL: its
+   edges come towards you and the light falls off on the sides. As the page scrolls, the screen
+   straightens out flat and stretches to fill the page, and the video never stops. Once it is
+   flat, the labels above leave and the caption rises from its masks.
+   Without WebGL, with reduced motion, or for a video from another site without CORS, it is a flat
+   video with its caption, and the section keeps its own height.
+   Everything is tuned with the --kz-curved-reel-* variables, and the script's constants. */
+.kodza-curved-reel {
+  --kz-curved-reel-fg: var(--kz-color-ink, #0a0a0a); /* the labels above the curved screen */
+  --kz-curved-reel-muted: color-mix(in srgb, var(--kz-curved-reel-fg) 62%, transparent);
+  --kz-curved-reel-on-video: #0a0a0a; /* the caption, on the video: the house reel is light */
+  --kz-curved-reel-placeholder: color-mix(in srgb, var(--kz-curved-reel-fg) 7%, transparent); /* before the first picture */
+  --kz-curved-reel-button-bg: var(--kz-color-paper, #ffffff); /* Pause / Play, on the video */
+  --kz-curved-reel-button-fg: var(--kz-curved-reel-fg);
+  --kz-curved-reel-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-curved-reel-ratio: 16 / 9; /* the flat video, without WebGL */
+  --kz-curved-reel-length: 280svh; /* the scroll the screen takes to straighten out, screen included */
+  --kz-curved-reel-inset: max(16px, 2vw); /* the room around the flat screen */
+  --kz-curved-reel-pad: clamp(20px, 3vw, 36px);
+  --kz-curved-reel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: block;
+  position: relative;
+  container-type: inline-size;
+  color: var(--kz-curved-reel-fg);
+}
+
+.kodza-curved-reel__stage {
+  position: relative;
+  box-sizing: border-box;
+  aspect-ratio: var(--kz-curved-reel-ratio);
+  overflow: hidden;
+  border-radius: var(--kz-curved-reel-radius);
+  background: var(--kz-curved-reel-placeholder);
+  isolation: isolate;
+}
+
+.kodza-curved-reel__screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--kz-curved-reel-radius);
+}
+
+.kodza-curved-reel__video {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+
+.kodza-curved-reel__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.kodza-curved-reel__head {
+  position: absolute;
+  top: var(--kz-curved-reel-pad);
+  left: var(--kz-curved-reel-pad);
+  right: var(--kz-curved-reel-pad);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.kodza-curved-reel__label {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  color: color-mix(in srgb, var(--kz-curved-reel-on-video) 66%, transparent);
+}
+
+.kodza-curved-reel__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: var(--kz-curved-reel-pad);
+  padding-right: calc(var(--kz-curved-reel-pad) + 56px);
+  color: var(--kz-curved-reel-on-video);
+  pointer-events: none;
+}
+
+.kodza-curved-reel__title {
+  max-width: 15ch;
+  margin: 12px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(28px, 5cqi, 68px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+}
+
+/* Each line moves out of its own mask; the room around it keeps descenders and accents whole */
+.kodza-curved-reel__mask {
+  display: block;
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.kodza-curved-reel__mask > span {
+  display: block;
+}
+
+.kodza-curved-reel__toggle {
+  position: absolute;
+  right: var(--kz-curved-reel-pad);
+  bottom: var(--kz-curved-reel-pad);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-curved-reel-button-bg);
+  color: var(--kz-curved-reel-button-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-curved-reel__toggle[hidden] {
+  display: none;
+}
+
+.kodza-curved-reel__toggle:focus {
+  outline: none;
+}
+
+.kodza-curved-reel__toggle:focus-visible {
+  outline: 2px solid var(--kz-curved-reel-button-bg);
+  outline-offset: 3px;
+}
+
+.kodza-curved-reel__icon {
+  grid-area: 1 / 1;
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) var(--kz-curved-reel-ease), opacity calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-curved-reel-ease);
+}
+
+.kodza-curved-reel__icon--play,
+.kodza-curved-reel.is-paused .kodza-curved-reel__icon--pause {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.kodza-curved-reel.is-paused .kodza-curved-reel__icon--play {
+  opacity: 1;
+  transform: none;
+}
+
+/* Curved: the section is as long as the scroll the screen takes, the stage holds the screen */
+.kodza-curved-reel.is-live {
+  height: var(--kz-curved-reel-length);
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: none;
+}
+
+/* Drawn by WebGL: the video stays in the page, hidden, and gives its frames */
+.kodza-curved-reel.is-live .kodza-curved-reel__screen {
+  inset: var(--kz-curved-reel-inset);
+  visibility: hidden;
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__head {
+  top: clamp(28px, 4vw, 48px);
+  left: calc(var(--kz-curved-reel-inset) + var(--kz-curved-reel-pad));
+  right: calc(var(--kz-curved-reel-inset) + var(--kz-curved-reel-pad));
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__head .kodza-curved-reel__label {
+  color: var(--kz-curved-reel-muted);
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__head .kodza-curved-reel__mask > span {
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-curved-reel-ease);
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__caption {
+  bottom: var(--kz-curved-reel-inset);
+  left: var(--kz-curved-reel-inset);
+  right: var(--kz-curved-reel-inset);
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__caption .kodza-curved-reel__mask > span {
+  transform: translateY(110%);
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+/* The toggle rides the screen's lower right corner, placed by the script */
+.kodza-curved-reel.is-live .kodza-curved-reel__toggle {
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+}
+
+.kodza-curved-reel.is-flat .kodza-curved-reel__head .kodza-curved-reel__mask > span {
+  transform: translateY(-110%);
+}
+
+.kodza-curved-reel.is-flat .kodza-curved-reel__caption .kodza-curved-reel__mask > span {
+  transform: none;
+  transition: transform calc(0.8s * var(--kz-motion-scale, 1)) var(--kz-curved-reel-ease);
+}
+
+.kodza-curved-reel.is-flat .kodza-curved-reel__caption .kodza-curved-reel__mask:nth-child(1) > span {
+  transition-delay: calc(0.08s * var(--kz-motion-scale, 1));
+}
+
+.kodza-curved-reel.is-flat .kodza-curved-reel__caption .kodza-curved-reel__mask:nth-child(2) > span {
+  transition-delay: calc(0.16s * var(--kz-motion-scale, 1));
+}
+
+@container (max-width: 640px) {
+  .kodza-curved-reel {
+    --kz-curved-reel-ratio: 4 / 5;
+  }
+
+  .kodza-curved-reel__head .kodza-curved-reel__label:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-curved-reel *,
+  .kodza-curved-reel *::before,
+  .kodza-curved-reel *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard 4cf9982ca5da — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-curved-reel__video):not(#_),
+:where(.kodza-curved-reel__label):not(#_),
+:where(.kodza-curved-reel__title):not(#_) {
+  transition-duration: revert;
+  transition-delay: revert;
+}
+
+:where(.kodza-curved-reel__toggle):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+  transition-duration: revert;
+  transition-delay: revert;
+}
+
+:where(.kodza-curved-reel__label):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-curved-reel__label):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-curved-reel:not(#_),
+.kodza-curved-reel__canvas:not(#_),
+.kodza-curved-reel__screen:not(#_),
+.kodza-curved-reel__head:not(#_),
+.kodza-curved-reel__mask:not(#_),
+.kodza-curved-reel__mask span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-curved-reel__video:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-curved-reel__label:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-curved-reel__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-curved-reel__toggle:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-curved-reel__icon:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-curved-reel__title:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-curved-reel__title:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-curved-reel__video:not(#_) {
+  display: block;
+  max-width: none;
+  margin: 0;
+}
+
+.kodza-curved-reel__label:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  color: color-mix(in srgb, var(--kz-curved-reel-on-video) 66%, transparent);
+}
+
+.kodza-curved-reel__title:not(#_) {
+  max-width: 15ch;
+  margin: 12px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(28px, 5cqi, 68px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+}
+
+.kodza-curved-reel__toggle:not(#_) {
+  position: absolute;
+  right: var(--kz-curved-reel-pad);
+  bottom: var(--kz-curved-reel-pad);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-curved-reel-button-bg);
+  color: var(--kz-curved-reel-button-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-curved-reel__toggle[hidden]:not(#_) {
+  display: none;
+}
+
+.kodza-curved-reel__toggle:focus:not(#_) {
+  outline: none;
+}
+
+.kodza-curved-reel__toggle:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-curved-reel-button-bg);
+  outline-offset: 3px;
+}
+
+.kodza-curved-reel__icon:not(#_) {
+  display: block;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) var(--kz-curved-reel-ease), opacity calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-curved-reel-ease);
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__head .kodza-curved-reel__label:not(#_) {
+  color: var(--kz-curved-reel-muted);
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__head .kodza-curved-reel__mask > span:not(#_) {
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-curved-reel-ease);
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__caption .kodza-curved-reel__mask > span:not(#_) {
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.kodza-curved-reel.is-live .kodza-curved-reel__toggle:not(#_) {
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+}
+
+.kodza-curved-reel.is-flat .kodza-curved-reel__caption .kodza-curved-reel__mask > span:not(#_) {
+  transition: transform calc(0.8s * var(--kz-motion-scale, 1)) var(--kz-curved-reel-ease);
+}
+
+.kodza-curved-reel.is-flat .kodza-curved-reel__caption .kodza-curved-reel__mask:nth-child(1) > span:not(#_) {
+  transition-delay: calc(0.08s * var(--kz-motion-scale, 1));
+}
+
+.kodza-curved-reel.is-flat .kodza-curved-reel__caption .kodza-curved-reel__mask:nth-child(2) > span:not(#_) {
+  transition-delay: calc(0.16s * var(--kz-motion-scale, 1));
+}
+
+@container (max-width: 640px) {
+  .kodza-curved-reel__head .kodza-curved-reel__label:nth-child(2):not(#_) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-curved-reel *:not(#_),
+  .kodza-curved-reel *:not(#_)::before,
+  .kodza-curved-reel *:not(#_)::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+  }
+}

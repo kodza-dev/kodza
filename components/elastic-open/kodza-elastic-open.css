@@ -1,0 +1,803 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Elastic Open
+   A project grid whose photos open like a rubber sheet. Click a thumbnail: the photo is pulled out
+   of its slot by its edges until it fills the stage. The edge nearest the stage's edge arrives
+   first and the farthest lags behind, so the picture stretches on the way instead of growing in
+   one block, overshoots a hair and settles. The veil rises during the pull, the project's lines
+   come out of their masks before it lands. Close (or Escape) sends it back into its slot.
+   Each card carries its project in data-kind, data-place and data-text; data-src gives the open
+   photo a bigger file than the thumbnail. Without WebGL the photo opens from its slot by a
+   clip-path; with reduced motion it is simply there.
+   Everything is tuned with the --kz-elastic-open-* variables, and the script's constants. */
+.kodza-elastic-open {
+  --kz-elastic-open-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-elastic-open-bg: var(--kz-color-paper, #ffffff); /* the stage */
+  --kz-elastic-open-muted: color-mix(in srgb, var(--kz-elastic-open-fg) 62%, transparent);
+  --kz-elastic-open-line: color-mix(in srgb, var(--kz-elastic-open-fg) 10%, transparent);
+  --kz-elastic-open-slot: color-mix(in srgb, var(--kz-elastic-open-fg) 7%, transparent); /* an empty slot, while its photo is out */
+  --kz-elastic-open-on-image: #f2f2f0; /* the project's text, on the photo */
+  --kz-elastic-open-button-bg: #f2f2f0; /* Close, on the photo */
+  --kz-elastic-open-button-fg: #0a0a0a;
+  --kz-elastic-open-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-elastic-open-thumb-radius: calc(12px * var(--kz-radius-scale, 1)); /* the sheet keeps it as it leaves */
+  --kz-elastic-open-ratio: 16 / 10;
+  --kz-elastic-open-columns: 3;
+  --kz-elastic-open-columns-small: 2; /* below 640 px of width */
+  --kz-elastic-open-pad: 24px;
+  --kz-elastic-open-min-height: 520px; /* the open photo never gets smaller */
+  --kz-elastic-open-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: block;
+  container-type: inline-size;
+  color: var(--kz-elastic-open-fg);
+}
+
+.kodza-elastic-open__stage {
+  position: relative;
+  box-sizing: border-box;
+  min-height: var(--kz-elastic-open-min-height);
+  overflow: hidden;
+  border: 1px solid var(--kz-elastic-open-line);
+  border-radius: var(--kz-elastic-open-radius);
+  background: var(--kz-elastic-open-bg);
+  isolation: isolate;
+}
+
+.kodza-elastic-open__head {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 52px;
+  padding: 0 var(--kz-elastic-open-pad);
+  border-bottom: 1px solid var(--kz-elastic-open-line);
+}
+
+.kodza-elastic-open__label {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  color: var(--kz-elastic-open-muted);
+}
+
+.kodza-elastic-open__grid {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(var(--kz-elastic-open-columns), minmax(0, 1fr));
+  gap: 24px 16px;
+  margin: 0;
+  padding: var(--kz-elastic-open-pad);
+  list-style: none;
+}
+
+.kodza-elastic-open__item {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-elastic-open__card {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-elastic-open-thumb-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-elastic-open__card:focus {
+  outline: none;
+}
+
+.kodza-elastic-open__card:focus-visible {
+  outline: 2px solid var(--kz-elastic-open-fg);
+  outline-offset: 4px;
+}
+
+.kodza-elastic-open__thumb {
+  display: block;
+  aspect-ratio: var(--kz-elastic-open-ratio);
+  overflow: hidden;
+  border-radius: var(--kz-elastic-open-thumb-radius);
+  background: var(--kz-elastic-open-slot);
+}
+
+.kodza-elastic-open__thumb img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) var(--kz-elastic-open-ease);
+}
+
+@media (hover: hover) {
+  .kodza-elastic-open__card:hover .kodza-elastic-open__thumb img {
+    transform: scale(1.04);
+  }
+}
+
+.kodza-elastic-open__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.kodza-elastic-open__name {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.kodza-elastic-open__place {
+  flex-shrink: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  color: var(--kz-elastic-open-muted);
+}
+
+.kodza-elastic-open.is-busy .kodza-elastic-open__card {
+  pointer-events: none;
+}
+
+/* While its photo is out of the slot, the slot stays empty */
+.kodza-elastic-open__card.is-out .kodza-elastic-open__thumb img {
+  visibility: hidden;
+}
+
+.kodza-elastic-open__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.kodza-elastic-open__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.kodza-elastic-open__cover[hidden] {
+  display: none;
+}
+
+.kodza-elastic-open__photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+
+/* The same veil the sheet draws on its way, so the handover from WebGL to the page is seamless */
+.kodza-elastic-open__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0) 28%, rgba(10, 10, 10, 0) 50%, rgba(10, 10, 10, 0.66) 100%);
+  opacity: 0;
+  transition: opacity calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-elastic-open-ease);
+}
+
+.kodza-elastic-open__copy {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: var(--kz-elastic-open-pad);
+  color: var(--kz-elastic-open-on-image);
+}
+
+.kodza-elastic-open__copy .kodza-elastic-open__label {
+  color: color-mix(in srgb, var(--kz-elastic-open-on-image) 82%, transparent);
+}
+
+.kodza-elastic-open__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kodza-elastic-open__close {
+  flex-shrink: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-elastic-open-button-bg);
+  color: var(--kz-elastic-open-button-fg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+  transition: transform calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-elastic-open-ease);
+}
+
+.kodza-elastic-open__close:focus {
+  outline: none;
+}
+
+.kodza-elastic-open__close:focus-visible {
+  outline: 2px solid var(--kz-elastic-open-on-image);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .kodza-elastic-open__close:hover {
+    transform: scale(1.04);
+  }
+}
+
+.kodza-elastic-open__title {
+  margin: 10px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(34px, 7.6cqi, 88px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+}
+
+.kodza-elastic-open__text {
+  max-width: 46ch;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--kz-elastic-open-on-image) 86%, transparent);
+  text-wrap: pretty;
+}
+
+/* Each line comes out of its own mask; the room around it keeps descenders and accents whole */
+.kodza-elastic-open__mask {
+  display: block;
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.kodza-elastic-open__mask > span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.kodza-elastic-open__cover.is-in .kodza-elastic-open__veil,
+.kodza-elastic-open__cover.is-veiled .kodza-elastic-open__veil {
+  opacity: 1;
+}
+
+.kodza-elastic-open__cover.is-veiled .kodza-elastic-open__veil {
+  transition: none;
+}
+
+/* The text starts before the sheet lands: the photo and the veil are still drawn by WebGL */
+.kodza-elastic-open__cover.is-early .kodza-elastic-open__photo,
+.kodza-elastic-open__cover.is-early .kodza-elastic-open__veil {
+  visibility: hidden;
+}
+
+.kodza-elastic-open__cover.is-in .kodza-elastic-open__mask > span {
+  transform: none;
+  transition: transform calc(0.8s * var(--kz-motion-scale, 1)) var(--kz-elastic-open-ease);
+}
+
+.kodza-elastic-open__cover.is-in .kodza-elastic-open__bottom > :nth-child(2) .kodza-elastic-open__mask > span {
+  transition-delay: calc(0.06s * var(--kz-motion-scale, 1));
+}
+
+.kodza-elastic-open__cover.is-in .kodza-elastic-open__bottom > :nth-child(3) .kodza-elastic-open__mask > span {
+  transition-delay: calc(0.12s * var(--kz-motion-scale, 1));
+}
+
+@container (max-width: 640px) {
+  .kodza-elastic-open__grid {
+    grid-template-columns: repeat(var(--kz-elastic-open-columns-small), minmax(0, 1fr));
+    gap: 20px 12px;
+    padding: 16px;
+  }
+
+  .kodza-elastic-open__head,
+  .kodza-elastic-open__copy {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .kodza-elastic-open__copy {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .kodza-elastic-open__place {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-elastic-open *,
+  .kodza-elastic-open *::before,
+  .kodza-elastic-open *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard f4df2b8731f5 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-elastic-open__label):not(#_),
+:where(.kodza-elastic-open__grid):not(#_),
+:where(.kodza-elastic-open__item):not(#_),
+:where(.kodza-elastic-open__photo):not(#_),
+:where(.kodza-elastic-open__title):not(#_),
+:where(.kodza-elastic-open__text):not(#_) {
+  transition-duration: revert;
+  transition-delay: revert;
+}
+
+:where(.kodza-elastic-open__card):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+  transition-duration: revert;
+  transition-delay: revert;
+}
+
+:where(.kodza-elastic-open__close):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-elastic-open:not(#_),
+.kodza-elastic-open__thumb:not(#_),
+.kodza-elastic-open__meta:not(#_),
+.kodza-elastic-open__name:not(#_),
+.kodza-elastic-open__place:not(#_),
+.kodza-elastic-open__cover:not(#_),
+.kodza-elastic-open__veil:not(#_),
+.kodza-elastic-open__top:not(#_),
+.kodza-elastic-open__mask:not(#_),
+.kodza-elastic-open__bottom:not(#_),
+.kodza-elastic-open__mask span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-elastic-open__label:not(#_),
+.kodza-elastic-open__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-elastic-open__grid:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-elastic-open__item:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-elastic-open__card:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-elastic-open__photo:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-elastic-open__close:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-elastic-open__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-elastic-open__thumb img:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-elastic-open__label:not(#_):where(:not([hidden])),
+.kodza-elastic-open__item:not(#_):where(:not([hidden])),
+.kodza-elastic-open__close:not(#_):where(:not([hidden])),
+.kodza-elastic-open__title:not(#_):where(:not([hidden])),
+.kodza-elastic-open__text:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-elastic-open__label:not(#_):where([hidden]),
+.kodza-elastic-open__item:not(#_):where([hidden]),
+.kodza-elastic-open__close:not(#_):where([hidden]),
+.kodza-elastic-open__title:not(#_):where([hidden]),
+.kodza-elastic-open__text:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-elastic-open__label:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  color: var(--kz-elastic-open-muted);
+}
+
+.kodza-elastic-open__grid:not(#_) {
+  box-sizing: border-box;
+  display: grid;
+  margin: 0;
+  padding: var(--kz-elastic-open-pad);
+  list-style: none;
+}
+
+.kodza-elastic-open__item:not(#_) {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-elastic-open__card:not(#_) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-elastic-open-thumb-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-elastic-open__card:focus:not(#_) {
+  outline: none;
+}
+
+.kodza-elastic-open__card:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-elastic-open-fg);
+  outline-offset: 4px;
+}
+
+.kodza-elastic-open__thumb img:not(#_) {
+  display: block;
+  max-width: none;
+  margin: 0;
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) var(--kz-elastic-open-ease);
+}
+
+.kodza-elastic-open.is-busy .kodza-elastic-open__card:not(#_) {
+  pointer-events: none;
+}
+
+.kodza-elastic-open__photo:not(#_) {
+  position: absolute;
+  display: block;
+  max-width: none;
+  margin: 0;
+}
+
+.kodza-elastic-open__copy .kodza-elastic-open__label:not(#_) {
+  color: color-mix(in srgb, var(--kz-elastic-open-on-image) 82%, transparent);
+}
+
+.kodza-elastic-open__close:not(#_) {
+  flex-shrink: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-elastic-open-button-bg);
+  color: var(--kz-elastic-open-button-fg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+  transition: transform calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-elastic-open-ease);
+}
+
+.kodza-elastic-open__close:focus:not(#_) {
+  outline: none;
+}
+
+.kodza-elastic-open__close:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-elastic-open-on-image);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .kodza-elastic-open__close:hover:not(#_) {
+    transform: scale(1.04);
+  }
+}
+
+.kodza-elastic-open__title:not(#_) {
+  margin: 10px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(34px, 7.6cqi, 88px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+}
+
+.kodza-elastic-open__text:not(#_) {
+  max-width: 46ch;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--kz-elastic-open-on-image) 86%, transparent);
+}
+
+.kodza-elastic-open__cover.is-veiled .kodza-elastic-open__veil:not(#_) {
+  transition: none;
+}
+
+.kodza-elastic-open__cover.is-in .kodza-elastic-open__mask > span:not(#_) {
+  transition: transform calc(0.8s * var(--kz-motion-scale, 1)) var(--kz-elastic-open-ease);
+}
+
+.kodza-elastic-open__cover.is-in .kodza-elastic-open__bottom > :nth-child(2) .kodza-elastic-open__mask > span:not(#_) {
+  transition-delay: calc(0.06s * var(--kz-motion-scale, 1));
+}
+
+.kodza-elastic-open__cover.is-in .kodza-elastic-open__bottom > :nth-child(3) .kodza-elastic-open__mask > span:not(#_) {
+  transition-delay: calc(0.12s * var(--kz-motion-scale, 1));
+}
+
+@container (max-width: 640px) {
+  .kodza-elastic-open__grid:not(#_) {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-elastic-open *:not(#_),
+  .kodza-elastic-open *:not(#_)::before,
+  .kodza-elastic-open *:not(#_)::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+  }
+}
