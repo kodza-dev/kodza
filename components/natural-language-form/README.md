@@ -11,7 +11,7 @@ A contact form written as one sentence: blanks that grow with what is typed, wor
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-natural-language-form.html`](kodza-natural-language-form.html) | 4.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-natural-language-form.css`](kodza-natural-language-form.css) | 47.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-natural-language-form.css`](kodza-natural-language-form.css) | 47.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-natural-language-form.js`](kodza-natural-language-form.js) | 31.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,6 +48,7 @@ CSS variables, set on `.kodza-natural-language-form` itself:
 | --- | --- | --- |
 | `--kz-natural-language-form-width` | `var(--kz-page-width, 1440px)` | the content column: the page's, set by the site |
 | `--kz-natural-language-form-gutter` | `var(--kz-page-gutter, clamp(16px, 4vw, 40px))` | the space kept at the screen edges |
+| `--kz-natural-language-form-pad-y` | `clamp(64px, 8vw, 112px)` | above and below, so the section that follows has air |
 | `--kz-natural-language-form-measure` | `21em` | widest the sentence gets, in its own letters |
 | `--kz-natural-language-form-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-natural-language-form-muted` | `color-mix(in srgb, var(--kz-natural-language-form-fg) 62%, transparent)` | the empty blanks, the notes |

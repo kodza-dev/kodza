@@ -11,7 +11,7 @@ A contact section: the email to copy, phone, address and a status worked out fro
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-contact-split.html`](kodza-contact-split.html) | 5.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-contact-split.css`](kodza-contact-split.css) | 51.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-contact-split.css`](kodza-contact-split.css) | 51.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-contact-split.js`](kodza-contact-split.js) | 23.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,6 +48,7 @@ CSS variables, set on `.kodza-contact-split` itself:
 | --- | --- | --- |
 | `--kz-contact-split-width` | `var(--kz-page-width, 1440px)` | the content column: the page's, set by the site |
 | `--kz-contact-split-gutter` | `var(--kz-page-gutter, clamp(16px, 4vw, 40px))` | the space kept at the screen edges |
+| `--kz-contact-split-pad-y` | `clamp(64px, 8vw, 112px)` | above and below, so the footer that follows has air |
 | `--kz-contact-split-gap` | `64px` | between the two columns |
 | `--kz-contact-split-field` | `var(--kz-color-paper, #ffffff)` | inside the fields |
 | `--kz-contact-split-fg` | `var(--kz-color-ink, #0a0a0a)` |  |

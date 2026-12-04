@@ -11,7 +11,7 @@ A callback form: the next days drawn as lines of time from the opening hours, th
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-callback-request.html`](kodza-callback-request.html) | 4.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-callback-request.css`](kodza-callback-request.css) | 51.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-callback-request.css`](kodza-callback-request.css) | 52.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-callback-request.js`](kodza-callback-request.js) | 44.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,6 +48,7 @@ CSS variables, set on `.kodza-callback-request` itself:
 | --- | --- | --- |
 | `--kz-callback-request-width` | `var(--kz-page-width, 1440px)` | the content column: the page's, set by the site |
 | `--kz-callback-request-gutter` | `var(--kz-page-gutter, clamp(16px, 4vw, 40px))` | the space kept at the screen edges |
+| `--kz-callback-request-pad-y` | `clamp(64px, 8vw, 112px)` | above and below, so the section that follows has air |
 | `--kz-callback-request-gap` | `64px` | between the title and the lead |
 | `--kz-callback-request-side` | `132px` | the day's name, left of its line |
 | `--kz-callback-request-track` | `52px` | the height of a day's line |
