@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 303. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 306. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-303 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+306 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -330,7 +330,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Image effects</b> · 9</summary>
+<summary><b>Image effects</b> · 10</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -343,6 +343,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Make Way Grid](components/make-way-grid/) | A grid of pictures where the one you click takes two by two cells and the others slide out of its way, then its caption card unfolds from the name pill. Two columns in narrow containers. | [Demo](https://kodza.dev/components/make-way-grid/) |
 | [Pixel Reveal](components/pixel-reveal/) | Lazy images come into focus: a flat placeholder holds their place, then the decoded image is drawn on a canvas in four pixel steps before turning sharp. Cached images show at once. | [Demo](https://kodza.dev/components/pixel-reveal/) |
 | [Progressive Blur](components/progressive-blur/) | A blur that builds up toward an edge with no hard line, eight backdrop-filter layers deep. Under a photo caption, under a bar on top of a list, at the bottom of what scrolls. CSS only. | [Demo](https://kodza.dev/components/progressive-blur/) |
+| [Roll Away](components/roll-away/) | A project poster that rolls itself up from its bottom edge as the page scrolls, shows its paper back and casts a shadow on the brief it was hiding. Native WebGL, printed from the real poster. | [Demo](https://kodza.dev/components/roll-away/) |
 
 </details>
 
@@ -598,10 +599,12 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Portfolio & projects</b> · 1</summary>
+<summary><b>Portfolio & projects</b> · 3</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
+| [Deck Deal](components/deck-deal/) | A portfolio grid that waits as a fanned deck of pictures. Deal sends the cards to their places one by one on a small arc, each caption rising as its card lands. Gather plays it back. | [Demo](https://kodza.dev/components/deck-deal/) |
+| [Index Split](components/index-split/) | A project index that splits open at the row you pick: rows above leave by the top, rows below by the bottom, the thumbnail grows into a full cover and the name becomes its title. Close or Escape plays it back. | [Demo](https://kodza.dev/components/index-split/) |
 | [Spec Sheet](components/spec-sheet/) | A product or project section: its name very big, a pinned spec sheet beside its pictures, and tabs that wipe the name across with the pictures while every value rolls to the next model. | [Demo](https://kodza.dev/components/spec-sheet/) |
 
 </details>

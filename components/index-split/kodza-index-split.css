@@ -1,0 +1,780 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Index Split
+   A project index that splits open at the row you pick: the rows above leave by the top, the rows
+   below by the bottom, the thumbnail grows into a full cover in the gap and the name travels from
+   the row to the cover title. Close, or Escape, plays it backwards.
+   Everything is tuned with the --kz-index-split-* variables; durations are constants at the top of
+   the script. Without the script it stays a plain list. */
+.kodza-index-split {
+  --kz-index-split-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-index-split-bg: var(--kz-color-paper, #ffffff);
+  --kz-index-split-dim: color-mix(in srgb, var(--kz-index-split-ink) 62%, transparent);
+  --kz-index-split-border: color-mix(in srgb, var(--kz-index-split-ink) 10%, transparent);
+  --kz-index-split-rule: color-mix(in srgb, var(--kz-index-split-ink) 8%, transparent);
+  --kz-index-split-placeholder: color-mix(in srgb, var(--kz-index-split-ink) 8%, transparent); /* behind a thumbnail while it loads */
+  --kz-index-split-on-image: #f2f2f0; /* the words on the open cover */
+  --kz-index-split-close-fg: #0a0a0a; /* the word on the Close pill, which takes --kz-index-split-on-image */
+  --kz-index-split-veil-top: rgba(10, 10, 10, 0.45); /* darkens the top of the cover, under its labels */
+  --kz-index-split-veil-bottom: rgba(10, 10, 10, 0.7); /* and the bottom, under the title */
+  --kz-index-split-height: clamp(540px, 56cqi, 600px); /* the least height of the index, and so of the cover */
+  --kz-index-split-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-index-split-thumb-radius: calc(8px * var(--kz-radius-scale, 1));
+  --kz-index-split-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+  container: kodza-index-split / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--kz-index-split-ink);
+}
+
+.kodza-index-split__stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-height: var(--kz-index-split-height);
+  border: 1px solid var(--kz-index-split-border);
+  border-radius: var(--kz-index-split-radius);
+  background: var(--kz-index-split-bg);
+}
+
+.kodza-index-split__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--kz-index-split-rule);
+}
+
+.kodza-index-split__label,
+.kodza-index-split__num,
+.kodza-index-split__kind,
+.kodza-index-split__place,
+.kodza-index-split__cover-meta {
+  font-family: var(--kz-font-label, var(--kz-index-split-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-index-split-dim);
+}
+
+.kodza-index-split__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-index-split__item {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--kz-index-split-rule);
+  background: var(--kz-index-split-bg);
+}
+
+.kodza-index-split__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 140px 160px 112px;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 84px;
+  margin: 0;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kodza-index-split__row:focus-visible {
+  outline: 2px solid var(--kz-index-split-ink);
+  outline-offset: -4px;
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+}
+
+.kodza-index-split__kind,
+.kodza-index-split__place {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Line-height 1.2 keeps the descenders inside the box that clips a long name; the script
+   accounts for it when the name travels to the cover title */
+.kodza-index-split__name {
+  overflow: hidden;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(22px, 2.6cqi, 32px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.2;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, inherit);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-index-split__thumb {
+  display: block;
+  overflow: hidden;
+  width: 112px;
+  height: 72px;
+  border-radius: var(--kz-index-split-thumb-radius);
+  background: var(--kz-index-split-placeholder);
+}
+
+.kodza-index-split__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-index-split__row:focus-visible .kodza-index-split__name {
+  transform: translateX(8px);
+}
+
+@media (hover: hover) {
+  .kodza-index-split:not(.is-open) .kodza-index-split__row:hover .kodza-index-split__name {
+    transform: translateX(8px);
+  }
+
+  .kodza-index-split:not(.is-open) .kodza-index-split__row:hover .kodza-index-split__thumb img {
+    transform: scale(1.06);
+  }
+}
+
+/* Open: the row settles at once (the script measures it at rest), and its name and picture hand
+   over to the cover */
+.kodza-index-split.is-open .kodza-index-split__name,
+.kodza-index-split.is-open .kodza-index-split__thumb img {
+  transform: none;
+  transition: none;
+}
+
+.kodza-index-split__item.is-open .kodza-index-split__name,
+.kodza-index-split__item.is-open .kodza-index-split__thumb {
+  visibility: hidden;
+}
+
+/* The words a project shows once open, written in the page for search engines and editors; the
+   script copies them onto the cover */
+.kodza-index-split__detail {
+  display: none;
+}
+
+.kodza-index-split__cover {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+}
+
+.kodza-index-split__cover[hidden] {
+  display: none;
+}
+
+.kodza-index-split__cover:focus {
+  outline: none;
+}
+
+.kodza-index-split__clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* The whole image, centred and just big enough to fill the cover (the script sets its ratio): it
+   can start as the thumbnail showed it, without a band of nothing at either end */
+.kodza-index-split__picture {
+  position: absolute;
+  top: calc(50cqh - max(100cqh, 100cqw / var(--kz-index-split-ratio, 1.3333)) / 2);
+  left: calc(50cqw - max(100cqw, 100cqh * var(--kz-index-split-ratio, 1.3333)) / 2);
+  display: block;
+  width: max(100cqw, 100cqh * var(--kz-index-split-ratio, 1.3333));
+  max-width: none;
+  height: max(100cqh, 100cqw / var(--kz-index-split-ratio, 1.3333));
+  max-height: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+.kodza-index-split__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--kz-index-split-veil-top) 0%, transparent 30%, transparent 45%, var(--kz-index-split-veil-bottom) 100%);
+}
+
+.kodza-index-split__copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 24px;
+  color: var(--kz-index-split-on-image);
+}
+
+.kodza-index-split__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kodza-index-split__mask {
+  display: block;
+  overflow: hidden;
+  margin: -4px;
+  padding: 4px;
+}
+
+.kodza-index-split__in {
+  display: block;
+}
+
+.kodza-index-split__cover-meta {
+  color: var(--kz-index-split-on-image);
+}
+
+.kodza-index-split__close {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-index-split-on-image);
+  color: var(--kz-index-split-close-fg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  cursor: pointer;
+}
+
+.kodza-index-split__close:focus-visible {
+  outline: 2px solid var(--kz-index-split-on-image);
+  outline-offset: 2px;
+}
+
+.kodza-index-split__title {
+  display: block;
+  width: max-content;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(28px, 6.4cqi, 88px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, inherit);
+  white-space: nowrap;
+  transform-origin: 0 0;
+  color: var(--kz-index-split-on-image);
+}
+
+.kodza-index-split__bottom .kodza-index-split__mask {
+  margin-top: 12px;
+}
+
+.kodza-index-split__cover-text {
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--kz-index-split-on-image) 82%, transparent);
+  text-wrap: pretty;
+}
+
+.kodza-index-split__text {
+  margin: 0;
+}
+
+.kodza-index-split__text + .kodza-index-split__text {
+  margin-top: 0.6em;
+}
+
+@container kodza-index-split (max-width: 719px) {
+  .kodza-index-split__head {
+    padding: 0 16px;
+  }
+
+  .kodza-index-split__row {
+    grid-template-columns: 28px minmax(0, 1fr) 88px;
+    gap: 12px;
+    height: 76px;
+    padding: 0 16px;
+  }
+
+  .kodza-index-split__kind,
+  .kodza-index-split__place {
+    display: none;
+  }
+
+  .kodza-index-split__thumb {
+    width: 88px;
+    height: 56px;
+  }
+
+  .kodza-index-split__copy {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-index-split__name,
+  .kodza-index-split__thumb img {
+    transition: none;
+  }
+}
+
+/* kodza-guard 2750b44051b7 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-index-split__row):not(#_),
+:where(.kodza-index-split__close):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-index-split__cover):not(#_) {
+  outline: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-index-split__label:not(#_),
+.kodza-index-split__num:not(#_),
+.kodza-index-split__name:not(#_),
+.kodza-index-split__kind:not(#_),
+.kodza-index-split__place:not(#_),
+.kodza-index-split__thumb:not(#_),
+.kodza-index-split__detail:not(#_),
+.kodza-index-split__clip:not(#_),
+.kodza-index-split__veil:not(#_),
+.kodza-index-split__top:not(#_),
+.kodza-index-split__mask:not(#_),
+.kodza-index-split__in:not(#_),
+.kodza-index-split__bottom:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-index-split__list:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-index-split__item:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-top-width: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-top-style: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-top-color: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-index-split__row:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-index-split__meta:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-index-split__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-index-split__cover:not(#_) {
+  box-sizing: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+}
+
+.kodza-index-split__picture:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-index-split__close:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-index-split__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-index-split__thumb img:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-index-split__list:not(#_):where(:not([hidden])),
+.kodza-index-split__item:not(#_):where(:not([hidden])),
+.kodza-index-split__meta:not(#_):where(:not([hidden])),
+.kodza-index-split__text:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-index-split__list:not(#_):where([hidden]),
+.kodza-index-split__item:not(#_):where([hidden]),
+.kodza-index-split__meta:not(#_):where([hidden]),
+.kodza-index-split__text:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-index-split__list:not(#_) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-index-split__item:not(#_) {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--kz-index-split-rule);
+  background: var(--kz-index-split-bg);
+}
+
+.kodza-index-split__row:not(#_) {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 140px 160px 112px;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 84px;
+  margin: 0;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kodza-index-split__row:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-index-split-ink);
+  outline-offset: -4px;
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+}
+
+.kodza-index-split__thumb img:not(#_) {
+  display: block;
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-index-split.is-open .kodza-index-split__thumb img:not(#_) {
+  transition: none;
+}
+
+.kodza-index-split__cover:focus:not(#_) {
+  outline: none;
+}
+
+.kodza-index-split__picture:not(#_) {
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+}
+
+.kodza-index-split__in:not(#_) {
+  display: block;
+}
+
+.kodza-index-split__close:not(#_) {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-index-split-on-image);
+  color: var(--kz-index-split-close-fg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  cursor: pointer;
+}
+
+.kodza-index-split__close:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-index-split-on-image);
+  outline-offset: 2px;
+}
+
+.kodza-index-split__title:not(#_) {
+  display: block;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(28px, 6.4cqi, 88px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: var(--kz-index-split-on-image);
+}
+
+.kodza-index-split__text:not(#_) {
+  margin: 0;
+}
+
+@container kodza-index-split (max-width: 719px) {
+  .kodza-index-split__row:not(#_) {
+    grid-template-columns: 28px minmax(0, 1fr) 88px;
+    gap: 12px;
+    height: 76px;
+    padding: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-index-split__thumb img:not(#_) {
+    transition: none;
+  }
+}

@@ -1,0 +1,613 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Deck Deal
+   The pictures wait in a fanned deck. Deal slides the deck to the last place of the grid, then the
+   cards leave it one by one in reading order, on a small curve, and land flat without ever passing
+   over a card already down; each caption rises once its card lands. Gather plays the way back.
+   Everything is tuned with the --kz-deck-deal-* variables; durations are constants at the top of
+   the script. Without the script, or with reduced motion, the pictures sit on the table. */
+.kodza-deck-deal {
+  --kz-deck-deal-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-deck-deal-dim: color-mix(in srgb, var(--kz-deck-deal-ink) 62%, transparent);
+  --kz-deck-deal-line: color-mix(in srgb, var(--kz-deck-deal-ink) 14%, transparent);
+  --kz-deck-deal-edge: color-mix(in srgb, var(--kz-deck-deal-ink) 8%, transparent); /* the hairline around a lifted card */
+  --kz-deck-deal-placeholder: color-mix(in srgb, var(--kz-deck-deal-ink) 8%, transparent); /* behind a picture while it loads */
+  --kz-deck-deal-fill: var(--kz-color-accent, var(--kz-deck-deal-ink)); /* the Deal button under the pointer */
+  --kz-deck-deal-on-fill: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-deck-deal-shadow: 0 24px 50px rgba(10, 10, 10, 0.28); /* under a card in the deck or in the air */
+  --kz-deck-deal-height: clamp(720px, 72cqi, 820px); /* the table, deck and grid, while the script runs (a narrow table follows its width) */
+  --kz-deck-deal-radius: calc(12px * var(--kz-radius-scale, 1));
+  --kz-deck-deal-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+  container: kodza-deck-deal / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--kz-deck-deal-ink);
+}
+
+.kodza-deck-deal__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kodza-deck-deal__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.kodza-deck-deal__label,
+.kodza-deck-deal__count,
+.kodza-deck-deal__hint,
+.kodza-deck-deal__meta {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-deck-deal-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-deck-deal-dim);
+}
+
+.kodza-deck-deal__title {
+  margin: 12px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(28px, 4.4cqi, 48px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: inherit;
+}
+
+.kodza-deck-deal__side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.kodza-deck-deal__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-deck-deal__go {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--kz-deck-deal-line);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: transparent;
+  color: var(--kz-deck-deal-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  cursor: pointer;
+  transition: background-color calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1), border-color calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1), color calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-deck-deal__go:focus-visible {
+  outline: 2px solid var(--kz-deck-deal-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .kodza-deck-deal__go:hover {
+    border-color: var(--kz-deck-deal-fill);
+    background: var(--kz-deck-deal-fill);
+    color: var(--kz-deck-deal-on-fill);
+  }
+}
+
+.kodza-deck-deal__go[hidden],
+.kodza-deck-deal__hint[hidden] {
+  display: none;
+}
+
+/* Both words share one cell, so the button keeps the width of the longer one as they roll */
+.kodza-deck-deal__words {
+  display: grid;
+  overflow: hidden;
+}
+
+.kodza-deck-deal__word {
+  grid-area: 1 / 1;
+  line-height: 1.25;
+  text-align: center;
+  transition: transform calc(0.55s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-deck-deal__word + .kodza-deck-deal__word {
+  transform: translateY(105%);
+}
+
+.kodza-deck-deal.is-out .kodza-deck-deal__word:first-child {
+  transform: translateY(-105%);
+}
+
+.kodza-deck-deal.is-out .kodza-deck-deal__word + .kodza-deck-deal__word {
+  transform: none;
+}
+
+.kodza-deck-deal__area {
+  position: relative;
+  isolation: isolate;
+}
+
+.kodza-deck-deal__hint {
+  position: absolute;
+  top: 70%;
+  left: 50%;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-deck-deal.is-rest .kodza-deck-deal__hint {
+  opacity: 1;
+  transition: opacity calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.15s * var(--kz-motion-scale, 1));
+}
+
+.kodza-deck-deal__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-deck-deal__item {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-deck-deal__card {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--kz-deck-deal-radius);
+  background: var(--kz-deck-deal-placeholder);
+  transform-origin: 50% 50%;
+}
+
+.kodza-deck-deal__card img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+/* The shadow of a card off the table: the script sets how much (--kz-deck-deal-lift, 0 to 1) */
+.kodza-deck-deal__card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--kz-deck-deal-shadow), 0 0 0 1px var(--kz-deck-deal-edge);
+  opacity: var(--kz-deck-deal-lift, 0);
+}
+
+.kodza-deck-deal__cap {
+  box-sizing: border-box;
+  overflow: hidden;
+  height: 46px;
+  padding-top: 10px;
+}
+
+.kodza-deck-deal__cap-in,
+.kodza-deck-deal__name,
+.kodza-deck-deal__meta {
+  display: block;
+}
+
+.kodza-deck-deal__name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.kodza-deck-deal__meta {
+  margin-top: 3px;
+  font-size: var(--kz-font-label-size, 11px);
+  white-space: nowrap;
+}
+
+/* While the script runs: a table of fixed height, the deck in its middle, the grid sized by the
+   script to fit it, and the captions under their cards until they land */
+.kodza-deck-deal.is-live .kodza-deck-deal__stage {
+  height: var(--kz-deck-deal-height);
+}
+
+.kodza-deck-deal.is-live .kodza-deck-deal__area {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  min-height: 0;
+}
+
+.kodza-deck-deal.is-live .kodza-deck-deal__grid {
+  grid-template-columns: repeat(var(--kz-deck-deal-cols, 4), var(--kz-deck-deal-cw, 200px));
+  gap: var(--kz-deck-deal-gy, 28px) var(--kz-deck-deal-gx, 16px);
+}
+
+.kodza-deck-deal.is-live .kodza-deck-deal__card {
+  will-change: transform;
+}
+
+.kodza-deck-deal.is-live .kodza-deck-deal__cap-in {
+  transform: translateY(105%);
+}
+
+/* A narrow table is as tall as its two full-width columns */
+.kodza-deck-deal.is-live.is-narrow .kodza-deck-deal__stage {
+  height: auto;
+}
+
+.kodza-deck-deal.is-live.is-narrow .kodza-deck-deal__area {
+  flex: none;
+}
+
+.kodza-deck-deal.is-live.is-narrow .kodza-deck-deal__cap {
+  display: none;
+}
+
+.kodza-deck-deal.is-rest .kodza-deck-deal__card {
+  cursor: pointer;
+}
+
+@container kodza-deck-deal (max-width: 559px) {
+  .kodza-deck-deal__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-deck-deal__go,
+  .kodza-deck-deal__word,
+  .kodza-deck-deal__hint {
+    transition: none;
+  }
+}
+
+/* kodza-guard 9517f01e7660 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-deck-deal__go):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-deck-deal__go):not(#_):where(:not([hidden])),
+:where(.kodza-deck-deal__hint):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-deck-deal__go):not(#_):where([hidden]),
+:where(.kodza-deck-deal__hint):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-deck-deal__stage:not(#_),
+.kodza-deck-deal__head:not(#_),
+.kodza-deck-deal__side:not(#_),
+.kodza-deck-deal__words:not(#_),
+.kodza-deck-deal__word:not(#_),
+.kodza-deck-deal__area:not(#_),
+.kodza-deck-deal__card:not(#_),
+.kodza-deck-deal__cap-in:not(#_),
+.kodza-deck-deal__name:not(#_),
+.kodza-deck-deal__meta:not(#_),
+.kodza-deck-deal__head div:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-deck-deal__label:not(#_),
+.kodza-deck-deal__title:not(#_),
+.kodza-deck-deal__count:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-deck-deal__go:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-deck-deal__hint:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-deck-deal__grid:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-deck-deal__item:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-deck-deal__card img:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-deck-deal__label:not(#_):where(:not([hidden])),
+.kodza-deck-deal__title:not(#_):where(:not([hidden])),
+.kodza-deck-deal__count:not(#_):where(:not([hidden])),
+.kodza-deck-deal__item:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-deck-deal__label:not(#_):where([hidden]),
+.kodza-deck-deal__title:not(#_):where([hidden]),
+.kodza-deck-deal__count:not(#_):where([hidden]),
+.kodza-deck-deal__item:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-deck-deal__card:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-deck-deal__label:not(#_),
+.kodza-deck-deal__count:not(#_),
+.kodza-deck-deal__hint:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-deck-deal-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-deck-deal-dim);
+}
+
+.kodza-deck-deal__title:not(#_) {
+  margin: 12px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(28px, 4.4cqi, 48px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: inherit;
+}
+
+.kodza-deck-deal__go:not(#_) {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--kz-deck-deal-line);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: transparent;
+  color: var(--kz-deck-deal-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  cursor: pointer;
+  transition: background-color calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1), border-color calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1), color calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-deck-deal__go:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-deck-deal-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .kodza-deck-deal__go:hover:not(#_) {
+    border-color: var(--kz-deck-deal-fill);
+    background: var(--kz-deck-deal-fill);
+    color: var(--kz-deck-deal-on-fill);
+  }
+}
+
+.kodza-deck-deal__go[hidden]:not(#_) {
+  display: none;
+}
+
+.kodza-deck-deal__hint[hidden]:not(#_) {
+  display: none;
+}
+
+.kodza-deck-deal__hint:not(#_) {
+  position: absolute;
+  transition: opacity calc(0.3s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-deck-deal.is-rest .kodza-deck-deal__hint:not(#_) {
+  transition: opacity calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.15s * var(--kz-motion-scale, 1));
+}
+
+.kodza-deck-deal__grid:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-deck-deal__item:not(#_) {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-deck-deal__card img:not(#_) {
+  display: block;
+  max-width: none;
+  margin: 0;
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-deck-deal__go:not(#_) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-deck-deal__hint:not(#_) {
+    transition: none;
+  }
+}
