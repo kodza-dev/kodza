@@ -12,7 +12,7 @@ A project poster that rolls itself up from its bottom edge as the page scrolls, 
 | --- | ---: | --- |
 | [`kodza-roll-away.html`](kodza-roll-away.html) | 1.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-roll-away.css`](kodza-roll-away.css) | 22.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-roll-away.js`](kodza-roll-away.js) | 26.8 KB | The script. One copy per page runs every instance. |
+| [`kodza-roll-away.js`](kodza-roll-away.js) | 26.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 

@@ -175,7 +175,8 @@
 
     const tick = (now) => {
       frame = 0;
-      const dt = Math.min(now - last, 64);
+      // A frame stamp can predate the wake (a 120 Hz screen): never a step back, or the roll runs away
+      const dt = Math.min(Math.max(now - last, 0), 64);
       last = now;
       const target = targetOf();
       if (!placed) {
@@ -186,7 +187,7 @@
         if (Math.abs(target - shown) < 1e-4) shown = target;
       }
       draw();
-      if (shown !== target) wake();
+      if (shown !== target && near) frame = requestAnimationFrame(tick);
     };
     const wake = () => {
       if (frame || !near) return;
