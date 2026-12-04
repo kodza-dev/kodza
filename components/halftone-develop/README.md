@@ -4,7 +4,7 @@
 
 A picture that comes in as a 45° halftone screen: the dots grow as it enters, get finer as it rises, and it develops into the photo. Native WebGL.
 
-**[Live demo](https://kodza.dev/components/halftone-develop/)** · Image effects · HTML, CSS, JS · No dependencies
+**[Live demo](https://kodza.dev/components/halftone-develop/)** · 3D & WebGL · HTML, CSS, JS · No dependencies
 
 ## Files
 

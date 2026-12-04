@@ -276,13 +276,12 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Media</b> · 11</summary>
+<summary><b>Media</b> · 10</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Before / After](components/before-after/) | Two pictures in one frame and a handle between them: drag it, click and it glides, or use the arrow keys. It nudges once when first seen; the labels step aside. | [Demo](https://kodza.dev/components/before-after/) |
 | [Carousel](components/carousel/) | A native scroll-snap carousel that works before the script loads. Then: page buttons, a rolling count, a progress bar or dots, and mouse drag with a throw. Never steals the wheel. | [Demo](https://kodza.dev/components/carousel/) |
-| [Curved Reel](components/curved-reel/) | A showreel on a curved cinema screen in native WebGL: the edges come towards you in the shade, and the scroll straightens it flat to fill the page while it plays. | [Demo](https://kodza.dev/components/curved-reel/) |
 | [Fullscreen Slider](components/slider-horizontal-fullscreen/) | Full-bleed slides that change with a curtain while the title rises from a mask. Horizontal or vertical, buttons, arrow keys and swipe. No GSAP. | [Demo](https://kodza.dev/components/slider-horizontal-fullscreen/) |
 | [Image Gallery](components/image-gallery/) | An editorial image grid: each image grows into a fullscreen viewer in one continuous motion, with curtain transitions between images and keyboard and swipe support. | [Demo](https://kodza.dev/components/image-gallery/) |
 | [Image Hotspots](components/image-hotspots/) | Points on a picture, each opening a card about what it marks. One card serves them all: it glides from point to point while its text rolls. | [Demo](https://kodza.dev/components/image-hotspots/) |
@@ -331,13 +330,12 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Image effects</b> · 11</summary>
+<summary><b>Image effects</b> · 10</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Direction-Aware Hover](components/direction-aware-hover/) | Tiles whose caption, or a second photo, slides in from the edge the pointer comes from and leaves by the edge it goes out. The keyboard opens it from the bottom; on touch the caption sits under the photo. | [Demo](https://kodza.dev/components/direction-aware-hover/) |
 | [Expanding Panels](components/expanding-panels/) | Full-height photo panels side by side: the one you hover, focus or tap widens as the others close in, its spine title slides away and rises upright with a line of text and a link. Stacked when narrow. | [Demo](https://kodza.dev/components/expanding-panels/) |
-| [Halftone Develop](components/halftone-develop/) | A picture that comes in as a 45° halftone screen: the dots grow as it enters, get finer as it rises, and it develops into the photo. Native WebGL. | [Demo](https://kodza.dev/components/halftone-develop/) |
 | [Hover List Preview](components/hover-list-preview/) | Point at a row and its picture shows in one frame that follows the pointer, wiping to the next picture as you move down the list. Panel mode, keyboard and touch thumbnails included. | [Demo](https://kodza.dev/components/hover-list-preview/) |
 | [Image Hover](components/image-scale/) | Four ways for an image to answer the pointer, inside its own frame: a slow zoom, coming into focus, rounding off, or drifting with the cursor. | [Demo](https://kodza.dev/components/image-scale/) |
 | [Image Reveal](components/image-reveal/) | A picture that unveils itself when it comes into view: a curtain opens from below, from the side or like an iris while the picture settles from a slight zoom. | [Demo](https://kodza.dev/components/image-reveal/) |
@@ -431,13 +429,16 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>3D & WebGL</b> · 9</summary>
+<summary><b>3D & WebGL</b> · 12</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
+| [Curved Reel](components/curved-reel/) | A showreel on a curved cinema screen in native WebGL: the edges come towards you in the shade, and the scroll straightens it flat to fill the page while it plays. | [Demo](https://kodza.dev/components/curved-reel/) |
 | [Dither Develop](components/dither-develop/) | A cover hero that develops like a print in the tray: a 1-bit dither, darks first, then the real HTML. Drawn into WebGL by the browser (html-in-canvas, Chrome 157+). | [Demo](https://kodza.dev/components/dither-develop/) |
 | [Dot Globe](components/dot-globe/) | A section beside a WebGL globe in fine dots (or dashes, halftone, pixels), shaded by the real sun. It turns from place to place with each local time, and follows a drag or the arrow keys. A plain list without WebGL. | [Demo](https://kodza.dev/components/dot-globe/) |
+| [Elastic Open](components/elastic-open/) | A project grid whose photos open in WebGL like a rubber sheet pulled by its edges: the far edge lags, the photo overshoots and settles, then its lines rise. | [Demo](https://kodza.dev/components/elastic-open/) |
 | [Fold Reveal](components/fold-reveal/) | A folding phone pinned to the scroll, built in CSS 3D at its real size: it turns, then opens, and the same page reflows from the cover screen to the wide inner screen, its width and media query read out below. | [Demo](https://kodza.dev/components/fold-reveal/) |
+| [Halftone Develop](components/halftone-develop/) | A picture that comes in as a 45° halftone screen: the dots grow as it enters, get finer as it rises, and it develops into the photo. Native WebGL. | [Demo](https://kodza.dev/components/halftone-develop/) |
 | [Label Wrap](components/label-wrap/) | A product label in real HTML, wrapped around a jar, a can or a bottle that spins, follows a drag and turns to the name as it is typed. Drawn into WebGL by the browser (html-in-canvas, Chrome 157+). | [Demo](https://kodza.dev/components/label-wrap/) |
 | [Lookbook Card](components/lookbook-card/) | A photo card with its spec sheet behind: on hover, focus or tap the photo pulls up along a straight edge, with a little parallax, and the lines rise from their masks. | [Demo](https://kodza.dev/components/lookbook-card/) |
 | [Phone Fan](components/phone-fan/) | A gallery of app screens fanned out in WebGL: the phone in front faces you, the others turn towards it. Drag, flick, click or use the arrows; the front phone's caption rolls in under the stage, and it loops. | [Demo](https://kodza.dev/components/phone-fan/) |
@@ -601,12 +602,11 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Portfolio & projects</b> · 4</summary>
+<summary><b>Portfolio & projects</b> · 3</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Deck Deal](components/deck-deal/) | A portfolio grid that waits as a fanned deck of pictures. Deal sends the cards to their places one by one on a small arc, each caption rising as its card lands. Gather plays it back. | [Demo](https://kodza.dev/components/deck-deal/) |
-| [Elastic Open](components/elastic-open/) | A project grid whose photos open in WebGL like a rubber sheet pulled by its edges: the far edge lags, the photo overshoots and settles, then its lines rise. | [Demo](https://kodza.dev/components/elastic-open/) |
 | [Index Split](components/index-split/) | A project index that splits open at the row you pick: rows above leave by the top, rows below by the bottom, the thumbnail grows into a full cover and the name becomes its title. Close or Escape plays it back. | [Demo](https://kodza.dev/components/index-split/) |
 | [Spec Sheet](components/spec-sheet/) | A product or project section: its name very big, a pinned spec sheet beside its pictures, and tabs that wipe the name across with the pictures while every value rolls to the next model. | [Demo](https://kodza.dev/components/spec-sheet/) |
 

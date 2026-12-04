@@ -4,7 +4,7 @@
 
 A project grid whose photos open in WebGL like a rubber sheet pulled by its edges: the far edge lags, the photo overshoots and settles, then its lines rise.
 
-**[Live demo](https://kodza.dev/components/elastic-open/)** · Portfolio & projects · HTML, CSS, JS · No dependencies
+**[Live demo](https://kodza.dev/components/elastic-open/)** · 3D & WebGL · HTML, CSS, JS · No dependencies
 
 ## Files
 

@@ -4,7 +4,7 @@
 
 A showreel on a curved cinema screen in native WebGL: the edges come towards you in the shade, and the scroll straightens it flat to fill the page while it plays.
 
-**[Live demo](https://kodza.dev/components/curved-reel/)** · Media · HTML, CSS, JS · No dependencies
+**[Live demo](https://kodza.dev/components/curved-reel/)** · 3D & WebGL · HTML, CSS, JS · No dependencies
 
 ## Files
 
