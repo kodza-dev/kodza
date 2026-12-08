@@ -1,0 +1,51 @@
+<div class="kodza-sign-in">
+  <div class="kodza-sign-in__card">
+    <div class="kodza-sign-in__tabs" role="group" aria-label="Account">
+      <button class="kodza-sign-in__tab" type="button" aria-pressed="true" data-mode="in">Sign in</button>
+      <button class="kodza-sign-in__tab" type="button" aria-pressed="false" data-mode="up">Create account</button>
+    </div>
+    <div class="kodza-sign-in__stage">
+      <div class="kodza-sign-in__main">
+        <h3 class="kodza-sign-in__title">Welcome back.</h3>
+        <form class="kodza-sign-in__form" action="/sign-in" method="post" novalidate>
+          <div class="kodza-sign-in__row is-shut" data-row="name">
+            <div>
+              <label class="kodza-sign-in__field">
+                <input class="kodza-sign-in__input" name="name" placeholder=" " autocomplete="name">
+                <span class="kodza-sign-in__label">Name</span>
+              </label>
+            </div>
+          </div>
+          <div class="kodza-sign-in__row">
+            <div>
+              <label class="kodza-sign-in__field">
+                <input class="kodza-sign-in__input" name="email" type="email" placeholder=" " autocomplete="email" inputmode="email" required>
+                <span class="kodza-sign-in__label">Email</span>
+              </label>
+              <p class="kodza-sign-in__message" aria-live="polite"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="6"/><path d="M7 3.8v3.7M7 10.1v.1"/></svg><span class="kodza-sign-in__note"> </span></p>
+            </div>
+          </div>
+          <div class="kodza-sign-in__row" data-row="password">
+            <div>
+              <label class="kodza-sign-in__field kodza-sign-in__field--password">
+                <input class="kodza-sign-in__input" name="password" type="password" placeholder=" " autocomplete="current-password">
+                <span class="kodza-sign-in__label">Password</span>
+              </label>
+            </div>
+          </div>
+          <div class="kodza-sign-in__links">
+            <button class="kodza-sign-in__magic" type="button">Email me a link instead</button>
+            <a class="kodza-sign-in__forgot" href="/forgot-password">Forgot password?</a>
+          </div>
+          <button class="kodza-sign-in__submit" type="submit">Sign in</button>
+        </form>
+      </div>
+      <div class="kodza-sign-in__done" hidden aria-live="polite">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="32" height="23" rx="3"/><path d="M5 11l15 11 15-11"/></svg>
+        <h3 class="kodza-sign-in__title">Check your inbox.</h3>
+        <p class="kodza-sign-in__sub"></p>
+        <button class="kodza-sign-in__back" type="button">Use a different email</button>
+      </div>
+    </div>
+  </div>
+</div>

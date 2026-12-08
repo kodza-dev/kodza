@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 327. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 329. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-327 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+329 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -124,7 +124,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Forms</b> · 31</summary>
+<summary><b>Forms</b> · 32</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -149,6 +149,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Search Autocomplete](components/search-input/) | A search field over a real datalist: suggestions unroll under it, grouped, with the letters you typed underlined. "/" jumps in, arrows and Enter drive. | [Demo](https://kodza.dev/components/search-input/) |
 | [Segmented Control](components/segmented-control/) | Two to five exclusive choices on real radio buttons. An ink pill slides to the one you pick, stretching on the way, and the labels turn white exactly at its edges. | [Demo](https://kodza.dev/components/segmented-control/) |
 | [Select](components/custom-select/) | A real select, dressed up: the list unrolls from the field, a highlight slides between options and the value rolls to your choice. A pill for toolbars too. | [Demo](https://kodza.dev/components/custom-select/) |
+| [Sign-in Card](components/sign-in-card/) | One card for signing in, creating an account or getting a link by email: the pill slides, rows fold away, words roll, and the card answers in place without moving the page. | [Demo](https://kodza.dev/components/sign-in-card/) |
 | [Signature Pad](components/signature-pad/) | A box to sign with a finger, a mouse or a stylus: the ink thins as the pen speeds up, Undo backs the last stroke out along its path, and a typed name signs too. The form gets a trimmed PNG. | [Demo](https://kodza.dev/components/signature-pad/) |
 | [Star Rating](components/rating-component/) | Real radio buttons drawn as stars: they light up one after the other under the pointer, the word rolls from Meh to Shipped it, and a static score fills in view. | [Demo](https://kodza.dev/components/rating-component/) |
 | [Subscribe Field](components/subscribe-field/) | An email field and its button in one pill: the address is checked in place, the button rolls to a turning ring, then the thanks rises where the pill was. Posts to the form action or to your code. | [Demo](https://kodza.dev/components/subscribe-field/) |
@@ -617,13 +618,14 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Portfolio & projects</b> · 5</summary>
+<summary><b>Portfolio & projects</b> · 6</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Browser Frame](components/browser-frame/) | A browser window drawn in CSS around a full-page capture, which scrolls inside it on hover or focus at a steady pace, with a scroll marker, then runs back up. Phone variant. | [Demo](https://kodza.dev/components/browser-frame/) |
 | [Deck Deal](components/deck-deal/) | A portfolio grid that waits as a fanned deck of pictures. Deal sends the cards to their places one by one on a small arc, each caption rising as its card lands. Gather plays it back. | [Demo](https://kodza.dev/components/deck-deal/) |
 | [Drag Wall](components/drag-wall/) | A wall of projects bigger than the screen that you drag in every direction, with inertia. It repeats without a seam, steps back while it travels, and a click opens a picture from its tile. | [Demo](https://kodza.dev/components/drag-wall/) |
+| [Expanding Preview Grid](components/expanding-preview-grid/) | A grid of projects where a click opens a detail card under its row: the card unrolls, a notch points at the picture, the rows below slide down, and a project of the same row swaps in place. | [Demo](https://kodza.dev/components/expanding-preview-grid/) |
 | [Index Split](components/index-split/) | A project index that splits open at the row you pick: rows above leave by the top, rows below by the bottom, the thumbnail grows into a full cover and the name becomes its title. Close or Escape plays it back. | [Demo](https://kodza.dev/components/index-split/) |
 | [Spec Sheet](components/spec-sheet/) | A product or project section: its name very big, a pinned spec sheet beside its pictures, and tabs that wipe the name across with the pictures while every value rolls to the next model. | [Demo](https://kodza.dev/components/spec-sheet/) |
 

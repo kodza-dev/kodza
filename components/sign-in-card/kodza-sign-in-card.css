@@ -1,0 +1,1174 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Sign-in Card
+   One card for the three ways in: sign in, create an account, or get a link by email. The ink pill
+   slides between the two tabs, the name and password rows fold in and out, every word that changes
+   rolls, and the card answers in place once the form is sent. The space around it keeps the height
+   of its tallest mode, so the page below never moves.
+   Everything is tuned with the --kz-sign-in-* variables. */
+.kodza-sign-in {
+  --kz-sign-in-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-sign-in-card: var(--kz-color-paper, #ffffff);
+  --kz-sign-in-field: var(--kz-color-paper, #ffffff);
+  --kz-sign-in-muted: color-mix(in srgb, var(--kz-sign-in-ink) 60%, transparent);
+  --kz-sign-in-line: color-mix(in srgb, var(--kz-sign-in-ink) 10%, transparent);
+  --kz-sign-in-edge: color-mix(in srgb, var(--kz-sign-in-ink) 18%, transparent);
+  --kz-sign-in-edge-hover: color-mix(in srgb, var(--kz-sign-in-ink) 32%, transparent);
+  --kz-sign-in-soft: color-mix(in srgb, var(--kz-sign-in-ink) 10%, transparent);
+  --kz-sign-in-button: var(--kz-color-accent, var(--kz-sign-in-ink));
+  --kz-sign-in-on-button: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-sign-in-pill: var(--kz-sign-in-ink);
+  --kz-sign-in-on-pill: var(--kz-sign-in-card);
+  --kz-sign-in-error: var(--kz-color-error, var(--kz-sign-in-ink));
+  --kz-sign-in-width: var(--kz-field-width, 420px);
+  --kz-sign-in-pad: clamp(20px, 3vw, 28px);
+  --kz-sign-in-height: 56px;
+  /* where the card sits in the space kept for its tallest mode */
+  --kz-sign-in-align: center;
+  --kz-sign-in-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --kz-sign-in-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: grid;
+  align-content: var(--kz-sign-in-align);
+  width: 100%;
+  max-width: var(--kz-sign-in-width);
+  margin-inline: auto;
+  color: var(--kz-sign-in-ink);
+}
+
+.kodza-sign-in__card {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--kz-sign-in-pad);
+  border: 1px solid var(--kz-sign-in-line);
+  border-radius: calc(16px * var(--kz-radius-scale, 1));
+  background: var(--kz-sign-in-card);
+}
+
+.kodza-sign-in__tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px;
+  border: 1px solid var(--kz-sign-in-line);
+  border-radius: var(--kz-radius-pill, 999px);
+}
+
+.kodza-sign-in__tab,
+.kodza-sign-in__ink > span {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 14px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+}
+
+.kodza-sign-in__tab {
+  position: relative;
+  margin: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: none;
+  color: var(--kz-sign-in-ink);
+  cursor: pointer;
+}
+
+.kodza-sign-in__tab:focus-visible {
+  outline: none;
+}
+
+.kodza-sign-in__tab:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: 2;
+  border: 2px solid var(--kz-sign-in-ink);
+  border-radius: var(--kz-radius-pill, 999px);
+}
+
+/* The ink pill: a copy of the tabs in reverse colours, cut to the chosen one, so the words turn
+   light exactly at its edges while it slides */
+.kodza-sign-in__ink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  padding: 4px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-sign-in-pill);
+  color: var(--kz-sign-in-on-pill);
+  pointer-events: none;
+  transition: clip-path calc(0.55s * var(--kz-motion-scale, 1)) var(--kz-sign-in-ease);
+}
+
+.kodza-sign-in__stage {
+  position: relative;
+  display: grid;
+  margin-top: 24px;
+}
+
+/* While the card changes state, the stage clips what leaves, with room for the focus rings */
+.kodza-sign-in__stage.is-moving {
+  overflow: hidden;
+  margin: 20px -6px 0;
+  padding: 4px 6px 0;
+}
+
+.kodza-sign-in__main.is-leaving,
+.kodza-sign-in__done.is-leaving {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.kodza-sign-in__stage.is-moving .is-leaving {
+  top: 4px;
+  right: 6px;
+  left: 6px;
+}
+
+.kodza-sign-in__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(26px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: var(--kz-sign-in-ink);
+}
+
+.kodza-sign-in__title:focus {
+  outline: none;
+}
+
+.kodza-sign-in__sub {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--kz-sign-in-muted);
+  text-wrap: pretty;
+}
+
+.kodza-sign-in__form {
+  display: grid;
+  margin: 8px 0 0;
+}
+
+/* A row that folds away: its height goes to zero, and it leaves the tab order once folded */
+.kodza-sign-in__row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-sign-in-ease),
+    opacity calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out);
+}
+
+.kodza-sign-in__row > div {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+
+.kodza-sign-in__row.is-shut {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-sign-in-ease),
+    opacity calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    visibility 0s calc(0.6s * var(--kz-motion-scale, 1));
+}
+
+.kodza-sign-in__field {
+  position: relative;
+  display: block;
+  margin: 12px 0 0;
+}
+
+.kodza-sign-in__input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--kz-sign-in-height);
+  margin: 0;
+  padding: 22px 15px 7px;
+  border: 1px solid var(--kz-sign-in-edge);
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+  background: var(--kz-sign-in-field);
+  color: var(--kz-sign-in-ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.2;
+  outline: none;
+  transition:
+    border-color calc(0.25s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    box-shadow calc(0.25s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out);
+}
+
+.kodza-sign-in__field--password .kodza-sign-in__input {
+  padding-right: 72px;
+}
+
+@media (hover: hover) {
+  .kodza-sign-in__input:hover {
+    border-color: var(--kz-sign-in-edge-hover);
+  }
+}
+
+.kodza-sign-in__input:focus {
+  border-color: var(--kz-sign-in-ink);
+  box-shadow: 0 0 0 0.5px var(--kz-sign-in-ink), 0 0 0 4px var(--kz-sign-in-soft);
+}
+
+.kodza-sign-in__input[aria-invalid="true"] {
+  border-color: var(--kz-sign-in-error);
+  box-shadow: 0 0 0 0.5px var(--kz-sign-in-error);
+}
+
+.kodza-sign-in__label {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--kz-sign-in-muted);
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out);
+}
+
+.kodza-sign-in__input:focus + .kodza-sign-in__label,
+.kodza-sign-in__input:not(:placeholder-shown) + .kodza-sign-in__label {
+  transform: translateY(-9px) scale(0.75);
+}
+
+.kodza-sign-in__show {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(8px * var(--kz-radius-scale, 1));
+  background: none;
+  color: var(--kz-sign-in-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  cursor: pointer;
+}
+
+.kodza-sign-in__show:focus-visible {
+  outline: 2px solid var(--kz-sign-in-ink);
+  outline-offset: -2px;
+}
+
+/* Help and error share one line: the error comes in with its icon, never with colour alone */
+.kodza-sign-in__message {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-height: 20px;
+  margin: 6px 0 0 2px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-sign-in-muted);
+}
+
+.kodza-sign-in__message svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out);
+}
+
+.kodza-sign-in__message.is-error {
+  color: var(--kz-sign-in-error);
+}
+
+.kodza-sign-in__message.is-error svg {
+  opacity: 1;
+  transform: none;
+}
+
+.kodza-sign-in__note {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A word that changes rolls: the old one leaves upwards while the new one comes from below */
+.kodza-sign-in__slot {
+  display: inline-grid;
+  vertical-align: top;
+  overflow: hidden;
+  clip-path: inset(0 -0.3em);
+}
+
+.kodza-sign-in__slot > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+}
+
+.kodza-sign-in__note .kodza-sign-in__slot,
+.kodza-sign-in__note .kodza-sign-in__slot > span {
+  white-space: normal;
+}
+
+.kodza-sign-in__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-top: 10px;
+}
+
+.kodza-sign-in__magic,
+.kodza-sign-in__forgot,
+.kodza-sign-in__back {
+  margin: 0;
+  white-space: nowrap;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--kz-sign-in-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--kz-sign-in-ink) 30%, transparent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition:
+    text-decoration-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    opacity calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out);
+}
+
+@media (hover: hover) {
+  .kodza-sign-in__magic:hover,
+  .kodza-sign-in__forgot:hover,
+  .kodza-sign-in__back:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.kodza-sign-in__magic:focus-visible,
+.kodza-sign-in__forgot:focus-visible,
+.kodza-sign-in__back:focus-visible {
+  outline: 2px solid var(--kz-sign-in-ink);
+  outline-offset: 3px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-sign-in__forgot.is-off {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    text-decoration-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    opacity calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    visibility 0s calc(0.4s * var(--kz-motion-scale, 1));
+}
+
+.kodza-sign-in__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  margin: 20px 0 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-sign-in-button);
+  color: var(--kz-sign-in-on-button);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-sign-in__submit:focus-visible {
+  outline: 2px solid var(--kz-sign-in-button);
+  outline-offset: 3px;
+}
+
+.kodza-sign-in__submit[aria-busy="true"] {
+  cursor: progress;
+}
+
+.kodza-sign-in__done {
+  display: grid;
+  justify-items: start;
+}
+
+.kodza-sign-in__done[hidden] {
+  display: none;
+}
+
+.kodza-sign-in__done svg {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 18px;
+}
+
+.kodza-sign-in__back {
+  margin-top: 22px;
+}
+
+/* Measuring the tallest mode: every fold opens at once, without its transition */
+.kodza-sign-in.is-measuring .kodza-sign-in__row {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-sign-in__ink,
+  .kodza-sign-in__row,
+  .kodza-sign-in__row.is-shut,
+  .kodza-sign-in__input,
+  .kodza-sign-in__label,
+  .kodza-sign-in__message svg,
+  .kodza-sign-in__forgot.is-off {
+    transition: none;
+  }
+}
+
+/* kodza-guard 63eec496e816 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-sign-in__tab):not(#_),
+:where(.kodza-sign-in__title):not(#_) {
+  outline: revert;
+}
+
+:where(.kodza-sign-in__input):not(#_) {
+  box-shadow: revert;
+}
+
+:where(.kodza-sign-in__show):not(#_),
+:where(.kodza-sign-in__submit):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-sign-in__magic):not(#_),
+:where(.kodza-sign-in__forgot):not(#_),
+:where(.kodza-sign-in__back):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-sign-in:not(#_),
+.kodza-sign-in__ink:not(#_),
+.kodza-sign-in__stage:not(#_),
+.kodza-sign-in__main:not(#_),
+.kodza-sign-in__slot:not(#_),
+.kodza-sign-in__row:not(#_),
+.kodza-sign-in__label:not(#_),
+.kodza-sign-in__note:not(#_),
+.kodza-sign-in__links:not(#_),
+.kodza-sign-in__done:not(#_),
+.kodza-sign-in__slot span:where(:not([class*="kodza-"])):not(#_),
+.kodza-sign-in__row div:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-sign-in__tab:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-sign-in__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-sign-in__form:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-sign-in__field:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-sign-in__input:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-sign-in__message:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-sign-in__show:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-sign-in__magic:not(#_),
+.kodza-sign-in__back:not(#_) {
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-sign-in__forgot:not(#_) {
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-sign-in__submit:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-sign-in__sub:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-sign-in__message svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  margin-right: revert;
+  margin-bottom: revert;
+  margin-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-sign-in__done svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  margin-top: revert;
+  margin-right: revert;
+  margin-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-sign-in__title:not(#_):where(:not([hidden])),
+.kodza-sign-in__show:not(#_):where(:not([hidden])),
+.kodza-sign-in__magic:not(#_):where(:not([hidden])),
+.kodza-sign-in__forgot:not(#_):where(:not([hidden])),
+.kodza-sign-in__sub:not(#_):where(:not([hidden])),
+.kodza-sign-in__back:not(#_):where(:not([hidden])),
+.kodza-sign-in__message svg:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])),
+.kodza-sign-in__done svg:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-sign-in__title:not(#_):where([hidden]),
+.kodza-sign-in__show:not(#_):where([hidden]),
+.kodza-sign-in__magic:not(#_):where([hidden]),
+.kodza-sign-in__forgot:not(#_):where([hidden]),
+.kodza-sign-in__sub:not(#_):where([hidden]),
+.kodza-sign-in__back:not(#_):where([hidden]),
+.kodza-sign-in__message svg:where(:not([class*="kodza-"])):not(#_):where([hidden]),
+.kodza-sign-in__done svg:where(:not([class*="kodza-"])):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-sign-in__tab:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-sign-in:not(#_) {
+  width: min(100%, var(--kz-sign-in-width));
+}
+
+.kodza-sign-in__tab:not(#_) {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 14px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+}
+
+.kodza-sign-in__tab:not(#_) {
+  position: relative;
+  margin: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: none;
+  color: var(--kz-sign-in-ink);
+  cursor: pointer;
+}
+
+.kodza-sign-in__tab:focus-visible:not(#_) {
+  outline: none;
+}
+
+.kodza-sign-in__tab:focus-visible:not(#_)::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: 2;
+  border: 2px solid var(--kz-sign-in-ink);
+  border-radius: var(--kz-radius-pill, 999px);
+}
+
+.kodza-sign-in__main.is-leaving:not(#_),
+.kodza-sign-in__done.is-leaving:not(#_) {
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.kodza-sign-in__stage.is-moving .is-leaving:not(#_) {
+  top: 4px;
+  right: 6px;
+  left: 6px;
+}
+
+.kodza-sign-in__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(26px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: var(--kz-sign-in-ink);
+}
+
+.kodza-sign-in__title:focus:not(#_) {
+  outline: none;
+}
+
+.kodza-sign-in__sub:not(#_) {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--kz-sign-in-muted);
+}
+
+.kodza-sign-in__form:not(#_) {
+  display: grid;
+  margin: 8px 0 0;
+}
+
+.kodza-sign-in__field:not(#_) {
+  position: relative;
+  display: block;
+  margin: 12px 0 0;
+}
+
+.kodza-sign-in__input:not(#_) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--kz-sign-in-height);
+  margin: 0;
+  padding: 22px 15px 7px;
+  border: 1px solid var(--kz-sign-in-edge);
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+  background: var(--kz-sign-in-field);
+  color: var(--kz-sign-in-ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.2;
+  outline: none;
+  transition: border-color calc(0.25s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    box-shadow calc(0.25s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out);
+}
+
+.kodza-sign-in__field--password .kodza-sign-in__input:not(#_) {
+  padding-right: 72px;
+}
+
+@media (hover: hover) {
+  .kodza-sign-in__input:hover:not(#_) {
+    border-color: var(--kz-sign-in-edge-hover);
+  }
+}
+
+.kodza-sign-in__input:focus:not(#_) {
+  border-color: var(--kz-sign-in-ink);
+  box-shadow: 0 0 0 0.5px var(--kz-sign-in-ink), 0 0 0 4px var(--kz-sign-in-soft);
+}
+
+.kodza-sign-in__input[aria-invalid="true"]:not(#_) {
+  border-color: var(--kz-sign-in-error);
+  box-shadow: 0 0 0 0.5px var(--kz-sign-in-error);
+}
+
+.kodza-sign-in__show:not(#_) {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(8px * var(--kz-radius-scale, 1));
+  background: none;
+  color: var(--kz-sign-in-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  cursor: pointer;
+}
+
+.kodza-sign-in__show:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-sign-in-ink);
+  outline-offset: -2px;
+}
+
+.kodza-sign-in__message:not(#_) {
+  display: flex;
+  margin: 6px 0 0 2px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-sign-in-muted);
+}
+
+.kodza-sign-in__message svg:not(#_) {
+  margin-top: 2px;
+  transition: opacity calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out);
+}
+
+.kodza-sign-in__message.is-error:not(#_) {
+  color: var(--kz-sign-in-error);
+}
+
+.kodza-sign-in__magic:not(#_),
+.kodza-sign-in__back:not(#_) {
+  margin: 0;
+  white-space: nowrap;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--kz-sign-in-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--kz-sign-in-ink) 30%, transparent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: text-decoration-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    opacity calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out);
+}
+
+.kodza-sign-in__forgot:not(#_) {
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--kz-sign-in-ink);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--kz-sign-in-ink) 30%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    opacity calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out);
+}
+
+@media (hover: hover) {
+  .kodza-sign-in__magic:hover:not(#_),
+  .kodza-sign-in__back:hover:not(#_) {
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (hover: hover) {
+  .kodza-sign-in__forgot:hover:not(#_) {
+    text-decoration-color: currentColor;
+  }
+}
+
+.kodza-sign-in__magic:focus-visible:not(#_),
+.kodza-sign-in__back:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-sign-in-ink);
+  outline-offset: 3px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-sign-in__forgot:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-sign-in-ink);
+  outline-offset: 3px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-sign-in__forgot.is-off:not(#_) {
+  transition: text-decoration-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    opacity calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-sign-in-out),
+    visibility 0s calc(0.4s * var(--kz-motion-scale, 1));
+}
+
+.kodza-sign-in__submit:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  margin: 20px 0 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-sign-in-button);
+  color: var(--kz-sign-in-on-button);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-sign-in__submit:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-sign-in-button);
+  outline-offset: 3px;
+}
+
+.kodza-sign-in__submit[aria-busy="true"]:not(#_) {
+  cursor: progress;
+}
+
+.kodza-sign-in__done svg:not(#_) {
+  margin-bottom: 18px;
+}
+
+.kodza-sign-in__back:not(#_) {
+  margin-top: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-sign-in__input:not(#_) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-sign-in__message svg:not(#_),
+  .kodza-sign-in__forgot.is-off:not(#_) {
+    transition: none;
+  }
+}
