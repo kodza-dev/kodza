@@ -1,0 +1,1585 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Lead Magnet
+   A free download behind an email: the document's cover (its first page, ticked off once it is
+   yours; in type alone with --type; a picture with --photo), what it holds in three points, and
+   the field. Sent, the button rolls away and the download link rolls in, its pill widening to its
+   words, while the field says where the copy went. The form posts to its own action, or your code sends it: see component.js.
+   Everything is tuned with the --kz-lead-magnet-* variables. The field's width follows
+   --kz-field-width, shared by every Kodza form field. */
+.kodza-lead-magnet {
+  --kz-lead-magnet-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-lead-magnet-bg: var(--kz-color-paper, #ffffff); /* the card, the sheet and the field */
+  --kz-lead-magnet-dim: color-mix(in srgb, var(--kz-lead-magnet-fg) 66%, transparent); /* the text */
+  --kz-lead-magnet-muted: color-mix(in srgb, var(--kz-lead-magnet-fg) 60%, transparent); /* labels, the hint */
+  --kz-lead-magnet-line: color-mix(in srgb, var(--kz-lead-magnet-fg) 14%, transparent);
+  --kz-lead-magnet-line-hover: color-mix(in srgb, var(--kz-lead-magnet-fg) 30%, transparent);
+  --kz-lead-magnet-border: color-mix(in srgb, var(--kz-lead-magnet-fg) 10%, transparent); /* the card's edge, the sheet's */
+  --kz-lead-magnet-shadow: 0 1px 2px rgba(10, 10, 10, 0.06), 0 22px 40px -18px rgba(10, 10, 10, 0.32); /* under the sheet */
+  --kz-lead-magnet-focus: var(--kz-lead-magnet-fg);
+  --kz-lead-magnet-halo: color-mix(in srgb, var(--kz-lead-magnet-fg) 4%, transparent);
+  --kz-lead-magnet-error: var(--kz-color-error, var(--kz-lead-magnet-fg)); /* monochrome by default: an icon and a message, never colour alone */
+  --kz-lead-magnet-ink: var(--kz-color-accent, var(--kz-lead-magnet-fg)); /* the button, and the download */
+  --kz-lead-magnet-ink-hover: color-mix(in srgb, var(--kz-lead-magnet-ink) 86.94%, var(--kz-lead-magnet-on-ink));
+  --kz-lead-magnet-on-ink: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-lead-magnet-on-image: #ffffff; /* the title on a --photo cover, whatever the theme */
+  --kz-lead-magnet-veil: rgba(10, 10, 10, 0.72); /* under that title */
+  --kz-lead-magnet-max: 980px; /* the card */
+  --kz-lead-magnet-pad: clamp(24px, 4vw, 52px); /* inside the card */
+  --kz-lead-magnet-cover: 260px; /* the cover's column, side by side */
+  --kz-lead-magnet-size: clamp(28px, 3.2vw, 40px); /* the title */
+  --kz-lead-magnet-field: var(--kz-field-width, 440px);
+  --kz-lead-magnet-height: 56px;
+  --kz-lead-magnet-button: 44px; /* the button's height, inside the pill */
+  --kz-lead-magnet-inset: 22px; /* from the pill's edge to the text */
+  --kz-lead-magnet-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+  --kz-lead-magnet-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kz-lead-magnet-swap: cubic-bezier(0.65, 0, 0.35, 1); /* the button leaving, the download arriving */
+
+  container: kodza-lead-magnet / inline-size;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--kz-lead-magnet-max);
+  margin: 0 auto;
+  padding: var(--kz-lead-magnet-pad);
+  border-radius: calc(20px * var(--kz-radius-scale, 1));
+  background: var(--kz-lead-magnet-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-lead-magnet-border);
+  color: var(--kz-lead-magnet-fg);
+}
+
+.kodza-lead-magnet__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
+@container kodza-lead-magnet (min-width: 680px) {
+  .kodza-lead-magnet__inner {
+    grid-template-columns: minmax(0, var(--kz-lead-magnet-cover)) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(40px, 7cqi, 80px);
+  }
+}
+
+/* The cover: a flat sheet of paper. By default it shows the first page of what is inside, and
+   its boxes tick one after the other once the file is yours. --type sets it in type alone, the
+   count first; --photo fills it with a picture, the title laid over it */
+.kodza-lead-magnet__cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 18px;
+  margin: 0;
+}
+
+.kodza-lead-magnet__sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  width: min(100%, 210px);
+  aspect-ratio: 1 / 1.414;
+  padding: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: calc(8px * var(--kz-radius-scale, 1));
+  background: var(--kz-lead-magnet-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-lead-magnet-border), var(--kz-lead-magnet-shadow);
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-ease);
+}
+
+@container kodza-lead-magnet (min-width: 680px) {
+  .kodza-lead-magnet__sheet {
+    width: 100%;
+    padding: 18px;
+  }
+}
+
+@media (hover: hover) {
+  .kodza-lead-magnet__cover:hover .kodza-lead-magnet__sheet {
+    transform: translateY(-4px);
+  }
+}
+
+.kodza-lead-magnet__tag {
+  font-family: var(--kz-font-label, var(--kz-lead-magnet-mono));
+  font-size: var(--kz-font-label-size, 10.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-lead-magnet-muted);
+}
+
+.kodza-lead-magnet__name {
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(20px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.05;
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  text-transform: var(--kz-font-display-case, inherit);
+  text-wrap: balance;
+}
+
+/* The first page: its rows fade out at the bottom, as if the page went on */
+.kodza-lead-magnet__checks {
+  margin: 10px 0 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  -webkit-mask-image: linear-gradient(#000 50%, transparent);
+  mask-image: linear-gradient(#000 50%, transparent);
+}
+
+.kodza-lead-magnet__checks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid var(--kz-lead-magnet-line);
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--kz-lead-magnet-dim);
+}
+
+.kodza-lead-magnet__tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: calc(3px * var(--kz-radius-scale, 1));
+  box-shadow: inset 0 0 0 1px var(--kz-lead-magnet-line-hover);
+  transition: background-color calc(0.25s * var(--kz-motion-scale, 1)) ease, box-shadow calc(0.25s * var(--kz-motion-scale, 1)) ease;
+  transition-delay: calc((0.3s + var(--kz-lead-magnet-i, 0) * 0.07s) * var(--kz-motion-scale, 1));
+}
+
+.kodza-lead-magnet__tick svg {
+  display: block;
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: var(--kz-lead-magnet-on-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  transition: stroke-dashoffset calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-ease);
+  transition-delay: calc((0.4s + var(--kz-lead-magnet-i, 0) * 0.07s) * var(--kz-motion-scale, 1));
+}
+
+.kodza-lead-magnet:has(.kodza-lead-magnet__form[data-state="done"]) .kodza-lead-magnet__tick {
+  background: var(--kz-lead-magnet-ink);
+  box-shadow: none;
+}
+
+.kodza-lead-magnet:has(.kodza-lead-magnet__form[data-state="done"]) .kodza-lead-magnet__tick svg {
+  stroke-dashoffset: 0;
+}
+
+/* --type: the count in large, the title under it, the edition at the foot */
+.kodza-lead-magnet__count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: auto;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(88px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-lead-magnet__count .kodza-lead-magnet__tag {
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+}
+
+.kodza-lead-magnet--type .kodza-lead-magnet__sheet {
+  justify-content: space-between;
+  gap: 0;
+}
+
+.kodza-lead-magnet--type .kodza-lead-magnet__name {
+  margin: 14px 0 auto;
+  font-size: calc(26px * var(--kz-font-display-scale, 1));
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+}
+
+.kodza-lead-magnet__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--kz-lead-magnet-line);
+}
+
+/* --photo: the picture covers the sheet, a veil keeps the title readable */
+.kodza-lead-magnet__image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kodza-lead-magnet--photo .kodza-lead-magnet__sheet {
+  justify-content: flex-end;
+  color: var(--kz-lead-magnet-on-image);
+}
+
+.kodza-lead-magnet--photo .kodza-lead-magnet__sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 45%, var(--kz-lead-magnet-veil));
+}
+
+.kodza-lead-magnet--photo .kodza-lead-magnet__tag {
+  color: color-mix(in srgb, var(--kz-lead-magnet-on-image) 80%, transparent);
+}
+
+.kodza-lead-magnet--photo .kodza-lead-magnet__name {
+  font-size: calc(24px * var(--kz-font-display-scale, 1));
+}
+
+.kodza-lead-magnet__specs {
+  font-family: var(--kz-font-label, var(--kz-lead-magnet-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-lead-magnet-muted);
+}
+
+.kodza-lead-magnet__body {
+  min-width: 0;
+}
+
+.kodza-lead-magnet__eyebrow {
+  margin: 0 0 16px;
+  font-family: var(--kz-font-label, var(--kz-lead-magnet-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-lead-magnet-muted);
+}
+
+.kodza-lead-magnet__title {
+  max-width: 560px;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-lead-magnet-size) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.04;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+  text-wrap: balance;
+  color: var(--kz-lead-magnet-fg);
+}
+
+/* What is inside, before the field asks for anything */
+.kodza-lead-magnet__points {
+  display: grid;
+  max-width: 520px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-lead-magnet__points li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--kz-lead-magnet-line);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--kz-lead-magnet-dim);
+  text-wrap: pretty;
+}
+
+.kodza-lead-magnet__points li:last-child {
+  border-bottom: 1px solid var(--kz-lead-magnet-line);
+}
+
+.kodza-lead-magnet__num {
+  padding-top: 2px;
+  font-family: var(--kz-font-label, var(--kz-lead-magnet-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-lead-magnet-muted);
+}
+
+.kodza-lead-magnet svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The field: Subscribe Field's pill */
+.kodza-lead-magnet__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: var(--kz-lead-magnet-field);
+  margin: 28px 0 0;
+}
+
+/* The pill: the box and the line about the copy share its first cell, the action takes the
+   second. It clips what rolls past its edges */
+.kodza-lead-magnet__pill {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  height: var(--kz-lead-magnet-height);
+  overflow: hidden;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-lead-magnet-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-lead-magnet-line);
+  transition: box-shadow calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-lead-magnet__form:not([data-state="done"]) .kodza-lead-magnet__pill:hover {
+    box-shadow: inset 0 0 0 1px var(--kz-lead-magnet-line-hover);
+  }
+}
+
+.kodza-lead-magnet__pill:has(.kodza-lead-magnet__input:focus) {
+  box-shadow: inset 0 0 0 1.5px var(--kz-lead-magnet-focus), 0 0 0 4px var(--kz-lead-magnet-halo);
+}
+
+.kodza-lead-magnet__box,
+.kodza-lead-magnet__sent {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-swap),
+    opacity calc(0.4s * var(--kz-motion-scale, 1)) ease;
+}
+
+/* The box: the whole left part is the label, so a click anywhere focuses the input */
+.kodza-lead-magnet__box {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 12px 9px var(--kz-lead-magnet-inset);
+  cursor: text;
+}
+
+.kodza-lead-magnet__input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  outline: none;
+}
+
+/* The label: inside the pill at rest, folded up above the text once focused or filled */
+.kodza-lead-magnet__label {
+  position: absolute;
+  top: 50%;
+  left: var(--kz-lead-magnet-inset);
+  max-width: calc(100% - var(--kz-lead-magnet-inset) - 12px);
+  overflow: hidden;
+  color: var(--kz-lead-magnet-muted);
+  font-size: 15px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transform-origin: left top;
+  transition: transform calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-ease);
+}
+
+.kodza-lead-magnet__box:focus-within .kodza-lead-magnet__label,
+.kodza-lead-magnet__input:not(:placeholder-shown) ~ .kodza-lead-magnet__label {
+  transform: translateY(-18px) scale(0.8);
+}
+
+/* Where the copy went: waits below, comes up as the box rolls away. A long address takes a
+   second line rather than being cut */
+.kodza-lead-magnet__sent {
+  display: -webkit-box;
+  align-self: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px 0 var(--kz-lead-magnet-inset);
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--kz-lead-magnet-dim);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  opacity: 0;
+  transform: translateY(calc(var(--kz-lead-magnet-height) * 0.6));
+}
+
+.kodza-lead-magnet__form[data-state="done"] .kodza-lead-magnet__box {
+  opacity: 0;
+  transform: translateY(calc(var(--kz-lead-magnet-height) * -0.6));
+}
+
+.kodza-lead-magnet__form[data-state="done"] .kodza-lead-magnet__sent {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.08s * var(--kz-motion-scale, 1));
+}
+
+/* The action: one ink pill, holding the button, then the download. The one shown sets its
+   width (the script animates the change); the other waits out of the flow, clipped */
+.kodza-lead-magnet__action {
+  position: relative;
+  display: flex;
+  grid-area: 1 / 2;
+  height: var(--kz-lead-magnet-button);
+  margin: 0 calc((var(--kz-lead-magnet-height) - var(--kz-lead-magnet-button)) / 2) 0 0;
+  overflow: hidden;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-lead-magnet-ink);
+  color: var(--kz-lead-magnet-on-ink);
+  transition:
+    background-color calc(0.2s * var(--kz-motion-scale, 1)) ease,
+    scale calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-ease);
+}
+
+@media (hover: hover) {
+  .kodza-lead-magnet__action:hover {
+    background: var(--kz-lead-magnet-ink-hover);
+  }
+}
+
+.kodza-lead-magnet__action:active {
+  scale: 0.97;
+}
+
+.kodza-lead-magnet__action:has(:focus-visible) {
+  outline: 2px solid var(--kz-lead-magnet-focus);
+  outline-offset: 2px;
+}
+
+.kodza-lead-magnet__button,
+.kodza-lead-magnet__download {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-swap),
+    visibility 0s linear 0s;
+}
+
+.kodza-lead-magnet__button:focus-visible,
+.kodza-lead-magnet__download:focus-visible {
+  outline: none;
+}
+
+/* The button: its word and its ring share one cell, so its width never moves */
+.kodza-lead-magnet__button {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.kodza-lead-magnet__word,
+.kodza-lead-magnet__spinner {
+  grid-area: 1 / 1;
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-ease);
+}
+
+.kodza-lead-magnet__word {
+  display: block;
+}
+
+.kodza-lead-magnet__spinner {
+  width: 18px;
+  height: 18px;
+  transform: translateY(calc(var(--kz-lead-magnet-button) * 0.75));
+}
+
+.kodza-lead-magnet__spinner svg {
+  stroke-width: 2.2;
+}
+
+.kodza-lead-magnet__spinner circle:first-child {
+  opacity: 0.25;
+}
+
+.kodza-lead-magnet__spinner circle:nth-child(2) {
+  stroke-dasharray: 28 100;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+/* Sending: the word leaves through the top, the ring comes up and turns */
+.kodza-lead-magnet__form:is([data-state="sending"], [data-state="done"]) .kodza-lead-magnet__word {
+  transform: translateY(calc(var(--kz-lead-magnet-button) * -0.75));
+}
+
+.kodza-lead-magnet__form:is([data-state="sending"], [data-state="done"]) .kodza-lead-magnet__spinner {
+  transform: none;
+}
+
+.kodza-lead-magnet__form:is([data-state="sending"], [data-state="done"]) .kodza-lead-magnet__spinner svg {
+  animation: kodza-lead-magnet-turn calc(0.9s * var(--kz-motion-scale, 1)) linear infinite;
+}
+
+.kodza-lead-magnet__form[data-state="sending"] .kodza-lead-magnet__button {
+  cursor: progress;
+}
+
+@keyframes kodza-lead-magnet-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The download: waits below, out of the flow, and comes up as the button rolls away */
+.kodza-lead-magnet__download {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  visibility: hidden;
+  transform: translateY(100%);
+  transition-delay: 0s, calc(0.6s * var(--kz-motion-scale, 1));
+}
+
+.kodza-lead-magnet__download svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+}
+
+.kodza-lead-magnet__size {
+  color: color-mix(in srgb, var(--kz-lead-magnet-on-ink) 64%, transparent);
+}
+
+/* On a phone the pill is short: the size and the file type go, and the line about the copy
+   gets a size smaller */
+@container kodza-lead-magnet (max-width: 420px) {
+  .kodza-lead-magnet__size,
+  .kodza-lead-magnet__kind {
+    display: none;
+  }
+
+  .kodza-lead-magnet__sent {
+    padding-right: 6px;
+    font-size: 13px;
+  }
+}
+
+.kodza-lead-magnet__form[data-state="done"] .kodza-lead-magnet__button {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition-delay: 0s, calc(0.6s * var(--kz-motion-scale, 1));
+}
+
+.kodza-lead-magnet__form[data-state="done"] .kodza-lead-magnet__download {
+  position: relative;
+  inset: auto;
+  visibility: visible;
+  transform: none;
+  transition-delay: calc(0.05s * var(--kz-motion-scale, 1)), 0s;
+}
+
+/* The note: the hint and the error share one line, and swap */
+.kodza-lead-magnet__note {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--kz-lead-magnet-inset);
+  overflow: hidden;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-lead-magnet__hint,
+.kodza-lead-magnet__error {
+  grid-area: 1 / 1;
+  transition:
+    opacity calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-ease);
+}
+
+.kodza-lead-magnet__hint {
+  color: var(--kz-lead-magnet-muted);
+}
+
+.kodza-lead-magnet__error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--kz-lead-magnet-error);
+  font-weight: var(--kz-font-label-weight, 500);
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.kodza-lead-magnet__error::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M8 4.5v4.2M8 10.9v.1' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M8 4.5v4.2M8 10.9v.1' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* A wrong address: a firmer outline, and the error replaces the hint. A failed send shows its
+   message the same way, without blaming the address */
+.kodza-lead-magnet__form:has(.kodza-lead-magnet__input[aria-invalid="true"]) .kodza-lead-magnet__pill {
+  box-shadow: inset 0 0 0 1.5px var(--kz-lead-magnet-error);
+}
+
+.kodza-lead-magnet__form:is(:has(.kodza-lead-magnet__input[aria-invalid="true"]), [data-failed]) .kodza-lead-magnet__hint {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.kodza-lead-magnet__form:is(:has(.kodza-lead-magnet__input[aria-invalid="true"]), [data-failed]) .kodza-lead-magnet__error {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-lead-magnet__form:is([data-state="sending"], [data-state="done"]) .kodza-lead-magnet__spinner svg {
+    animation: none;
+  }
+
+  .kodza-lead-magnet__sheet,
+  .kodza-lead-magnet__tick,
+  .kodza-lead-magnet__tick svg,
+  .kodza-lead-magnet__box,
+  .kodza-lead-magnet__sent,
+  .kodza-lead-magnet__label,
+  .kodza-lead-magnet__button,
+  .kodza-lead-magnet__download,
+  .kodza-lead-magnet__word,
+  .kodza-lead-magnet__spinner,
+  .kodza-lead-magnet__hint,
+  .kodza-lead-magnet__error {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* Theming example — on a dark background:
+.dark-section .kodza-lead-magnet {
+  --kz-lead-magnet-fg: #f2f2f0;
+  --kz-lead-magnet-bg: #161616;
+  --kz-lead-magnet-dim: rgba(242, 242, 240, 0.7);
+  --kz-lead-magnet-muted: rgba(242, 242, 240, 0.62);
+  --kz-lead-magnet-line: rgba(255, 255, 255, 0.14);
+  --kz-lead-magnet-line-hover: rgba(255, 255, 255, 0.3);
+  --kz-lead-magnet-border: rgba(255, 255, 255, 0.12);
+  --kz-lead-magnet-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 22px 40px -18px rgba(0, 0, 0, 0.8);
+  --kz-lead-magnet-focus: #f2f2f0;
+  --kz-lead-magnet-halo: rgba(255, 255, 255, 0.06);
+  --kz-lead-magnet-error: #f2f2f0;
+  --kz-lead-magnet-ink: #f2f2f0;
+  --kz-lead-magnet-ink-hover: #d6d6d4;
+  --kz-lead-magnet-on-ink: #0a0a0a;
+}
+*/
+
+/* kodza-guard e9d616e576be — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-lead-magnet__button):not(#_),
+:where(.kodza-lead-magnet__download):not(#_) {
+  outline: revert;
+}
+
+:where(.kodza-lead-magnet__points li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lead-magnet__points :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  border-bottom-width: revert;
+  border-bottom-style: revert;
+  border-bottom-color: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-lead-magnet__inner:not(#_),
+.kodza-lead-magnet__tag:not(#_),
+.kodza-lead-magnet__name:not(#_),
+.kodza-lead-magnet__tick:not(#_),
+.kodza-lead-magnet__body:not(#_),
+.kodza-lead-magnet__num:not(#_),
+.kodza-lead-magnet__pill:not(#_),
+.kodza-lead-magnet__label:not(#_),
+.kodza-lead-magnet__action:not(#_),
+.kodza-lead-magnet__word:not(#_),
+.kodza-lead-magnet__spinner:not(#_),
+.kodza-lead-magnet__kind:not(#_),
+.kodza-lead-magnet__size:not(#_),
+.kodza-lead-magnet__hint:not(#_),
+.kodza-lead-magnet__error:not(#_),
+.kodza-lead-magnet__count:not(#_),
+.kodza-lead-magnet__foot:not(#_),
+.kodza-lead-magnet__points span:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lead-magnet__points :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_),
+.kodza-lead-magnet__download span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-lead-magnet__cover:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__checks:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__specs:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__eyebrow:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__points:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__form:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__box:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__input:not(#_) {
+  border-radius: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-lead-magnet__sent:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__button:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-lead-magnet__download:not(#_) {
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__note:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__image:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__checks li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lead-magnet__checks :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__tick svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__points li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lead-magnet__points :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__spinner svg:where(:not([class*="kodza-"])):not(#_),
+.kodza-lead-magnet__download svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-magnet__checks:not(#_):where(:not([hidden])),
+.kodza-lead-magnet__specs:not(#_):where(:not([hidden])),
+.kodza-lead-magnet__eyebrow:not(#_):where(:not([hidden])),
+.kodza-lead-magnet__title:not(#_):where(:not([hidden])),
+.kodza-lead-magnet__input:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-lead-magnet__checks:not(#_):where([hidden]),
+.kodza-lead-magnet__specs:not(#_):where([hidden]),
+.kodza-lead-magnet__eyebrow:not(#_):where([hidden]),
+.kodza-lead-magnet__title:not(#_):where([hidden]),
+.kodza-lead-magnet__input:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-lead-magnet__sheet:not(#_)::after,
+.kodza-lead-magnet__error:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-lead-magnet:not(#_) {
+  width: min(100%, var(--kz-lead-magnet-max));
+}
+
+.kodza-lead-magnet__cover:not(#_) {
+  display: grid;
+  margin: 0;
+}
+
+.kodza-lead-magnet__checks:not(#_) {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-lead-magnet__checks li:not(#_) {
+  display: flex;
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid var(--kz-lead-magnet-line);
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: var(--kz-lead-magnet-dim);
+}
+
+.kodza-lead-magnet__tick svg:not(#_) {
+  display: block;
+  transition: stroke-dashoffset calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-ease);
+  transition-delay: calc((0.4s + var(--kz-lead-magnet-i, 0) * 0.07s) * var(--kz-motion-scale, 1));
+}
+
+.kodza-lead-magnet__image:not(#_) {
+  position: absolute;
+  display: block;
+}
+
+.kodza-lead-magnet__specs:not(#_) {
+  font-family: var(--kz-font-label, var(--kz-lead-magnet-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-lead-magnet-muted);
+}
+
+.kodza-lead-magnet__eyebrow:not(#_) {
+  margin: 0 0 16px;
+  font-family: var(--kz-font-label, var(--kz-lead-magnet-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-lead-magnet-muted);
+}
+
+.kodza-lead-magnet__title:not(#_) {
+  max-width: 560px;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-lead-magnet-size) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.04;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: var(--kz-lead-magnet-fg);
+}
+
+.kodza-lead-magnet__points:not(#_) {
+  display: grid;
+  max-width: 520px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-lead-magnet__points li:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--kz-lead-magnet-line);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--kz-lead-magnet-dim);
+}
+
+.kodza-lead-magnet__points li:last-child:not(#_) {
+  border-bottom: 1px solid var(--kz-lead-magnet-line);
+}
+
+.kodza-lead-magnet svg:not(#_) {
+  display: block;
+}
+
+.kodza-lead-magnet__form:not(#_) {
+  display: grid;
+  max-width: var(--kz-lead-magnet-field);
+  margin: 28px 0 0;
+}
+
+.kodza-lead-magnet__box:not(#_),
+.kodza-lead-magnet__sent:not(#_) {
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-swap),
+    opacity calc(0.4s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-lead-magnet__box:not(#_) {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px 9px var(--kz-lead-magnet-inset);
+}
+
+.kodza-lead-magnet__input:not(#_) {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  outline: none;
+}
+
+.kodza-lead-magnet__sent:not(#_) {
+  display: -webkit-box;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px 0 var(--kz-lead-magnet-inset);
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--kz-lead-magnet-dim);
+}
+
+.kodza-lead-magnet__form[data-state="done"] .kodza-lead-magnet__sent:not(#_) {
+  transition-delay: calc(0.08s * var(--kz-motion-scale, 1));
+}
+
+.kodza-lead-magnet__button:not(#_) {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-swap),
+    visibility 0s linear 0s;
+}
+
+.kodza-lead-magnet__download:not(#_) {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-lead-magnet-swap),
+    visibility 0s linear 0s;
+}
+
+.kodza-lead-magnet__button:focus-visible:not(#_) {
+  outline: none;
+}
+
+.kodza-lead-magnet__download:focus-visible:not(#_) {
+  outline: none;
+}
+
+.kodza-lead-magnet__button:not(#_) {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.kodza-lead-magnet__form[data-state="sending"] .kodza-lead-magnet__button:not(#_) {
+  cursor: progress;
+}
+
+.kodza-lead-magnet__download:not(#_) {
+  position: absolute;
+  display: flex;
+  text-decoration: none;
+  transition-delay: 0s, calc(0.6s * var(--kz-motion-scale, 1));
+}
+
+@container kodza-lead-magnet (max-width: 420px) {
+  .kodza-lead-magnet__sent:not(#_) {
+    padding-right: 6px;
+    font-size: 13px;
+  }
+}
+
+.kodza-lead-magnet__form[data-state="done"] .kodza-lead-magnet__button:not(#_) {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition-delay: 0s, calc(0.6s * var(--kz-motion-scale, 1));
+}
+
+.kodza-lead-magnet__form[data-state="done"] .kodza-lead-magnet__download:not(#_) {
+  position: relative;
+  transition-delay: calc(0.05s * var(--kz-motion-scale, 1)), 0s;
+}
+
+.kodza-lead-magnet__note:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--kz-lead-magnet-inset);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-lead-magnet__tick svg:not(#_),
+  .kodza-lead-magnet__box:not(#_),
+  .kodza-lead-magnet__sent:not(#_),
+  .kodza-lead-magnet__download:not(#_) {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-lead-magnet__button:not(#_) {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

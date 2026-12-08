@@ -5,6 +5,9 @@
 // button. It goes back down when the real button returns, before the footer, and while a modal
 // (the Cart Drawer) is open. The variant follows the page's form: its radios and selects
 // (data-price, data-image on an option), or a Buy Box's kodza:variant-change.
+// The call variant (kodza-sticky-buy-bar--call: "Book a table", "Start free") has no cart: a link
+// that comes up once the hero has gone (data-after), steps aside for the page's own call and the
+// footer (data-until), and a × that keeps it down (data-remember, in days).
 // Settings: data-target (the buy form, a CSS selector: by default the nearest one around the bar)
 // and data-until (what the bar never covers: the first match after the form, "footer" by default)
 // on the root, the --kz-sticky-buy-bar-* variables in the CSS, data-text-* on the root, the
@@ -17,6 +20,7 @@
   const ROLL = 420; // the variant, price or button rolling
   // Not motion, so not paced
   const HOLD = 1600; // how long "Added" stays in the button
+  const REMEMBER = 30; // days the call stays down once closed, unless data-remember says otherwise
 
   // What the script writes, in English unless the root says otherwise (data-text-<key>)
   const WORDS = {
@@ -80,6 +84,7 @@
   // starts is tied to `signal` (listeners get { signal }, observers and timers stop on its
   // 'abort' event), so kodza:destroy stops it all.
   function mount(root, signal) {
+    if (root.classList.contains('kodza-sticky-buy-bar--call')) return mountCall(root, signal);
     const form = formFor(root);
     if (!form) return;
     const pace = paceOf(root);
@@ -240,6 +245,82 @@
         );
       });
     }, { signal });
+  }
+
+  // The call (kodza-sticky-buy-bar--call): no cart, one link. It comes up once data-after (the
+  // hero) has left the top of the screen, or after a screen of scrolling without it, steps aside
+  // while one of data-until (the page's own call, the footer) is on screen, and its × keeps it
+  // down, for this visit and the next ones (data-remember days, 0 for this visit only)
+  const near = (root, selector) => {
+    if (!selector) return [];
+    try {
+      for (let el = root.parentElement; el; el = el.parentElement) {
+        const found = [...el.querySelectorAll(selector)].filter((match) => !root.contains(match) && !match.contains(root));
+        if (found.length) return found;
+      }
+    } catch {}
+    return [];
+  };
+  const store = {
+    get(key) {
+      try {
+        return Number(localStorage.getItem(key)) || 0;
+      } catch {
+        return 0;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, String(value));
+      } catch {}
+    },
+  };
+
+  function mountCall(root, signal) {
+    const after = near(root, root.dataset.after)[0] || null;
+    const until = near(root, root.dataset.until || 'footer');
+    const action = root.querySelector('.kodza-sticky-buy-bar__action');
+    const days = root.dataset.remember == null || root.dataset.remember === '' ? REMEMBER : Number(root.dataset.remember);
+    const key = `kodza-sticky-buy-bar:${root.dataset.key || action?.getAttribute('href') || location.pathname}`;
+    let closed = days > 0 && Date.now() - store.get(key) < days * 86400000;
+    let shown = false;
+    let frame = 0;
+    root.inert = true;
+    const onScreen = (el) => {
+      if (!el.getClientRects().length) return false;
+      const box = el.getBoundingClientRect();
+      return box.top < window.innerHeight && box.bottom > 0;
+    };
+    const place = () => {
+      const passed = after
+        ? !!after.getClientRects().length && after.getBoundingClientRect().bottom < 0
+        : window.scrollY > window.innerHeight;
+      const out = !closed && passed && !until.some(onScreen) && !modalOpen();
+      if (out === shown) return;
+      shown = out;
+      root.classList.toggle('is-shown', out);
+      root.inert = !out;
+    };
+    const soon = () => {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
+    };
+    const watch = new MutationObserver(soon);
+    signal.addEventListener('abort', () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+    });
+    window.addEventListener('scroll', soon, { passive: true, signal });
+    window.addEventListener('resize', soon, { passive: true, signal });
+    watch.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+    root.querySelector('.kodza-sticky-buy-bar__close')?.addEventListener('click', () => {
+      closed = true;
+      if (days > 0) store.set(key, Date.now());
+      place();
+    }, { signal });
+    place();
   }
 
   // ---------- Cart engine (begin) ----------

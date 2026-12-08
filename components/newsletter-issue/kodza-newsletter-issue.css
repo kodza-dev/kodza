@@ -1,0 +1,1368 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Newsletter Issue
+   A newsletter block that says what you get before it asks for anything: when it comes (with the
+   next date, worked out by the script from data-schedule), how long it reads, and that nothing
+   tracks you. Beside it, the latest issue as a link, and the email field in its pill. Sent, the
+   button's word rolls away for a turning ring, then the pill rises out and the thanks comes up in
+   its place. The form posts to its own action, or your code sends it: see component.js.
+   Everything is tuned with the --kz-newsletter-issue-* variables. The field's width follows
+   --kz-field-width, shared by every Kodza form field. */
+.kodza-newsletter-issue {
+  --kz-newsletter-issue-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-newsletter-issue-bg: var(--kz-color-paper, #ffffff); /* the card, and the field */
+  --kz-newsletter-issue-dim: color-mix(in srgb, var(--kz-newsletter-issue-fg) 66%, transparent); /* the text */
+  --kz-newsletter-issue-muted: color-mix(in srgb, var(--kz-newsletter-issue-fg) 60%, transparent); /* labels, the hint */
+  --kz-newsletter-issue-line: color-mix(in srgb, var(--kz-newsletter-issue-fg) 14%, transparent);
+  --kz-newsletter-issue-line-hover: color-mix(in srgb, var(--kz-newsletter-issue-fg) 30%, transparent);
+  --kz-newsletter-issue-border: color-mix(in srgb, var(--kz-newsletter-issue-fg) 10%, transparent); /* the card's edge */
+  --kz-newsletter-issue-tint: color-mix(in srgb, var(--kz-newsletter-issue-fg) 4%, transparent); /* the latest issue */
+  --kz-newsletter-issue-tint-hover: color-mix(in srgb, var(--kz-newsletter-issue-fg) 7%, transparent);
+  --kz-newsletter-issue-focus: var(--kz-newsletter-issue-fg);
+  --kz-newsletter-issue-halo: color-mix(in srgb, var(--kz-newsletter-issue-fg) 4%, transparent);
+  --kz-newsletter-issue-error: var(--kz-color-error, var(--kz-newsletter-issue-fg)); /* monochrome by default: an icon and a message, never colour alone */
+  --kz-newsletter-issue-ink: var(--kz-color-accent, var(--kz-newsletter-issue-fg)); /* the button and the tick */
+  --kz-newsletter-issue-ink-hover: color-mix(in srgb, var(--kz-newsletter-issue-ink) 86.94%, var(--kz-newsletter-issue-on-ink));
+  --kz-newsletter-issue-on-ink: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-newsletter-issue-max: 1120px; /* the card */
+  --kz-newsletter-issue-pad: clamp(24px, 4vw, 52px); /* inside the card */
+  --kz-newsletter-issue-size: clamp(30px, 3.6vw, 48px); /* the title */
+  --kz-newsletter-issue-field: var(--kz-field-width, 440px); /* the right column, and the field */
+  --kz-newsletter-issue-height: 56px;
+  --kz-newsletter-issue-button: 44px; /* the button's height, inside the pill */
+  --kz-newsletter-issue-inset: 22px; /* from the pill's edge to the text */
+  --kz-newsletter-issue-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+  --kz-newsletter-issue-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kz-newsletter-issue-swap: cubic-bezier(0.65, 0, 0.35, 1); /* the pill leaving, the thanks arriving */
+
+  container: kodza-newsletter-issue / inline-size;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--kz-newsletter-issue-max);
+  margin: 0 auto;
+  padding: var(--kz-newsletter-issue-pad);
+  border-radius: calc(20px * var(--kz-radius-scale, 1));
+  background: var(--kz-newsletter-issue-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-newsletter-issue-border);
+  color: var(--kz-newsletter-issue-fg);
+}
+
+/* One column, then the intro on the left and the issue and the field on the right, set on the foot
+   of the facts: the field sits where the reading ends */
+.kodza-newsletter-issue__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+}
+
+@container kodza-newsletter-issue (min-width: 760px) {
+  .kodza-newsletter-issue__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--kz-newsletter-issue-field));
+    column-gap: clamp(40px, 6cqi, 88px);
+  }
+}
+
+.kodza-newsletter-issue__intro {
+  min-width: 0;
+}
+
+.kodza-newsletter-issue__eyebrow {
+  margin: 0 0 18px;
+  font-family: var(--kz-font-label, var(--kz-newsletter-issue-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-newsletter-issue-muted);
+}
+
+.kodza-newsletter-issue__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-newsletter-issue-size) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.02;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+  text-wrap: balance;
+  color: var(--kz-newsletter-issue-fg);
+}
+
+.kodza-newsletter-issue__text {
+  max-width: 460px;
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--kz-newsletter-issue-dim);
+  text-wrap: pretty;
+}
+
+/* The facts: what you get, before the field asks for anything */
+.kodza-newsletter-issue__facts {
+  display: grid;
+  max-width: 460px;
+  margin: 32px 0 0;
+  padding: 0;
+}
+
+.kodza-newsletter-issue__fact {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid var(--kz-newsletter-issue-line);
+}
+
+.kodza-newsletter-issue__fact:last-child {
+  border-bottom: 1px solid var(--kz-newsletter-issue-line);
+}
+
+.kodza-newsletter-issue__fact dt {
+  margin: 0;
+  padding-top: 2px;
+  font-family: var(--kz-font-label, var(--kz-newsletter-issue-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-newsletter-issue-muted);
+}
+
+.kodza-newsletter-issue__fact dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* The next date, written by the script: a dot, then the day, in mono */
+.kodza-newsletter-issue__next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-family: var(--kz-font-label, var(--kz-newsletter-issue-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-newsletter-issue-dim);
+}
+
+.kodza-newsletter-issue__next:empty {
+  display: none;
+}
+
+.kodza-newsletter-issue__next::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.kodza-newsletter-issue__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  gap: 28px;
+  min-width: 0;
+}
+
+/* The latest issue: proof the list is alive, and a way to read it before giving anything */
+.kodza-newsletter-issue__latest {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 18px 52px 20px 20px;
+  border-radius: calc(14px * var(--kz-radius-scale, 1));
+  background: var(--kz-newsletter-issue-tint);
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-newsletter-issue__latest:focus-visible {
+  outline: 2px solid var(--kz-newsletter-issue-focus);
+  outline-offset: 2px;
+}
+
+.kodza-newsletter-issue__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-family: var(--kz-font-label, var(--kz-newsletter-issue-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-newsletter-issue-muted);
+}
+
+.kodza-newsletter-issue__subject {
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+/* The underline draws under the subject, line by line when it wraps */
+.kodza-newsletter-issue__subject > span {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease);
+}
+
+.kodza-newsletter-issue__latest .kodza-newsletter-issue__arrow {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.6;
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease);
+}
+
+@media (hover: hover) {
+  .kodza-newsletter-issue__latest:hover {
+    background: var(--kz-newsletter-issue-tint-hover);
+  }
+
+  .kodza-newsletter-issue__latest:hover .kodza-newsletter-issue__subject > span {
+    background-size: 100% 1px;
+  }
+
+  .kodza-newsletter-issue__latest:hover .kodza-newsletter-issue__arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.kodza-newsletter-issue svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The field: Subscribe Field's pill */
+.kodza-newsletter-issue__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: var(--kz-newsletter-issue-field);
+  margin: 0;
+}
+
+/* The pill and the thanks share one cell: the height never jumps. The clip lets the focus
+   halo show, and hides what rolls past it: the thanks comes up from behind its bottom edge */
+.kodza-newsletter-issue__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  clip-path: inset(-8px -8px -4px);
+}
+
+.kodza-newsletter-issue__pill,
+.kodza-newsletter-issue__done {
+  grid-area: 1 / 1;
+  transition:
+    transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-swap),
+    opacity calc(0.45s * var(--kz-motion-scale, 1)) ease,
+    visibility 0s linear 0s;
+}
+
+.kodza-newsletter-issue__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--kz-newsletter-issue-height);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-newsletter-issue-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-newsletter-issue-line);
+  transition:
+    transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-swap),
+    opacity calc(0.4s * var(--kz-motion-scale, 1)) cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 0s,
+    box-shadow calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-newsletter-issue__pill:hover {
+    box-shadow: inset 0 0 0 1px var(--kz-newsletter-issue-line-hover);
+  }
+}
+
+.kodza-newsletter-issue__pill:has(.kodza-newsletter-issue__input:focus) {
+  box-shadow: inset 0 0 0 1.5px var(--kz-newsletter-issue-focus), 0 0 0 4px var(--kz-newsletter-issue-halo);
+}
+
+/* The box: the whole left part is the label, so a click anywhere focuses the input */
+.kodza-newsletter-issue__box {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 12px 9px var(--kz-newsletter-issue-inset);
+  cursor: text;
+}
+
+.kodza-newsletter-issue__input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  outline: none;
+}
+
+/* The label: inside the pill at rest, folded up above the text once focused or filled */
+.kodza-newsletter-issue__label {
+  position: absolute;
+  top: 50%;
+  left: var(--kz-newsletter-issue-inset);
+  max-width: calc(100% - var(--kz-newsletter-issue-inset) - 12px);
+  overflow: hidden;
+  color: var(--kz-newsletter-issue-muted);
+  font-size: 15px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transform-origin: left top;
+  transition: transform calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease);
+}
+
+.kodza-newsletter-issue__box:focus-within .kodza-newsletter-issue__label,
+.kodza-newsletter-issue__input:not(:placeholder-shown) ~ .kodza-newsletter-issue__label {
+  transform: translateY(-18px) scale(0.8);
+}
+
+/* The button: its word and its ring share one cell, so its width never moves */
+.kodza-newsletter-issue__button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  height: var(--kz-newsletter-issue-button);
+  margin: 0 calc((var(--kz-newsletter-issue-height) - var(--kz-newsletter-issue-button)) / 2) 0 0;
+  padding: 0 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-newsletter-issue-ink);
+  color: var(--kz-newsletter-issue-on-ink);
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color calc(0.2s * var(--kz-motion-scale, 1)) ease,
+    transform calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease);
+}
+
+@media (hover: hover) {
+  .kodza-newsletter-issue__button:hover {
+    background: var(--kz-newsletter-issue-ink-hover);
+  }
+}
+
+.kodza-newsletter-issue__button:active {
+  transform: scale(0.97);
+}
+
+.kodza-newsletter-issue__button:focus-visible {
+  outline: 2px solid var(--kz-newsletter-issue-focus);
+  outline-offset: 2px;
+}
+
+.kodza-newsletter-issue__word,
+.kodza-newsletter-issue__spinner {
+  grid-area: 1 / 1;
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease);
+}
+
+.kodza-newsletter-issue__word {
+  display: block;
+}
+
+.kodza-newsletter-issue__spinner {
+  width: 18px;
+  height: 18px;
+  transform: translateY(calc(var(--kz-newsletter-issue-button) * 0.75));
+}
+
+.kodza-newsletter-issue__spinner svg {
+  stroke-width: 2.2;
+}
+
+.kodza-newsletter-issue__spinner circle:first-child {
+  opacity: 0.25;
+}
+
+.kodza-newsletter-issue__spinner circle:nth-child(2) {
+  stroke-dasharray: 28 100;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+/* Sending: the word leaves through the top, the ring comes up and turns */
+.kodza-newsletter-issue__form:is([data-state="sending"], [data-state="done"]) .kodza-newsletter-issue__word {
+  transform: translateY(calc(var(--kz-newsletter-issue-button) * -0.75));
+}
+
+.kodza-newsletter-issue__form:is([data-state="sending"], [data-state="done"]) .kodza-newsletter-issue__spinner {
+  transform: none;
+}
+
+.kodza-newsletter-issue__form:is([data-state="sending"], [data-state="done"]) .kodza-newsletter-issue__spinner svg {
+  animation: kodza-newsletter-issue-turn calc(0.9s * var(--kz-motion-scale, 1)) linear infinite;
+}
+
+.kodza-newsletter-issue__form[data-state="sending"] .kodza-newsletter-issue__button {
+  cursor: progress;
+}
+
+@keyframes kodza-newsletter-issue-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The thanks: waits below, comes up as the pill rises out */
+.kodza-newsletter-issue__done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--kz-newsletter-issue-height);
+  margin: 0;
+  padding: 0 calc((var(--kz-newsletter-issue-height) - 32px) / 2);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+  outline: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(100% + 12px));
+  transition-delay: 0s, 0s, calc(0.6s * var(--kz-motion-scale, 1));
+}
+
+.kodza-newsletter-issue__done:focus-visible {
+  outline: 2px solid var(--kz-newsletter-issue-focus);
+  outline-offset: 2px;
+  border-radius: var(--kz-radius-pill, 999px);
+}
+
+.kodza-newsletter-issue__tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--kz-newsletter-issue-ink);
+  color: var(--kz-newsletter-issue-on-ink);
+  transform: scale(0.6);
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease);
+}
+
+.kodza-newsletter-issue__tick svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+}
+
+.kodza-newsletter-issue__tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-newsletter-issue__form[data-state="done"] .kodza-newsletter-issue__pill {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(-100% - 12px));
+  transition-delay: 0s, calc(0.14s * var(--kz-motion-scale, 1)), calc(0.6s * var(--kz-motion-scale, 1)), 0s;
+}
+
+.kodza-newsletter-issue__form[data-state="done"] .kodza-newsletter-issue__done {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: calc(0.06s * var(--kz-motion-scale, 1)), calc(0.22s * var(--kz-motion-scale, 1)), 0s;
+}
+
+.kodza-newsletter-issue__form[data-state="done"] .kodza-newsletter-issue__tick {
+  transform: none;
+  transition-delay: calc(0.3s * var(--kz-motion-scale, 1));
+}
+
+.kodza-newsletter-issue__form[data-state="done"] .kodza-newsletter-issue__tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease) calc(0.45s * var(--kz-motion-scale, 1));
+}
+
+/* The note: the hint and the error share one line, and swap */
+.kodza-newsletter-issue__note {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--kz-newsletter-issue-inset);
+  overflow: hidden;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-newsletter-issue__hint,
+.kodza-newsletter-issue__error {
+  grid-area: 1 / 1;
+  transition:
+    opacity calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease);
+}
+
+.kodza-newsletter-issue__hint {
+  color: var(--kz-newsletter-issue-muted);
+}
+
+.kodza-newsletter-issue__error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--kz-newsletter-issue-error);
+  font-weight: var(--kz-font-label-weight, 500);
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.kodza-newsletter-issue__error::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M8 4.5v4.2M8 10.9v.1' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M8 4.5v4.2M8 10.9v.1' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* A wrong address: a firmer outline, and the error replaces the hint. A failed send shows its
+   message the same way, without blaming the address */
+.kodza-newsletter-issue__form:has(.kodza-newsletter-issue__input[aria-invalid="true"]) .kodza-newsletter-issue__pill {
+  box-shadow: inset 0 0 0 1.5px var(--kz-newsletter-issue-error);
+}
+
+.kodza-newsletter-issue__form:is(:has(.kodza-newsletter-issue__input[aria-invalid="true"]), [data-failed]) .kodza-newsletter-issue__hint {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.kodza-newsletter-issue__form:is(:has(.kodza-newsletter-issue__input[aria-invalid="true"]), [data-failed]) .kodza-newsletter-issue__error {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-newsletter-issue__form:is([data-state="sending"], [data-state="done"]) .kodza-newsletter-issue__spinner svg {
+    animation: none;
+  }
+
+  .kodza-newsletter-issue__pill,
+  .kodza-newsletter-issue__done,
+  .kodza-newsletter-issue__label,
+  .kodza-newsletter-issue__word,
+  .kodza-newsletter-issue__spinner,
+  .kodza-newsletter-issue__tick,
+  .kodza-newsletter-issue__tick path,
+  .kodza-newsletter-issue__hint,
+  .kodza-newsletter-issue__error {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-newsletter-issue__subject > span,
+  .kodza-newsletter-issue__arrow,
+  .kodza-newsletter-issue__latest {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Theming example — on a dark background:
+.dark-section .kodza-newsletter-issue {
+  --kz-newsletter-issue-fg: #f2f2f0;
+  --kz-newsletter-issue-bg: #161616;
+  --kz-newsletter-issue-dim: rgba(242, 242, 240, 0.7);
+  --kz-newsletter-issue-muted: rgba(242, 242, 240, 0.62);
+  --kz-newsletter-issue-line: rgba(255, 255, 255, 0.14);
+  --kz-newsletter-issue-line-hover: rgba(255, 255, 255, 0.3);
+  --kz-newsletter-issue-border: rgba(255, 255, 255, 0.12);
+  --kz-newsletter-issue-tint: rgba(255, 255, 255, 0.05);
+  --kz-newsletter-issue-tint-hover: rgba(255, 255, 255, 0.08);
+  --kz-newsletter-issue-focus: #f2f2f0;
+  --kz-newsletter-issue-halo: rgba(255, 255, 255, 0.06);
+  --kz-newsletter-issue-error: #f2f2f0;
+  --kz-newsletter-issue-ink: #f2f2f0;
+  --kz-newsletter-issue-ink-hover: #d6d6d4;
+  --kz-newsletter-issue-on-ink: #0a0a0a;
+}
+*/
+
+/* kodza-guard 7614ff6983bd — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-newsletter-issue__latest):not(#_),
+:where(.kodza-newsletter-issue__button):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-newsletter-issue__done):not(#_) {
+  border-radius: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-newsletter-issue__inner:not(#_),
+.kodza-newsletter-issue__intro:not(#_),
+.kodza-newsletter-issue__fact:not(#_),
+.kodza-newsletter-issue__side:not(#_),
+.kodza-newsletter-issue__meta:not(#_),
+.kodza-newsletter-issue__subject:not(#_),
+.kodza-newsletter-issue__stage:not(#_),
+.kodza-newsletter-issue__pill:not(#_),
+.kodza-newsletter-issue__label:not(#_),
+.kodza-newsletter-issue__word:not(#_),
+.kodza-newsletter-issue__spinner:not(#_),
+.kodza-newsletter-issue__tick:not(#_),
+.kodza-newsletter-issue__thanks:not(#_),
+.kodza-newsletter-issue__hint:not(#_),
+.kodza-newsletter-issue__error:not(#_),
+.kodza-newsletter-issue__meta span:where(:not([class*="kodza-"])):not(#_),
+.kodza-newsletter-issue__subject span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-newsletter-issue__eyebrow:not(#_),
+.kodza-newsletter-issue__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__facts:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__next:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  margin-right: revert;
+  margin-bottom: revert;
+  margin-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__latest:not(#_) {
+  border: revert;
+  margin: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__arrow:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__form:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__box:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__input:not(#_) {
+  border-radius: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-newsletter-issue__button:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-newsletter-issue__done:not(#_) {
+  border: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__note:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__fact dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-newsletter-issue__fact :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  padding-right: revert;
+  padding-bottom: revert;
+  padding-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__fact dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-newsletter-issue__fact :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__meta time:where(:not([class*="kodza-"])):not(#_),
+.kodza-newsletter-issue__spinner svg:where(:not([class*="kodza-"])):not(#_),
+.kodza-newsletter-issue__tick svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-newsletter-issue__eyebrow:not(#_):where(:not([hidden])),
+.kodza-newsletter-issue__title:not(#_):where(:not([hidden])),
+.kodza-newsletter-issue__text:not(#_):where(:not([hidden])),
+.kodza-newsletter-issue__input:not(#_):where(:not([hidden])),
+.kodza-newsletter-issue__fact dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-newsletter-issue__fact :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-newsletter-issue__fact dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-newsletter-issue__fact :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-newsletter-issue__meta time:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-newsletter-issue__eyebrow:not(#_):where([hidden]),
+.kodza-newsletter-issue__title:not(#_):where([hidden]),
+.kodza-newsletter-issue__text:not(#_):where([hidden]),
+.kodza-newsletter-issue__input:not(#_):where([hidden]),
+.kodza-newsletter-issue__fact dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-newsletter-issue__fact :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-newsletter-issue__fact dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-newsletter-issue__fact :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-newsletter-issue__meta time:where(:not([class*="kodza-"])):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-newsletter-issue__next:not(#_)::before,
+.kodza-newsletter-issue__error:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-newsletter-issue:not(#_) {
+  width: min(100%, var(--kz-newsletter-issue-max));
+}
+
+.kodza-newsletter-issue__eyebrow:not(#_) {
+  margin: 0 0 18px;
+  font-family: var(--kz-font-label, var(--kz-newsletter-issue-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-newsletter-issue-muted);
+}
+
+.kodza-newsletter-issue__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-newsletter-issue-size) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.02;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: var(--kz-newsletter-issue-fg);
+}
+
+.kodza-newsletter-issue__text:not(#_) {
+  max-width: 460px;
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--kz-newsletter-issue-dim);
+}
+
+.kodza-newsletter-issue__facts:not(#_) {
+  display: grid;
+  max-width: 460px;
+  margin: 32px 0 0;
+  padding: 0;
+}
+
+.kodza-newsletter-issue__fact dt:not(#_) {
+  margin: 0;
+  padding-top: 2px;
+  font-family: var(--kz-font-label, var(--kz-newsletter-issue-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-newsletter-issue-muted);
+}
+
+.kodza-newsletter-issue__fact dd:not(#_) {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.kodza-newsletter-issue__next:not(#_) {
+  display: flex;
+  margin-top: 4px;
+  font-family: var(--kz-font-label, var(--kz-newsletter-issue-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: var(--kz-newsletter-issue-dim);
+}
+
+.kodza-newsletter-issue__next:empty:not(#_) {
+  display: none;
+}
+
+.kodza-newsletter-issue__latest:not(#_) {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  padding: 18px 52px 20px 20px;
+  border-radius: calc(14px * var(--kz-radius-scale, 1));
+  background: var(--kz-newsletter-issue-tint);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-newsletter-issue__latest:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-newsletter-issue-focus);
+  outline-offset: 2px;
+}
+
+.kodza-newsletter-issue__latest .kodza-newsletter-issue__arrow:not(#_) {
+  position: absolute;
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease);
+}
+
+@media (hover: hover) {
+  .kodza-newsletter-issue__latest:hover:not(#_) {
+    background: var(--kz-newsletter-issue-tint-hover);
+  }
+}
+
+.kodza-newsletter-issue svg:not(#_) {
+  display: block;
+}
+
+.kodza-newsletter-issue__form:not(#_) {
+  display: grid;
+  max-width: var(--kz-newsletter-issue-field);
+  margin: 0;
+}
+
+.kodza-newsletter-issue__done:not(#_) {
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-swap),
+    opacity calc(0.45s * var(--kz-motion-scale, 1)) ease,
+    visibility 0s linear 0s;
+}
+
+.kodza-newsletter-issue__box:not(#_) {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px 9px var(--kz-newsletter-issue-inset);
+}
+
+.kodza-newsletter-issue__input:not(#_) {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  outline: none;
+}
+
+.kodza-newsletter-issue__button:not(#_) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  height: var(--kz-newsletter-issue-button);
+  margin: 0 calc((var(--kz-newsletter-issue-height) - var(--kz-newsletter-issue-button)) / 2) 0 0;
+  padding: 0 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-newsletter-issue-ink);
+  color: var(--kz-newsletter-issue-on-ink);
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease,
+    transform calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-newsletter-issue-ease);
+}
+
+@media (hover: hover) {
+  .kodza-newsletter-issue__button:hover:not(#_) {
+    background: var(--kz-newsletter-issue-ink-hover);
+  }
+}
+
+.kodza-newsletter-issue__button:active:not(#_) {
+  transform: scale(0.97);
+}
+
+.kodza-newsletter-issue__button:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-newsletter-issue-focus);
+  outline-offset: 2px;
+}
+
+.kodza-newsletter-issue__form[data-state="sending"] .kodza-newsletter-issue__button:not(#_) {
+  cursor: progress;
+}
+
+.kodza-newsletter-issue__done:not(#_) {
+  display: flex;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 calc((var(--kz-newsletter-issue-height) - 32px) / 2);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  outline: none;
+  transition-delay: 0s, 0s, calc(0.6s * var(--kz-motion-scale, 1));
+}
+
+.kodza-newsletter-issue__done:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-newsletter-issue-focus);
+  outline-offset: 2px;
+  border-radius: var(--kz-radius-pill, 999px);
+}
+
+.kodza-newsletter-issue__form[data-state="done"] .kodza-newsletter-issue__done:not(#_) {
+  transition-delay: calc(0.06s * var(--kz-motion-scale, 1)), calc(0.22s * var(--kz-motion-scale, 1)), 0s;
+}
+
+.kodza-newsletter-issue__note:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--kz-newsletter-issue-inset);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: var(--kz-font-label-leading, 1.4);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-newsletter-issue__done:not(#_) {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-newsletter-issue__arrow:not(#_),
+  .kodza-newsletter-issue__latest:not(#_) {
+    transition-duration: 0.01ms !important;
+  }
+}

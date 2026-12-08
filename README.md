@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 317. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 321. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-317 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+321 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -571,11 +571,15 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>CTA & Newsletter</b> · 1</summary>
+<summary><b>CTA & Newsletter</b> · 5</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
+| [CTA Split](components/cta-split/) | A call to action on the page's columns: a tight title on the left, a sentence, the button and a second link on the right. As it comes into view, a hairline draws and the title rises line by line. | [Demo](https://kodza.dev/components/cta-split/) |
 | [CTA Wordmark](components/cta-wordmark/) | The call at the end of a page, set across the whole width: two or three words sized to fill the line, rising one by one, a picture laid over the foot of the letters, and a button or an email field below. | [Demo](https://kodza.dev/components/cta-wordmark/) |
+| [Lead Magnet](components/lead-magnet/) | An email-gated download card: the document cover (its first page, in type alone or a picture), what it contains in three points, and an email field whose button turns into the download link once sent. | [Demo](https://kodza.dev/components/lead-magnet/) |
+| [Newsletter Issue](components/newsletter-issue/) | A newsletter signup card that states the schedule, the next issue date, the reading time and the tracking policy, links the latest issue, and swaps the email field for a confirmation once sent. | [Demo](https://kodza.dev/components/newsletter-issue/) |
+| [Talk to a Human](components/talk-to-a-human/) | A contact block with a person on it: portrait, role, local time, a status worked out from her hours ("Available now", "Away · back 14:00"), a booking link and an email that copies on a click. | [Demo](https://kodza.dev/components/talk-to-a-human/) |
 
 </details>
 
@@ -643,7 +647,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Product Page](components/product-page/) | A whole product page in one block: photos held in view while the buy box scrolls past, colours that switch the photos, the reviews, You may also like, and on a phone a bar with Add to cart once the buy box has gone. | [Demo](https://kodza.dev/components/product-page/) |
 | [Quick View](components/quick-view/) | Shop card whose photo grows into a window with a short buy form: colour, size, Add to cart. Escape or the veil send it back into its card, which keeps the chosen colour. A sheet on phones. | [Demo](https://kodza.dev/components/quick-view/) |
 | [Size Guide](components/size-guide/) | A size guide link that opens the size chart in a drawer, with cm and inches that roll from one to the other and the size picked in the product form underlined. | [Demo](https://kodza.dev/components/size-guide/) |
-| [Sticky Buy Bar](components/sticky-buy-bar/) | A bar that comes up from the bottom once the page's Add to cart has scrolled away: picture, name, variant, price and the same button. Never over the footer or the open cart. | [Demo](https://kodza.dev/components/sticky-buy-bar/) |
+| [Sticky Buy Bar](components/sticky-buy-bar/) | A bar that comes up from the bottom once the page's Add to cart has scrolled away, never over the footer or the open cart. A call variant carries one link (Book a table) and a close it remembers. | [Demo](https://kodza.dev/components/sticky-buy-bar/) |
 
 </details>
 

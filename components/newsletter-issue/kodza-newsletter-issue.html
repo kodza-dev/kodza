@@ -1,0 +1,57 @@
+<section class="kodza-newsletter-issue">
+  <div class="kodza-newsletter-issue__inner">
+    <div class="kodza-newsletter-issue__intro">
+      <p class="kodza-newsletter-issue__eyebrow">Newsletter</p>
+      <h2 class="kodza-newsletter-issue__title">Field notes, once a month.</h2>
+      <p class="kodza-newsletter-issue__text">What we shipped, what broke and what we would do again. Written by the people who did the work.</p>
+      <dl class="kodza-newsletter-issue__facts">
+        <div class="kodza-newsletter-issue__fact">
+          <dt>When</dt>
+          <!-- data-schedule: the week of the month (1 to 4, or last) and the day: the script writes the next date -->
+          <dd>First Monday of the month <time class="kodza-newsletter-issue__next" data-schedule="1 mon"></time></dd>
+        </div>
+        <div class="kodza-newsletter-issue__fact">
+          <dt>Length</dt>
+          <dd>About four minutes</dd>
+        </div>
+        <div class="kodza-newsletter-issue__fact">
+          <dt>Tracking</dt>
+          <dd>None. No pixel, no rewritten links.</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="kodza-newsletter-issue__side">
+      <a class="kodza-newsletter-issue__latest" href="#">
+        <span class="kodza-newsletter-issue__meta">
+          <span>Latest · No. 14</span>
+          <time datetime="2026-12-07">Dec 7, 2026</time>
+        </span>
+        <span class="kodza-newsletter-issue__subject"><span>Why we stopped shipping on Fridays</span></span>
+        <svg class="kodza-newsletter-issue__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" /></svg>
+      </a>
+      <!-- action: your list's form URL (Mailchimp, Brevo, a WordPress plugin), or cancel "kodza:subscribe" and send it yourself -->
+      <form class="kodza-newsletter-issue__form" action="https://example.com/subscribe" method="post">
+        <div class="kodza-newsletter-issue__stage">
+          <div class="kodza-newsletter-issue__pill">
+            <label class="kodza-newsletter-issue__box">
+              <input class="kodza-newsletter-issue__input" type="email" name="email" placeholder=" " autocomplete="email" required data-error="Enter a real email address.">
+              <span class="kodza-newsletter-issue__label">Email</span>
+            </label>
+            <button class="kodza-newsletter-issue__button" type="submit">
+              <span class="kodza-newsletter-issue__word">Subscribe</span>
+              <span class="kodza-newsletter-issue__spinner" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="8.5" pathLength="100" /></svg></span>
+            </button>
+          </div>
+          <p class="kodza-newsletter-issue__done" role="status" tabindex="-1">
+            <span class="kodza-newsletter-issue__tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 12.5l3 3 6-6.5" pathLength="1" /></svg></span>
+            <span class="kodza-newsletter-issue__thanks">You're in. Check your inbox.</span>
+          </p>
+        </div>
+        <p class="kodza-newsletter-issue__note">
+          <span class="kodza-newsletter-issue__hint">One click to leave. The list is never sold.</span>
+          <span class="kodza-newsletter-issue__error" aria-live="polite"></span>
+        </p>
+      </form>
+    </div>
+  </div>
+</section>

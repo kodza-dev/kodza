@@ -2,7 +2,7 @@
 
 [![Sticky Buy Bar, live on kodza.dev](https://kodza.dev/anim/sticky-buy-bar/og.jpg)](https://kodza.dev/components/sticky-buy-bar/)
 
-A bar that comes up from the bottom once the page's Add to cart has scrolled away: picture, name, variant, price and the same button. Never over the footer or the open cart.
+A bar that comes up from the bottom once the page's Add to cart has scrolled away, never over the footer or the open cart. A call variant carries one link (Book a table) and a close it remembers.
 
 **[Live demo](https://kodza.dev/components/sticky-buy-bar/)** · E-commerce · HTML, CSS, JS · No dependencies
 
@@ -11,8 +11,8 @@ A bar that comes up from the bottom once the page's Add to cart has scrolled awa
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-sticky-buy-bar.html`](kodza-sticky-buy-bar.html) | 0.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-sticky-buy-bar.css`](kodza-sticky-buy-bar.css) | 10.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-sticky-buy-bar.js`](kodza-sticky-buy-bar.js) | 22.0 KB | The script. One copy per page runs every instance. |
+| [`kodza-sticky-buy-bar.css`](kodza-sticky-buy-bar.css) | 15.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-sticky-buy-bar.js`](kodza-sticky-buy-bar.js) | 25.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -59,7 +59,8 @@ CSS variables, set on `.kodza-sticky-buy-bar` itself:
 | `--kz-sticky-buy-bar-layer` | `40` | z-index: under a modal (the Cart Drawer's dialog), above the page |
 | `--kz-sticky-buy-bar-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 
-- Attributes: `data-count`, `data-currency`, `data-id`, `data-image`, `data-price`, `data-target`, `data-until` (e.g. `footer`)
+- Modifiers: `.kodza-sticky-buy-bar--call`
+- Attributes: `data-after`, `data-count`, `data-currency`, `data-id`, `data-image`, `data-key`, `data-price`, `data-remember`, `data-target`, `data-until` (e.g. `footer`)
 - Events: `kodza:cart-change`, `kodza:cart-add`, `kodza:cart-update`, `kodza:cart-open`, bubbling from the root
 
 ## Dark mode
