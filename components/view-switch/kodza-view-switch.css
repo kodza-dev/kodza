@@ -1,0 +1,696 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — View Switch
+   A project list that switches between a grid and a list. Every picture, name and year glides
+   from its old place to its new one, one after the other, while the list's height follows. The
+   switch is a pair of real radio buttons (arrow keys, forms, no script needed): without the
+   script the layout still changes, only without the glide.
+   Settings: the --kz-view-switch-* variables below; the glide's duration, stagger and curve are
+   the script's constants. data-remember="key" on the root keeps the visitor's choice. */
+.kodza-view-switch {
+  --kz-view-switch-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-view-switch-bg: var(--kz-color-paper, #ffffff); /* the switch */
+  --kz-view-switch-muted: color-mix(in srgb, var(--kz-view-switch-fg) 60%, transparent);
+  --kz-view-switch-line: color-mix(in srgb, var(--kz-view-switch-fg) 12%, transparent);
+  --kz-view-switch-border: color-mix(in srgb, var(--kz-view-switch-fg) 10%, transparent);
+  --kz-view-switch-placeholder: color-mix(in srgb, var(--kz-view-switch-fg) 8%, transparent);
+  --kz-view-switch-ink: var(--kz-color-accent, var(--kz-view-switch-fg));
+  --kz-view-switch-on-ink: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-view-switch-ratio: 4 / 3; /* every picture, in both layouts */
+  --kz-view-switch-radius: calc(10px * var(--kz-radius-scale, 1));
+  --kz-view-switch-list-radius: calc(8px * var(--kz-radius-scale, 1));
+  --kz-view-switch-thumb: 96px; /* the picture's width in the list */
+  --kz-view-switch-zoom: 1.05; /* the picture on hover */
+  container-type: inline-size;
+  display: block;
+  color: var(--kz-view-switch-fg);
+}
+
+.kodza-view-switch__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.kodza-view-switch__count {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-view-switch-muted);
+}
+
+/* The switch: an ink copy of the labels, cut to the chosen option, slides between them */
+.kodza-view-switch__toggle {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-view-switch-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-view-switch-border);
+  box-sizing: border-box;
+}
+
+.kodza-view-switch__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kodza-view-switch__option {
+  position: relative;
+  display: flex;
+  margin: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The real radio covers its option: a click anywhere picks it */
+.kodza-view-switch__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.kodza-view-switch__label,
+.kodza-view-switch__ink > span {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+}
+
+.kodza-view-switch__label {
+  border-radius: var(--kz-radius-pill, 999px);
+  color: var(--kz-view-switch-muted);
+  transition: color calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-view-switch__option:hover .kodza-view-switch__label {
+  color: var(--kz-view-switch-fg);
+}
+
+/* Without the script, the chosen option simply fills with ink */
+.kodza-view-switch__option:has(.kodza-view-switch__input:checked) .kodza-view-switch__label {
+  background: var(--kz-view-switch-ink);
+  color: var(--kz-view-switch-on-ink);
+}
+
+.kodza-view-switch.is-ready .kodza-view-switch__option:has(.kodza-view-switch__input:checked) .kodza-view-switch__label {
+  background: none;
+}
+
+.kodza-view-switch__ink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  padding: 4px;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-view-switch-ink);
+  color: var(--kz-view-switch-on-ink);
+  pointer-events: none;
+  transition: clip-path calc(0.55s * var(--kz-motion-scale, 1)) cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.kodza-view-switch__option:has(.kodza-view-switch__input:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: 2;
+  border: 2px solid var(--kz-view-switch-fg);
+  border-radius: var(--kz-radius-pill, 999px);
+  pointer-events: none;
+}
+
+/* The grid */
+.kodza-view-switch__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-view-switch__entry {
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-view-switch__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "media media" "text year";
+  gap: 14px 12px;
+  align-items: start;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--kz-view-switch-radius);
+}
+
+.kodza-view-switch__item:focus-visible {
+  outline: 2px solid var(--kz-view-switch-fg);
+  outline-offset: 4px;
+}
+
+.kodza-view-switch__media {
+  grid-area: media;
+  position: relative;
+  display: block;
+  aspect-ratio: var(--kz-view-switch-ratio);
+  overflow: hidden;
+  border-radius: var(--kz-view-switch-radius);
+  background: var(--kz-view-switch-placeholder);
+  transform-origin: 0 0;
+}
+
+.kodza-view-switch__img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .kodza-view-switch__item:hover .kodza-view-switch__img {
+    transform: scale(var(--kz-view-switch-zoom));
+  }
+}
+
+.kodza-view-switch__text {
+  grid-area: text;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kodza-view-switch__name {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.kodza-view-switch__kind {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--kz-view-switch-muted);
+}
+
+.kodza-view-switch__year {
+  grid-area: year;
+  padding-top: 3px;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  font-variant-numeric: tabular-nums;
+  color: var(--kz-view-switch-muted);
+}
+
+/* A rule between the rows, drawn in once the rows have arrived */
+.kodza-view-switch__entry::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--kz-view-switch-line);
+  opacity: 0;
+  transition: opacity calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@container (min-width: 760px) {
+  .kodza-view-switch__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 20px;
+  }
+}
+
+/* The list: chosen by the radio, or, once the script runs, by data-view (set after it has measured the grid) */
+:is(.kodza-view-switch:not(.is-ready):has(.kodza-view-switch__input[value="list"]:checked), .kodza-view-switch.is-ready[data-view="list"]) .kodza-view-switch__list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+:is(.kodza-view-switch:not(.is-ready):has(.kodza-view-switch__input[value="list"]:checked), .kodza-view-switch.is-ready[data-view="list"]) .kodza-view-switch__list::after {
+  content: "";
+  display: block;
+  height: 1px;
+  background: var(--kz-view-switch-line);
+}
+
+:is(.kodza-view-switch:not(.is-ready):has(.kodza-view-switch__input[value="list"]:checked), .kodza-view-switch.is-ready[data-view="list"]) .kodza-view-switch__entry::before {
+  opacity: 1;
+  transition: opacity calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.45s * var(--kz-motion-scale, 1));
+}
+
+:is(.kodza-view-switch:not(.is-ready):has(.kodza-view-switch__input[value="list"]:checked), .kodza-view-switch.is-ready[data-view="list"]) .kodza-view-switch__item {
+  grid-template-columns: var(--kz-view-switch-thumb) minmax(0, 1fr) auto;
+  grid-template-areas: "media text year";
+  align-items: center;
+  gap: 20px;
+  padding: 14px 0;
+}
+
+:is(.kodza-view-switch:not(.is-ready):has(.kodza-view-switch__input[value="list"]:checked), .kodza-view-switch.is-ready[data-view="list"]) .kodza-view-switch__media {
+  border-radius: var(--kz-view-switch-list-radius);
+}
+
+:is(.kodza-view-switch:not(.is-ready):has(.kodza-view-switch__input[value="list"]:checked), .kodza-view-switch.is-ready[data-view="list"]) .kodza-view-switch__year {
+  padding-top: 0;
+}
+
+@container (max-width: 520px) {
+  :is(.kodza-view-switch:not(.is-ready):has(.kodza-view-switch__input[value="list"]:checked), .kodza-view-switch.is-ready[data-view="list"]) .kodza-view-switch__item {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-view-switch__ink,
+  .kodza-view-switch__entry::before,
+  .kodza-view-switch__img {
+    transition: none !important;
+  }
+}
+
+/* Theming example — on a dark background:
+.kodza-view-switch {
+  --kz-view-switch-fg: #f2f2f0;
+  --kz-view-switch-bg: #161616;
+  --kz-view-switch-on-ink: #0a0a0a;
+}
+*/
+
+/* kodza-guard 4eb11db83777 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-view-switch__item):not(#_) {
+  padding: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-view-switch:not(#_),
+.kodza-view-switch__bar:not(#_),
+.kodza-view-switch__ink:not(#_),
+.kodza-view-switch__media:not(#_),
+.kodza-view-switch__text:not(#_),
+.kodza-view-switch__name:not(#_),
+.kodza-view-switch__kind:not(#_),
+.kodza-view-switch__year:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-view-switch__count:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-view-switch__toggle:not(#_) {
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-view-switch__legend:not(#_),
+.kodza-view-switch__entry:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-view-switch__option:not(#_) {
+  border: revert;
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-view-switch__input:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-view-switch__list:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-view-switch__item:not(#_) {
+  border: revert;
+  margin: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-view-switch__img:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-view-switch__count:not(#_):where(:not([hidden])),
+.kodza-view-switch__legend:not(#_):where(:not([hidden])),
+.kodza-view-switch__input:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-view-switch__count:not(#_):where([hidden]),
+.kodza-view-switch__legend:not(#_):where([hidden]),
+.kodza-view-switch__input:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-view-switch__input:not(#_)::after,
+.kodza-view-switch__entry:not(#_)::before,
+.kodza-view-switch__list:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-view-switch__count:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-view-switch-muted);
+}
+
+.kodza-view-switch__toggle:not(#_) {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-view-switch-bg);
+  box-shadow: inset 0 0 0 1px var(--kz-view-switch-border);
+  box-sizing: border-box;
+}
+
+.kodza-view-switch__legend:not(#_) {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.kodza-view-switch__option:not(#_) {
+  position: relative;
+  display: flex;
+  margin: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+}
+
+.kodza-view-switch__input:not(#_) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.kodza-view-switch__list:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-view-switch__entry:not(#_) {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-view-switch__item:not(#_) {
+  position: relative;
+  display: grid;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--kz-view-switch-radius);
+}
+
+.kodza-view-switch__item:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-view-switch-fg);
+  outline-offset: 4px;
+}
+
+.kodza-view-switch__img:not(#_) {
+  display: block;
+  max-width: none;
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(.kodza-view-switch:not(.is-ready):has(.kodza-view-switch__input[value="list"]:checked), .kodza-view-switch.is-ready[data-view="list"]) .kodza-view-switch__item:not(#_) {
+  padding: 14px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-view-switch__img:not(#_) {
+    transition: none !important;
+  }
+}

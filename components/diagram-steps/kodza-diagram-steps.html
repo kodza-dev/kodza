@@ -1,0 +1,69 @@
+<section class="kodza-diagram-steps" data-kodza-diagram-steps lang="en">
+  <div class="kodza-diagram-steps__stage">
+    <div class="kodza-diagram-steps__copy">
+      <div class="kodza-diagram-steps__head">
+        <p class="kodza-diagram-steps__label">How a deploy works</p>
+        <p class="kodza-diagram-steps__label kodza-diagram-steps__count" aria-hidden="true">Step <span class="kodza-diagram-steps__num"><span>01</span></span> / 05</p>
+      </div>
+      <ol class="kodza-diagram-steps__says" aria-live="polite">
+        <li class="kodza-diagram-steps__say">
+          <p class="kodza-diagram-steps__label">01 · Push</p>
+          <h2 class="kodza-diagram-steps__title">You push a branch.</h2>
+          <p class="kodza-diagram-steps__text">That's the whole button. No dashboard to open, no form to fill in on a Friday evening.</p>
+        </li>
+        <li class="kodza-diagram-steps__say">
+          <p class="kodza-diagram-steps__label">02 · Build</p>
+          <h2 class="kodza-diagram-steps__title">It builds once.</h2>
+          <p class="kodza-diagram-steps__text">Everything that didn't change comes from the cache: 41 seconds, not four minutes and a coffee.</p>
+        </li>
+        <li class="kodza-diagram-steps__say">
+          <p class="kodza-diagram-steps__label">03 · Checks</p>
+          <h2 class="kodza-diagram-steps__title">Then it checks.</h2>
+          <p class="kodza-diagram-steps__text">Lint, tests, accessibility. When one fails, it comes back to you with the file and the line, not a red cross.</p>
+        </li>
+        <li class="kodza-diagram-steps__say">
+          <p class="kodza-diagram-steps__label">04 · Preview</p>
+          <h2 class="kodza-diagram-steps__title">Every branch gets a URL.</h2>
+          <p class="kodza-diagram-steps__text">Send it to the client. Not a screenshot, not a video: the real thing, on their phone.</p>
+        </li>
+        <li class="kodza-diagram-steps__say">
+          <p class="kodza-diagram-steps__label">05 · Live</p>
+          <h2 class="kodza-diagram-steps__title">Merge, and it's live.</h2>
+          <p class="kodza-diagram-steps__text">The last version stays warm next to it. Rolling back is one click, because Fridays exist.</p>
+        </li>
+      </ol>
+      <div class="kodza-diagram-steps__bar" role="group" aria-label="Steps">
+        <button class="kodza-diagram-steps__seg" type="button" aria-label="Step 1: Push"></button>
+        <button class="kodza-diagram-steps__seg" type="button" aria-label="Step 2: Build"></button>
+        <button class="kodza-diagram-steps__seg" type="button" aria-label="Step 3: Checks"></button>
+        <button class="kodza-diagram-steps__seg" type="button" aria-label="Step 4: Preview"></button>
+        <button class="kodza-diagram-steps__seg" type="button" aria-label="Step 5: Live"></button>
+      </div>
+    </div>
+    <div class="kodza-diagram-steps__figure" aria-hidden="true">
+      <svg class="kodza-diagram-steps__svg" viewBox="0 0 600 440" focusable="false">
+        <path class="kodza-diagram-steps__rail" d="M174 98H225M375 98H426M501 126V210M501 266V350"/>
+        <path class="kodza-diagram-steps__edge" data-step="2" d="M174 98H225"/>
+        <path class="kodza-diagram-steps__edge" data-step="3" d="M375 98H426"/>
+        <path class="kodza-diagram-steps__edge" data-step="4" d="M501 126V210"/>
+        <path class="kodza-diagram-steps__edge" data-step="5" d="M501 266V350"/>
+        <g class="kodza-diagram-steps__loop" data-step="3">
+          <path class="kodza-diagram-steps__dash" d="M501 70C501 20 99 20 99 64"/>
+          <path class="kodza-diagram-steps__tip" d="M94 58 99 65 104 58"/>
+          <text class="kodza-diagram-steps__note" x="300" y="22" text-anchor="middle">fails → back to you, line 42</text>
+        </g>
+        <g class="kodza-diagram-steps__loop" data-step="5">
+          <path class="kodza-diagram-steps__dash" d="M426 378H177"/>
+          <path class="kodza-diagram-steps__tip" d="M183 373 176 378 183 383"/>
+          <text class="kodza-diagram-steps__note" x="300" y="366" text-anchor="middle">rollback · one click</text>
+        </g>
+        <g class="kodza-diagram-steps__node" data-step="1"><rect x="24" y="70" width="150" height="56" rx="14"/><text class="kodza-diagram-steps__name" x="99" y="96" text-anchor="middle">Push</text><text class="kodza-diagram-steps__sub" x="99" y="113" text-anchor="middle">a branch</text></g>
+        <g class="kodza-diagram-steps__node" data-step="2"><rect x="225" y="70" width="150" height="56" rx="14"/><text class="kodza-diagram-steps__name" x="300" y="96" text-anchor="middle">Build</text><text class="kodza-diagram-steps__sub" x="300" y="113" text-anchor="middle">41 s, cached</text></g>
+        <g class="kodza-diagram-steps__node" data-step="3"><rect x="426" y="70" width="150" height="56" rx="14"/><text class="kodza-diagram-steps__name" x="501" y="96" text-anchor="middle">Checks</text><text class="kodza-diagram-steps__sub" x="501" y="113" text-anchor="middle">lint · tests · a11y</text></g>
+        <g class="kodza-diagram-steps__node" data-step="4"><rect x="426" y="210" width="150" height="56" rx="14"/><text class="kodza-diagram-steps__name" x="501" y="236" text-anchor="middle">Preview</text><text class="kodza-diagram-steps__sub" x="501" y="253" text-anchor="middle">its own URL</text></g>
+        <g class="kodza-diagram-steps__node" data-step="5"><rect x="426" y="350" width="150" height="56" rx="14"/><text class="kodza-diagram-steps__name" x="501" y="376" text-anchor="middle">Live</text><text class="kodza-diagram-steps__sub" x="501" y="393" text-anchor="middle">on merge</text></g>
+        <g class="kodza-diagram-steps__node kodza-diagram-steps__node--aside" data-step="5"><rect x="24" y="350" width="150" height="56" rx="14"/><text class="kodza-diagram-steps__name" x="99" y="376" text-anchor="middle">Last version</text><text class="kodza-diagram-steps__sub" x="99" y="393" text-anchor="middle">kept warm</text></g>
+      </svg>
+    </div>
+  </div>
+</section>

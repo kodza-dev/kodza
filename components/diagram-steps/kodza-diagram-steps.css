@@ -1,0 +1,819 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Diagram Steps
+   A diagram of your own, explained one step at a time while the section stays pinned. Each step
+   lights its box, draws the link that leads to it (a dot runs along it), traces its loops in
+   marching dashes, and keeps what came before traced. The text beside it changes in place: the
+   old lines leave through their mask, the new ones rise from theirs, and "Step 03 / 05" rolls.
+   Click a segment of the bar to jump to a step.
+
+   In the SVG, a piece belongs to step n with data-step="n" (from 1) and one of these classes:
+   __node (a box: its rect and its text), __edge (the link that leads to the step), __loop (a group
+   shown only during its step: a __dash path, a __tip arrowhead, a __note). __node--aside is
+   a box of the step that stays outlined, never filled. Everything else is drawn as it is.
+
+   Without the script, with reduced motion or --kz-motion-scale: 0, the whole diagram is drawn
+   and the steps read as a list. Everything is tuned with the --kz-diagram-steps-* variables. */
+.kodza-diagram-steps {
+  --kz-diagram-steps-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-diagram-steps-muted: color-mix(in srgb, var(--kz-diagram-steps-fg) 62%, transparent);
+  --kz-diagram-steps-text: color-mix(in srgb, var(--kz-diagram-steps-fg) 72%, transparent);
+  --kz-diagram-steps-card: var(--kz-color-paper, #ffffff); /* the boxes not reached yet */
+  --kz-diagram-steps-accent: var(--kz-color-accent, var(--kz-diagram-steps-fg)); /* the box of the step being read */
+  --kz-diagram-steps-on-accent: var(--kz-color-on-accent, var(--kz-diagram-steps-card));
+  --kz-diagram-steps-line: color-mix(in srgb, var(--kz-diagram-steps-fg) 16%, transparent);
+  --kz-diagram-steps-rail: color-mix(in srgb, var(--kz-diagram-steps-fg) 12%, transparent);
+  --kz-diagram-steps-track: color-mix(in srgb, var(--kz-diagram-steps-fg) 14%, transparent);
+  --kz-diagram-steps-dim: 0.32; /* opacity of the box names not reached yet */
+  --kz-diagram-steps-node-radius: calc(14px * var(--kz-radius-scale, 1)); /* in the SVG's units */
+  --kz-diagram-steps-width: var(--kz-page-width, 1440px);
+  --kz-diagram-steps-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-diagram-steps-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); /* the text, then the diagram (900px and wider) */
+  --kz-diagram-steps-gap: 80px;
+  --kz-diagram-steps-screen: 100svh; /* the pinned stage */
+  --kz-diagram-steps-scroll: 70svh; /* the scroll that moves on by one step */
+  --kz-diagram-steps-fade: 0.5s; /* a box lighting up */
+  --kz-diagram-steps-draw: 0.7s; /* a link drawing itself, and its dot */
+  --kz-diagram-steps-march: 1.1s; /* one stride of a loop's dashes */
+  --kz-diagram-steps-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --kz-diagram-steps-ease: cubic-bezier(0.76, 0, 0.24, 1);
+
+  display: block;
+  color: var(--kz-diagram-steps-fg);
+}
+
+.kodza-diagram-steps__stage {
+  box-sizing: border-box;
+  display: grid;
+  gap: 48px;
+  max-width: calc(var(--kz-diagram-steps-width) + 2 * var(--kz-diagram-steps-gutter));
+  margin: 0 auto;
+  padding: 0 var(--kz-diagram-steps-gutter);
+}
+
+.kodza-diagram-steps__figure {
+  order: -1;
+}
+
+.kodza-diagram-steps__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.kodza-diagram-steps__label {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-diagram-steps-muted);
+}
+
+/* The counter: the old number leaves through the top, the new one comes from below */
+.kodza-diagram-steps__count {
+  display: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-diagram-steps__num {
+  display: inline-grid;
+  vertical-align: top;
+  overflow: hidden;
+  clip-path: inset(0 -0.3em);
+}
+
+.kodza-diagram-steps__num > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+}
+
+.kodza-diagram-steps__says {
+  display: grid;
+  gap: 40px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-diagram-steps__title {
+  margin: 12px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(26px, 3.2vw, 44px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.05;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, inherit);
+  text-wrap: balance;
+}
+
+.kodza-diagram-steps__text {
+  max-width: 36ch;
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--kz-diagram-steps-text);
+  text-wrap: pretty;
+}
+
+/* The bar: one segment per step, filling with the scroll, a click jumps there */
+.kodza-diagram-steps__bar {
+  display: none;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 28px;
+}
+
+.kodza-diagram-steps__seg {
+  position: relative;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kodza-diagram-steps__seg::before,
+.kodza-diagram-steps__seg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13px;
+  height: 2px;
+  border-radius: calc(2px * var(--kz-radius-scale, 1));
+  background: var(--kz-diagram-steps-track);
+}
+
+.kodza-diagram-steps__seg::after {
+  background: var(--kz-diagram-steps-fg);
+  transform: scaleX(var(--kz-fill, 0));
+  transform-origin: left;
+}
+
+.kodza-diagram-steps__seg:focus-visible {
+  outline: 2px solid var(--kz-diagram-steps-fg);
+  outline-offset: 2px;
+}
+
+/* The diagram, drawn whole until the script takes it over */
+.kodza-diagram-steps__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(var(--kz-diagram-steps-screen) - 120px);
+  overflow: visible;
+}
+
+.kodza-diagram-steps__node rect {
+  rx: var(--kz-diagram-steps-node-radius);
+  fill: var(--kz-diagram-steps-card);
+  stroke: var(--kz-diagram-steps-fg);
+  stroke-width: 1.25;
+}
+
+.kodza-diagram-steps__node text {
+  fill: var(--kz-diagram-steps-fg);
+}
+
+.kodza-diagram-steps__name {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.kodza-diagram-steps__sub,
+.kodza-diagram-steps__note {
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: 10.5px; /* SVG units, scaled with the diagram */
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, 0.06em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-diagram-steps__node .kodza-diagram-steps__sub {
+  opacity: 0.62;
+}
+
+.kodza-diagram-steps__rail {
+  fill: none;
+  stroke: var(--kz-diagram-steps-rail);
+  stroke-width: 1.5;
+}
+
+.kodza-diagram-steps__edge {
+  fill: none;
+  stroke: var(--kz-diagram-steps-fg);
+  stroke-width: 2;
+}
+
+.kodza-diagram-steps__dash,
+.kodza-diagram-steps__tip {
+  fill: none;
+  stroke: var(--kz-diagram-steps-fg);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kodza-diagram-steps__dash {
+  stroke-dasharray: 5 6;
+}
+
+.kodza-diagram-steps__tip {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kodza-diagram-steps__note {
+  fill: var(--kz-diagram-steps-fg);
+  opacity: 0.62;
+}
+
+.kodza-diagram-steps__packet {
+  fill: var(--kz-diagram-steps-fg);
+  opacity: 0;
+}
+
+/* Pinned: the stage stays on screen for one scroll per step */
+.kodza-diagram-steps.is-live {
+  height: calc(var(--kz-diagram-steps-screen) + (var(--kz-diagram-steps-count, 5) - 1) * var(--kz-diagram-steps-scroll));
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__stage {
+  position: sticky;
+  top: 0;
+  height: var(--kz-diagram-steps-screen);
+  align-content: center;
+  gap: 24px;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__count {
+  display: block;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__bar {
+  display: grid;
+}
+
+/* The steps share one cell: the tallest sets the height, nothing jumps */
+.kodza-diagram-steps.is-live .kodza-diagram-steps__says {
+  gap: 0;
+  margin-top: 18px;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__say {
+  grid-area: 1 / 1;
+}
+
+/* On the children, not the step: Chrome can keep an inherited hidden after an animation is cancelled */
+.kodza-diagram-steps.is-live .kodza-diagram-steps__say:not(.is-on) > * {
+  visibility: hidden;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__node rect {
+  stroke: var(--kz-diagram-steps-line);
+}
+
+.kodza-diagram-steps.is-settled .kodza-diagram-steps__node rect {
+  transition:
+    fill calc(var(--kz-diagram-steps-fade) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out),
+    stroke calc(var(--kz-diagram-steps-fade) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out);
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__node text {
+  opacity: var(--kz-diagram-steps-dim);
+}
+
+.kodza-diagram-steps.is-settled .kodza-diagram-steps__node text {
+  transition:
+    opacity calc(var(--kz-diagram-steps-fade) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out),
+    fill calc(var(--kz-diagram-steps-fade) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out);
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__node.is-done rect {
+  stroke: var(--kz-diagram-steps-fg);
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__node.is-done text {
+  opacity: 1;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__node.is-done .kodza-diagram-steps__sub {
+  opacity: 0.62;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__node.is-on rect {
+  fill: var(--kz-diagram-steps-accent);
+  stroke: var(--kz-diagram-steps-accent);
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__node.is-on text {
+  fill: var(--kz-diagram-steps-on-accent);
+  opacity: 1;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__node.is-on .kodza-diagram-steps__sub {
+  opacity: 0.7;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__edge {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.kodza-diagram-steps.is-settled .kodza-diagram-steps__edge {
+  transition: stroke-dashoffset calc(var(--kz-diagram-steps-draw) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-ease);
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__edge.is-done {
+  stroke-dashoffset: 0;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__loop {
+  opacity: 0;
+}
+
+.kodza-diagram-steps.is-settled .kodza-diagram-steps__loop {
+  transition: opacity calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out);
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__loop.is-on {
+  opacity: 1;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__loop.is-on .kodza-diagram-steps__dash {
+  animation: kodza-diagram-steps-march calc(var(--kz-diagram-steps-march) * var(--kz-motion-scale, 1)) linear infinite;
+}
+
+@keyframes kodza-diagram-steps-march {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@media (min-width: 900px) {
+  .kodza-diagram-steps__stage {
+    grid-template-columns: var(--kz-diagram-steps-columns);
+    align-items: center;
+    gap: var(--kz-diagram-steps-gap);
+  }
+
+  .kodza-diagram-steps.is-live .kodza-diagram-steps__stage {
+    gap: var(--kz-diagram-steps-gap);
+  }
+
+  .kodza-diagram-steps__figure {
+    order: 1;
+  }
+}
+
+/* On a phone the diagram shrinks to ~0.57: names grow, sublines go (the copy says it). */
+@media (max-width: 599px) {
+  .kodza-diagram-steps__name {
+    font-size: 20px;
+    transform: translateY(9px);
+  }
+
+  .kodza-diagram-steps__node .kodza-diagram-steps__sub {
+    display: none;
+  }
+
+  .kodza-diagram-steps__note {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-diagram-steps *,
+  .kodza-diagram-steps *::before,
+  .kodza-diagram-steps *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
+
+/* Theming example — on a dark background:
+.dark-section .kodza-diagram-steps {
+  --kz-diagram-steps-fg: #f2f2f0;
+  --kz-diagram-steps-card: #161616;
+}
+*/
+
+/* kodza-guard 62783b49c256 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-diagram-steps__label):not(#_),
+:where(.kodza-diagram-steps__says):not(#_),
+:where(.kodza-diagram-steps__say):not(#_),
+:where(.kodza-diagram-steps__title):not(#_),
+:where(.kodza-diagram-steps__text):not(#_),
+:where(.kodza-diagram-steps__svg):not(#_) {
+  transition-duration: revert;
+}
+
+:where(.kodza-diagram-steps__seg):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+  transition-duration: revert;
+}
+
+:where(.kodza-diagram-steps__label):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-diagram-steps__label):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-diagram-steps:not(#_),
+.kodza-diagram-steps__copy:not(#_),
+.kodza-diagram-steps__head:not(#_),
+.kodza-diagram-steps__num:not(#_),
+.kodza-diagram-steps__bar:not(#_),
+.kodza-diagram-steps__figure:not(#_),
+.kodza-diagram-steps__rail:not(#_),
+.kodza-diagram-steps__edge:not(#_),
+.kodza-diagram-steps__loop:not(#_),
+.kodza-diagram-steps__dash:not(#_),
+.kodza-diagram-steps__tip:not(#_),
+.kodza-diagram-steps__note:not(#_),
+.kodza-diagram-steps__node:not(#_),
+.kodza-diagram-steps__name:not(#_),
+.kodza-diagram-steps__sub:not(#_),
+.kodza-diagram-steps__packet:not(#_),
+.kodza-diagram-steps__num span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-diagram-steps__label:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-diagram-steps__says:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-diagram-steps__say:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-diagram-steps__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-diagram-steps__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-diagram-steps__seg:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-diagram-steps__svg:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-diagram-steps__say:not(#_):where(:not([hidden])),
+.kodza-diagram-steps__title:not(#_):where(:not([hidden])),
+.kodza-diagram-steps__text:not(#_):where(:not([hidden])),
+.kodza-diagram-steps__seg:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-diagram-steps__say:not(#_):where([hidden]),
+.kodza-diagram-steps__title:not(#_):where([hidden]),
+.kodza-diagram-steps__text:not(#_):where([hidden]),
+.kodza-diagram-steps__seg:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-diagram-steps__seg:not(#_)::before,
+.kodza-diagram-steps__seg:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-diagram-steps__label:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-diagram-steps-muted);
+}
+
+.kodza-diagram-steps__count:not(#_) {
+  display: none;
+}
+
+.kodza-diagram-steps__says:not(#_) {
+  display: grid;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-diagram-steps__title:not(#_) {
+  margin: 12px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(26px, 3.2vw, 44px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.05;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-diagram-steps__text:not(#_) {
+  max-width: 36ch;
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--kz-diagram-steps-text);
+}
+
+.kodza-diagram-steps__seg:not(#_) {
+  position: relative;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kodza-diagram-steps__seg:not(#_)::before,
+.kodza-diagram-steps__seg:not(#_)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13px;
+  height: 2px;
+  border-radius: calc(2px * var(--kz-radius-scale, 1));
+  background: var(--kz-diagram-steps-track);
+}
+
+.kodza-diagram-steps__seg:not(#_)::after {
+  background: var(--kz-diagram-steps-fg);
+  transform: scaleX(var(--kz-fill, 0));
+  transform-origin: left;
+}
+
+.kodza-diagram-steps__seg:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-diagram-steps-fg);
+  outline-offset: 2px;
+}
+
+.kodza-diagram-steps__svg:not(#_) {
+  display: block;
+  max-height: calc(var(--kz-diagram-steps-screen) - 120px);
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__count:not(#_) {
+  display: block;
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__says:not(#_) {
+  margin-top: 18px;
+}
+
+.kodza-diagram-steps.is-settled .kodza-diagram-steps__node rect:not(#_) {
+  transition: fill calc(var(--kz-diagram-steps-fade) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out),
+    stroke calc(var(--kz-diagram-steps-fade) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out);
+}
+
+.kodza-diagram-steps.is-settled .kodza-diagram-steps__node text:not(#_) {
+  transition: opacity calc(var(--kz-diagram-steps-fade) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out),
+    fill calc(var(--kz-diagram-steps-fade) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out);
+}
+
+.kodza-diagram-steps.is-settled .kodza-diagram-steps__edge:not(#_) {
+  transition: stroke-dashoffset calc(var(--kz-diagram-steps-draw) * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-ease);
+}
+
+.kodza-diagram-steps.is-settled .kodza-diagram-steps__loop:not(#_) {
+  transition: opacity calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-diagram-steps-out);
+}
+
+.kodza-diagram-steps.is-live .kodza-diagram-steps__loop.is-on .kodza-diagram-steps__dash:not(#_) {
+  animation: kodza-diagram-steps-march calc(var(--kz-diagram-steps-march) * var(--kz-motion-scale, 1)) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-diagram-steps *:not(#_),
+  .kodza-diagram-steps *:not(#_)::before,
+  .kodza-diagram-steps *:not(#_)::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}

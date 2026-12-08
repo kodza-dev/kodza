@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 321. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 327. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-321 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+327 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -124,7 +124,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Forms</b> · 30</summary>
+<summary><b>Forms</b> · 31</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -142,6 +142,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [OTP Input](components/otp-input/) | A one-time code field: one real input drawn as cells. Digits rise into place, paste and SMS autofill just work, and the cells turn to ink once complete. | [Demo](https://kodza.dev/components/otp-input/) |
 | [Password](components/password-field/) | A password field with an eye that crosses itself out, a meter that fills as it gets stronger, a verdict that rolls and rules that tick themselves off. | [Demo](https://kodza.dev/components/password-field/) |
 | [Phone Input](components/phone-input/) | A real tel input with its country code in front and a searchable list of countries: the number groups itself as it is typed, a pasted or typed +44 picks the country, and the form gets the number in E.164. | [Demo](https://kodza.dev/components/phone-input/) |
+| [Plan Finder](components/plan-finder/) | A short quiz that recommends a plan: one question at a time on real radio buttons, points declared per answer in the markup, then the winning plan with the answers that led to it and a runner-up. | [Demo](https://kodza.dev/components/plan-finder/) |
 | [Radio](components/radio-component/) | Real radio buttons with one dot for the whole group: pick another option and the dot travels to it, stretching on the way like a drop of ink. | [Demo](https://kodza.dev/components/radio-component/) |
 | [Range Slider](components/range-slider/) | Real range inputs on a drawn track: a value bubble pops out of the handle, ticks darken as the fill passes, and two handles push each other instead of crossing. | [Demo](https://kodza.dev/components/range-slider/) |
 | [Rating Scale](components/rating-scale/) | A score on real radio buttons, from 0 to 10 or 1 to 5. The picked score fills with ink from the bottom, its end lights up, and an optional follow-up question unfolds and rolls to match the score. Pure CSS. | [Demo](https://kodza.dev/components/rating-scale/) |
@@ -260,7 +261,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Cards</b> · 10</summary>
+<summary><b>Cards</b> · 11</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -274,11 +275,12 @@ Written like it's going live tomorrow. Because it probably is.
 | [Seat Pricing](components/seat-pricing/) | A price that follows the seat count on a real range input: the total, the price per seat and the yearly saving roll digit by digit, the plan changes name past each threshold, and billing slides like a pill. | [Demo](https://kodza.dev/components/seat-pricing/) |
 | [Stack Cards](components/stack-cards/) | A pile of cards you throw: the top one leaves on the side you threw it, turned by your speed, and slides back under while the others step forward. Prev, Next, arrow keys and a rolling counter. | [Demo](https://kodza.dev/components/stack-cards/) |
 | [Sticky Cards](components/sticky-cards/) | Cards that stack as you scroll, each covered card stepping back and darkening. Plain position: sticky and a few lines of JS. No GSAP. | [Demo](https://kodza.dev/components/sticky-cards/) |
+| [Tilt Card](components/tilt-card/) | A card that leans towards the pointer on a spring, with its picture sliding underneath, a soft glare and layers that rise at different depths. It settles back when the pointer leaves. | [Demo](https://kodza.dev/components/tilt-card/) |
 
 </details>
 
 <details>
-<summary><b>Media</b> · 12</summary>
+<summary><b>Media</b> · 13</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -293,6 +295,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Lite Embed](components/lite-embed/) | A YouTube or Vimeo facade: a poster and a Play pill, nothing loaded from YouTube before the click. The player loads behind the poster, which lifts away once it's there. Without the script, a link to the video. | [Demo](https://kodza.dev/components/lite-embed/) |
 | [Masonry Grid](components/masonry-grid/) | Images of every height in columns that keep the reading order. Each one glides to its new place when the column count changes, and Load more brings the next ones in, one after another. | [Demo](https://kodza.dev/components/masonry-grid/) |
 | [Video Player](components/video-player/) | A native video with its own controls: the Play pill stretches into a bar with chapters on the track, captions, sound and full screen. It steps aside while the video plays. | [Demo](https://kodza.dev/components/video-player/) |
+| [View Switch](components/view-switch/) | A project list that switches between a grid and a list with a segmented control. Every picture, name and year glides to its new place, one after the other. Real radio buttons underneath. | [Demo](https://kodza.dev/components/view-switch/) |
 | [Zoom Lens](components/zoom-lens/) | A closer look under the pointer: a round lens follows with a little lag and shows the detail from a sharper file, or the picture itself zooms towards the pointer. | [Demo](https://kodza.dev/components/zoom-lens/) |
 
 </details>
@@ -369,11 +372,12 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Scroll</b> · 15</summary>
+<summary><b>Scroll</b> · 16</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Back to Top](components/back-to-top/) | A round button that shows up a screen down, its ring filling as you read. Its label unrolls on hover, the arrow takes off when you click. | [Demo](https://kodza.dev/components/back-to-top/) |
+| [Diagram Steps](components/diagram-steps/) | A diagram of your own, explained step by step while the section stays pinned: boxes light up, links draw themselves, loops march, a bar jumps to any step. | [Demo](https://kodza.dev/components/diagram-steps/) |
 | [Horizontal Scroll](components/horizontal-scroll/) | A section that pins itself while its cards slide sideways as you scroll down. Pictures drift in their frames, the counter rolls. A swipe on touch. | [Demo](https://kodza.dev/components/horizontal-scroll/) |
 | [Image Split Cards](components/image-split-cards/) | One image laid over a row of cards. Pinned while you scroll, it splits along the gaps, then each piece turns over to show its card, one after the other. Scroll back and the picture comes back together. | [Demo](https://kodza.dev/components/image-split-cards/) |
 | [Infinite Scroll](components/infinite-scroll/) | Placeholders the size of a post shimmer in, then turn into the posts without a jump. Two loads on their own, then a button, so the footer stays reachable. | [Demo](https://kodza.dev/components/infinite-scroll/) |
@@ -584,11 +588,12 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>FAQ</b> · 1</summary>
+<summary><b>FAQ</b> · 2</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [FAQ Split](components/faq-split/) | A two-column FAQ section: title, topics and a way out pinned on the left, questions by topic on the right, and FAQPage structured data from the page. | [Demo](https://kodza.dev/components/faq-split/) |
+| [Searchable FAQ](components/searchable-faq/) | A FAQ with a search field: questions filter as you type, matches are highlighted, topics with live counts, a contact fallback when nothing matches, deep links to a question and FAQPage structured data. | [Demo](https://kodza.dev/components/searchable-faq/) |
 
 </details>
 
@@ -612,10 +617,11 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Portfolio & projects</b> · 4</summary>
+<summary><b>Portfolio & projects</b> · 5</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
+| [Browser Frame](components/browser-frame/) | A browser window drawn in CSS around a full-page capture, which scrolls inside it on hover or focus at a steady pace, with a scroll marker, then runs back up. Phone variant. | [Demo](https://kodza.dev/components/browser-frame/) |
 | [Deck Deal](components/deck-deal/) | A portfolio grid that waits as a fanned deck of pictures. Deal sends the cards to their places one by one on a small arc, each caption rising as its card lands. Gather plays it back. | [Demo](https://kodza.dev/components/deck-deal/) |
 | [Drag Wall](components/drag-wall/) | A wall of projects bigger than the screen that you drag in every direction, with inertia. It repeats without a seam, steps back while it travels, and a click opens a picture from its tile. | [Demo](https://kodza.dev/components/drag-wall/) |
 | [Index Split](components/index-split/) | A project index that splits open at the row you pick: rows above leave by the top, rows below by the bottom, the thumbnail grows into a full cover and the name becomes its title. Close or Escape plays it back. | [Demo](https://kodza.dev/components/index-split/) |

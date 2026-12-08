@@ -1,0 +1,522 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Tilt Card
+   A card that leans toward the pointer and settles back flat on a spring. The picture slides the
+   other way behind its frame, the title floats in front, a white reflection follows the pointer
+   and the shadow shifts under it. --text stacks an icon, a title, a line and an action at
+   different depths. On a phone it only leans under the finger; on the keyboard, focus lifts it;
+   with reduced motion it stays flat. The whole card is one link.
+   Everything is tuned with the --kz-tilt-card-* variables; the lean and the spring, with the
+   constants at the top of the script. */
+.kodza-tilt-card {
+  --kz-tilt-card-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-tilt-card-bg: var(--kz-color-paper, #ffffff); /* the --text card */
+  --kz-tilt-card-muted: color-mix(in srgb, var(--kz-tilt-card-fg) 68%, transparent);
+  --kz-tilt-card-border: color-mix(in srgb, var(--kz-tilt-card-fg) 10%, transparent);
+  --kz-tilt-card-placeholder: color-mix(in srgb, var(--kz-tilt-card-fg) 8%, transparent); /* behind the picture while it loads */
+  --kz-tilt-card-ring: var(--kz-tilt-card-fg);
+  --kz-tilt-card-on-image: #f2f2f0; /* the caption, always on the picture */
+  --kz-tilt-card-glare: rgba(255, 255, 255, 0.3); /* the reflection on the picture */
+  --kz-tilt-card-glare-flat: rgba(255, 255, 255, 0.09); /* the reflection on the --text card */
+  --kz-tilt-card-shadow: rgba(0, 0, 0, 0.55);
+  --kz-tilt-card-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-tilt-card-ratio: 4 / 5; /* the picture */
+  --kz-tilt-card-perspective: 1000px; /* smaller = a stronger lean */
+  --kz-tilt-card-lift: 18px; /* how far the card comes toward you */
+  --kz-tilt-card-depth: 46px; /* how far the title floats in front of the picture, once lifted */
+  --kz-tilt-card-parallax: 6%; /* the picture's spare edge, room for it to slide */
+
+  display: block;
+  color: var(--kz-tilt-card-fg);
+  text-decoration: none;
+  perspective: var(--kz-tilt-card-perspective);
+  outline: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Set by the script: the lean, the picture's slide, the reflection and the lift */
+.kodza-tilt-card__body {
+  position: relative;
+  transform-style: preserve-3d;
+  transform:
+    rotateX(var(--kz-tilt-rx, 0deg))
+    rotateY(var(--kz-tilt-ry, 0deg))
+    translateZ(calc(var(--kz-tilt-lift, 0) * var(--kz-tilt-card-lift)));
+}
+
+.kodza-tilt-card.is-moving .kodza-tilt-card__body {
+  will-change: transform;
+}
+
+.kodza-tilt-card__shadow {
+  position: absolute;
+  inset: 8% 6% -2%;
+  border-radius: calc(20px * var(--kz-radius-scale, 1));
+  background: var(--kz-tilt-card-shadow);
+  filter: blur(28px);
+  opacity: calc(0.35 + var(--kz-tilt-lift, 0) * 0.4);
+  transform: translate3d(calc(var(--kz-tilt-mx, 0px) * -1.6), calc(18px + var(--kz-tilt-lift, 0) * 14px), -60px);
+  pointer-events: none;
+}
+
+.kodza-tilt-card__media {
+  position: relative;
+  aspect-ratio: var(--kz-tilt-card-ratio);
+  overflow: hidden;
+  border-radius: var(--kz-tilt-card-radius);
+  background: var(--kz-tilt-card-placeholder);
+  transform: translateZ(0);
+}
+
+/* A hairline, so a dark picture keeps its edge on a dark page */
+.kodza-tilt-card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--kz-tilt-card-border);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.kodza-tilt-card__img {
+  position: absolute;
+  inset: calc(-1 * var(--kz-tilt-card-parallax));
+  display: block;
+  width: calc(100% + 2 * var(--kz-tilt-card-parallax));
+  max-width: none;
+  height: calc(100% + 2 * var(--kz-tilt-card-parallax));
+  object-fit: cover;
+  transform: translate3d(var(--kz-tilt-mx, 0px), var(--kz-tilt-my, 0px), 0);
+}
+
+/* A dark veil under the caption, so it reads on any picture */
+.kodza-tilt-card__shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 55%;
+  background: linear-gradient(to top, rgba(10, 10, 10, 0.62), rgba(10, 10, 10, 0));
+  pointer-events: none;
+}
+
+.kodza-tilt-card__glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--kz-tilt-gx, 50%) var(--kz-tilt-gy, 50%), var(--kz-tilt-card-glare), transparent 52%);
+  opacity: calc(var(--kz-tilt-lift, 0) * 0.9);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.kodza-tilt-card__caption {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--kz-tilt-card-on-image);
+  transform: translateZ(calc(var(--kz-tilt-card-depth) * var(--kz-tilt-lift, 0)));
+  pointer-events: none;
+}
+
+.kodza-tilt-card__title {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(26px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-tilt-card__meta {
+  display: block;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: color-mix(in srgb, var(--kz-tilt-card-on-image) 72%, transparent);
+  white-space: nowrap;
+}
+
+/* --text: the layers sit at different depths, the action closest to you */
+.kodza-tilt-card__box {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid var(--kz-tilt-card-border);
+  border-radius: var(--kz-tilt-card-radius);
+  background: var(--kz-tilt-card-bg);
+  transform-style: preserve-3d;
+}
+
+.kodza-tilt-card__flat {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.kodza-tilt-card__flat .kodza-tilt-card__glare {
+  background: radial-gradient(circle at var(--kz-tilt-gx, 50%) var(--kz-tilt-gy, 50%), var(--kz-tilt-card-glare-flat), transparent 55%);
+  mix-blend-mode: normal;
+}
+
+.kodza-tilt-card__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+  background: var(--kz-tilt-card-fg);
+  color: var(--kz-tilt-card-bg);
+  transform: translateZ(calc(var(--kz-tilt-card-depth) * 0.74 * var(--kz-tilt-lift, 0)));
+}
+
+.kodza-tilt-card__icon svg {
+  display: block;
+}
+
+.kodza-tilt-card__heading {
+  margin: 18px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(22px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.2;
+  letter-spacing: var(--kz-font-display-tracking, -0.02em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: inherit;
+  transform: translateZ(calc(var(--kz-tilt-card-depth) * var(--kz-tilt-lift, 0)));
+}
+
+.kodza-tilt-card__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--kz-tilt-card-muted);
+  text-wrap: pretty;
+  transform: translateZ(calc(var(--kz-tilt-card-depth) * 0.52 * var(--kz-tilt-lift, 0)));
+}
+
+.kodza-tilt-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  height: 36px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--kz-tilt-card-border);
+  border-radius: var(--kz-radius-pill, 999px);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+  transform: translateZ(calc(var(--kz-tilt-card-depth) * 1.22 * var(--kz-tilt-lift, 0)));
+}
+
+.kodza-tilt-card:focus-visible {
+  outline: 2px solid var(--kz-tilt-card-ring);
+  outline-offset: 4px;
+  border-radius: var(--kz-tilt-card-radius);
+}
+
+/* Reduced motion: the card stays flat, and so do its layers */
+@media (prefers-reduced-motion: reduce) {
+  .kodza-tilt-card__body,
+  .kodza-tilt-card__body * {
+    transform: none !important;
+  }
+}
+
+/* Theming example — on a dark background:
+.dark-section .kodza-tilt-card {
+  --kz-tilt-card-fg: #f2f2f0;
+  --kz-tilt-card-bg: #161616;
+  --kz-tilt-card-border: rgba(255, 255, 255, 0.12);
+}
+*/
+
+/* kodza-guard b41efc058fde — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-tilt-card):not(#_) {
+  border-radius: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-tilt-card:not(#_) {
+  border: revert;
+  padding: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-tilt-card__body:not(#_),
+.kodza-tilt-card__shadow:not(#_),
+.kodza-tilt-card__media:not(#_),
+.kodza-tilt-card__shade:not(#_),
+.kodza-tilt-card__glare:not(#_),
+.kodza-tilt-card__caption:not(#_),
+.kodza-tilt-card__meta:not(#_),
+.kodza-tilt-card__flat:not(#_),
+.kodza-tilt-card__icon:not(#_),
+.kodza-tilt-card__action:not(#_),
+.kodza-tilt-card__caption div:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-tilt-card__img:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-tilt-card__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  margin-top: revert;
+  margin-right: revert;
+  margin-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-tilt-card__heading:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-tilt-card__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-tilt-card__icon svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-tilt-card__heading:not(#_):where(:not([hidden])),
+.kodza-tilt-card__text:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-tilt-card__heading:not(#_):where([hidden]),
+.kodza-tilt-card__text:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-tilt-card__media:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-tilt-card:not(#_) {
+  display: block;
+  color: var(--kz-tilt-card-fg);
+  text-decoration: none;
+  outline: none;
+}
+
+.kodza-tilt-card__img:not(#_) {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.kodza-tilt-card__title:not(#_) {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(26px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-tilt-card__icon svg:not(#_) {
+  display: block;
+}
+
+.kodza-tilt-card__heading:not(#_) {
+  margin: 18px 0 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(22px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.2;
+  letter-spacing: var(--kz-font-display-tracking, -0.02em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: inherit;
+}
+
+.kodza-tilt-card__text:not(#_) {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--kz-tilt-card-muted);
+}
+
+.kodza-tilt-card:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-tilt-card-ring);
+  outline-offset: 4px;
+  border-radius: var(--kz-tilt-card-radius);
+}
