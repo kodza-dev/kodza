@@ -1,0 +1,989 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Search Overlay
+   The site search behind the magnifier of a header. The button (or the / key) drops a curtain
+   over the whole screen and the field takes the focus. Empty, it offers the popular pages; as you
+   type, the results sort themselves into groups and each new row rises from behind its mask while
+   the rows already there stay put. A highlight glides between rows under the arrow keys, Enter
+   opens, Escape lifts the curtain and gives the focus back to the button.
+   It is a real search form (name="s", the WordPress search) that works without the script. The
+   results are declared in the HTML, or fetched from a JSON address such as the WordPress REST API
+   (data-source, see component.js).
+   Everything is tuned with the --kz-search-overlay-* variables, the words in data-text-* (script). */
+.kodza-search-overlay {
+  --kz-search-overlay-fg: var(--kz-color-ink, #0a0a0a); /* the button */
+  --kz-search-overlay-line: color-mix(in srgb, var(--kz-search-overlay-fg) 14%, transparent);
+  --kz-search-overlay-bg: var(--kz-color-ink, #0a0a0a); /* the curtain */
+  --kz-search-overlay-on: var(--kz-color-page, #f2f2f0); /* its text */
+  --kz-search-overlay-muted: color-mix(in srgb, var(--kz-search-overlay-on) 60%, transparent);
+  --kz-search-overlay-rule: color-mix(in srgb, var(--kz-search-overlay-on) 18%, transparent);
+  --kz-search-overlay-soft: color-mix(in srgb, var(--kz-search-overlay-on) 10%, transparent); /* the highlight */
+  --kz-search-overlay-width: 880px; /* the column of the curtain */
+  --kz-search-overlay-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --kz-search-overlay-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --kz-search-overlay-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+
+  display: inline-flex;
+  color: var(--kz-search-overlay-fg);
+}
+
+.kodza-search-overlay__open {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--kz-search-overlay-line);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-out),
+    border-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-out),
+    color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-out);
+}
+
+.kodza-search-overlay__open svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* The button hints at the curtain it opens */
+@media (hover: hover) {
+  .kodza-search-overlay__open:hover {
+    border-color: var(--kz-search-overlay-bg);
+    background: var(--kz-search-overlay-bg);
+    color: var(--kz-search-overlay-on);
+  }
+}
+
+.kodza-search-overlay__open:focus-visible {
+  outline: 2px solid var(--kz-search-overlay-fg);
+  outline-offset: 2px;
+}
+
+.kodza-search-overlay__dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--kz-search-overlay-bg);
+  color: var(--kz-search-overlay-on);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.kodza-search-overlay__dialog::backdrop {
+  background: transparent;
+}
+
+.kodza-search-overlay__inner {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--kz-search-overlay-width) + 2 * clamp(16px, 4vw, 40px));
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(16px, 6vh, 64px) clamp(16px, 4vw, 40px) 0;
+}
+
+.kodza-search-overlay__form {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  border-bottom: 1px solid var(--kz-search-overlay-rule);
+  transition: border-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-out);
+}
+
+.kodza-search-overlay__form:focus-within {
+  border-bottom-color: var(--kz-search-overlay-on);
+}
+
+.kodza-search-overlay__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  opacity: 0.6;
+}
+
+.kodza-search-overlay__input {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 72px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(24px, 3.4vw, 36px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.kodza-search-overlay__input::placeholder {
+  color: var(--kz-search-overlay-muted);
+  opacity: 1;
+}
+
+.kodza-search-overlay__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.kodza-search-overlay__close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 40px;
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--kz-search-overlay-rule);
+  border-radius: calc(8px * var(--kz-radius-scale, 1));
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-label, var(--kz-search-overlay-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-search-overlay__close:hover {
+    background: var(--kz-search-overlay-soft);
+  }
+}
+
+.kodza-search-overlay__close:focus-visible,
+.kodza-search-overlay__row:focus-visible {
+  outline: 2px solid var(--kz-search-overlay-on);
+  outline-offset: 2px;
+}
+
+.kodza-search-overlay__cross {
+  display: none;
+  width: 13px;
+  height: 13px;
+}
+
+/* No Escape key on a phone: a cross instead */
+@media (hover: none) {
+  .kodza-search-overlay__esc {
+    display: none;
+  }
+
+  .kodza-search-overlay__cross {
+    display: block;
+  }
+}
+
+.kodza-search-overlay__meta {
+  display: grid;
+  margin: 0;
+  padding: 20px 12px 8px;
+  /* The rolling words are masked at the line itself, not at the padding around it */
+  clip-path: inset(20px 0 8px 0);
+  color: var(--kz-search-overlay-muted);
+  font-family: var(--kz-font-label, var(--kz-search-overlay-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.06em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-search-overlay__meta-text {
+  grid-area: 1 / 1;
+}
+
+.kodza-search-overlay__results {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -12px;
+  padding: 0 12px 32px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.kodza-search-overlay__list {
+  position: relative;
+}
+
+.kodza-search-overlay__highlight {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--kz-hl-h, 56px);
+  border-radius: calc(10px * var(--kz-radius-scale, 1));
+  background: var(--kz-search-overlay-soft);
+  opacity: var(--kz-hl-on, 0);
+  transform: translateY(var(--kz-hl-y, 0));
+  pointer-events: none;
+}
+
+.kodza-search-overlay__dialog.is-open .kodza-search-overlay__highlight {
+  transition:
+    transform calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-ease),
+    height calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-ease),
+    opacity calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-search-overlay__heading {
+  margin: 0;
+  padding: 16px 12px 6px;
+  color: var(--kz-search-overlay-muted);
+  font-family: var(--kz-font-label, var(--kz-search-overlay-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.06em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+/* Empty, the popular rows come without their group names */
+.kodza-search-overlay__list.is-popular .kodza-search-overlay__heading {
+  display: none;
+}
+
+.kodza-search-overlay__group[hidden],
+.kodza-search-overlay__row[hidden],
+.kodza-search-overlay__empty[hidden] {
+  display: none;
+}
+
+.kodza-search-overlay__row {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: calc(10px * var(--kz-radius-scale, 1));
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-search-overlay__line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 9px 12px;
+}
+
+.kodza-search-overlay__thumb {
+  flex: none;
+  width: 56px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(6px * var(--kz-radius-scale, 1));
+  object-fit: cover;
+}
+
+.kodza-search-overlay__text {
+  display: grid;
+  min-width: 0;
+}
+
+.kodza-search-overlay__title {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kodza-search-overlay__title mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.kodza-search-overlay__sub {
+  overflow: hidden;
+  color: var(--kz-search-overlay-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kodza-search-overlay__aside {
+  flex: none;
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--kz-search-overlay-muted);
+  font-family: var(--kz-font-label, var(--kz-search-overlay-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-search-overlay__empty {
+  max-width: 38ch;
+  margin: 12px 12px 0;
+  color: var(--kz-search-overlay-muted);
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-search-overlay__open,
+  .kodza-search-overlay__form,
+  .kodza-search-overlay__close,
+  .kodza-search-overlay__dialog.is-open .kodza-search-overlay__highlight {
+    transition: none;
+  }
+}
+
+/* Dark theme example: the curtain turns light over a dark page
+.your-dark-section .kodza-search-overlay {
+  --kz-search-overlay-fg: #f2f2f0;
+  --kz-search-overlay-bg: #f2f2f0;
+  --kz-search-overlay-on: #0a0a0a;
+}
+*/
+
+/* kodza-guard 52b8a859841e — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-search-overlay__open):not(#_),
+:where(.kodza-search-overlay__close):not(#_),
+:where(.kodza-search-overlay__row):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-search-overlay__heading):not(#_):where(:not([hidden])),
+:where(.kodza-search-overlay__empty):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-search-overlay__heading):not(#_):where([hidden]),
+:where(.kodza-search-overlay__empty):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-search-overlay:not(#_),
+.kodza-search-overlay__esc:not(#_),
+.kodza-search-overlay__meta-text:not(#_),
+.kodza-search-overlay__results:not(#_),
+.kodza-search-overlay__list:not(#_),
+.kodza-search-overlay__highlight:not(#_),
+.kodza-search-overlay__group:not(#_),
+.kodza-search-overlay__text:not(#_),
+.kodza-search-overlay__aside:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-search-overlay__open:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-search-overlay__dialog:not(#_) {
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-search-overlay__form:not(#_) {
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-top-width: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-top-style: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-top-color: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-search-overlay__icon:not(#_),
+.kodza-search-overlay__cross:not(#_),
+.kodza-search-overlay__open svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-search-overlay__input:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  outline-offset: revert;
+  max-width: revert;
+  max-height: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-search-overlay__close:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-search-overlay__meta:not(#_),
+.kodza-search-overlay__heading:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-search-overlay__row:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-search-overlay__thumb:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-search-overlay__title:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-search-overlay__sub:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-search-overlay__empty:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-search-overlay__dialog:not(#_):where(:not([hidden])),
+.kodza-search-overlay__icon:not(#_):where(:not([hidden])),
+.kodza-search-overlay__input:not(#_):where(:not([hidden])),
+.kodza-search-overlay__thumb:not(#_):where(:not([hidden])),
+.kodza-search-overlay__title:not(#_):where(:not([hidden])),
+.kodza-search-overlay__sub:not(#_):where(:not([hidden])),
+.kodza-search-overlay__open svg:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-search-overlay__dialog:not(#_):where([hidden]),
+.kodza-search-overlay__icon:not(#_):where([hidden]),
+.kodza-search-overlay__input:not(#_):where([hidden]),
+.kodza-search-overlay__thumb:not(#_):where([hidden]),
+.kodza-search-overlay__title:not(#_):where([hidden]),
+.kodza-search-overlay__sub:not(#_):where([hidden]),
+.kodza-search-overlay__open svg:where(:not([class*="kodza-"])):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-search-overlay__open:not(#_) {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--kz-search-overlay-line);
+  border-radius: var(--kz-radius-pill, 999px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-out),
+    border-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-out),
+    color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-out);
+}
+
+@media (hover: hover) {
+  .kodza-search-overlay__open:hover:not(#_) {
+    border-color: var(--kz-search-overlay-bg);
+    background: var(--kz-search-overlay-bg);
+    color: var(--kz-search-overlay-on);
+  }
+}
+
+.kodza-search-overlay__open:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-search-overlay-fg);
+  outline-offset: 2px;
+}
+
+.kodza-search-overlay__dialog:not(#_) {
+  position: fixed;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--kz-search-overlay-bg);
+  color: var(--kz-search-overlay-on);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.kodza-search-overlay__form:not(#_) {
+  display: flex;
+  margin: 0;
+  border-bottom: 1px solid var(--kz-search-overlay-rule);
+  transition: border-color calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-search-overlay-out);
+}
+
+.kodza-search-overlay__form:focus-within:not(#_) {
+  border-bottom-color: var(--kz-search-overlay-on);
+}
+
+.kodza-search-overlay__input:not(#_) {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 72px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(24px, 3.4vw, 36px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.kodza-search-overlay__input:not(#_)::placeholder {
+  color: var(--kz-search-overlay-muted);
+  opacity: 1;
+}
+
+.kodza-search-overlay__input:not(#_)::-webkit-search-cancel-button {
+  display: none;
+}
+
+.kodza-search-overlay__close:not(#_) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 40px;
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--kz-search-overlay-rule);
+  border-radius: calc(8px * var(--kz-radius-scale, 1));
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-label, var(--kz-search-overlay-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-search-overlay__close:hover:not(#_) {
+    background: var(--kz-search-overlay-soft);
+  }
+}
+
+.kodza-search-overlay__close:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-search-overlay-on);
+  outline-offset: 2px;
+}
+
+.kodza-search-overlay__row:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-search-overlay-on);
+  outline-offset: 2px;
+}
+
+.kodza-search-overlay__cross:not(#_) {
+  display: none;
+}
+
+@media (hover: none) {
+  .kodza-search-overlay__cross:not(#_) {
+    display: block;
+  }
+}
+
+.kodza-search-overlay__meta:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 20px 12px 8px;
+  color: var(--kz-search-overlay-muted);
+  font-family: var(--kz-font-label, var(--kz-search-overlay-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.06em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-search-overlay__heading:not(#_) {
+  margin: 0;
+  padding: 16px 12px 6px;
+  color: var(--kz-search-overlay-muted);
+  font-family: var(--kz-font-label, var(--kz-search-overlay-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.06em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-search-overlay__list.is-popular .kodza-search-overlay__heading:not(#_) {
+  display: none;
+}
+
+.kodza-search-overlay__row[hidden]:not(#_),
+.kodza-search-overlay__empty[hidden]:not(#_) {
+  display: none;
+}
+
+.kodza-search-overlay__row:not(#_) {
+  position: relative;
+  display: block;
+  border-radius: calc(10px * var(--kz-radius-scale, 1));
+  color: inherit;
+  text-decoration: none;
+}
+
+.kodza-search-overlay__thumb:not(#_) {
+  border-radius: calc(6px * var(--kz-radius-scale, 1));
+}
+
+.kodza-search-overlay__title:not(#_) {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.kodza-search-overlay__sub:not(#_) {
+  color: var(--kz-search-overlay-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.kodza-search-overlay__empty:not(#_) {
+  max-width: 38ch;
+  margin: 12px 12px 0;
+  color: var(--kz-search-overlay-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-search-overlay__open:not(#_),
+  .kodza-search-overlay__close:not(#_) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-search-overlay__form:not(#_) {
+    transition: none;
+  }
+}

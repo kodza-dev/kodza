@@ -1,0 +1,429 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Post Navigation
+   The previous and next posts at the end of an article. Pointing at one, or tabbing to it, its
+   title slides inwards and its thumbnail opens from the outer edge while the picture settles,
+   and the arrow steps on. On touch screens the thumbnail is there from the start. Narrower than
+   --kz-post-navigation-stack, the two links stack. Pure CSS: drop either link when there is no
+   post on that side, the other one keeps its side.
+   Everything is tuned with the --kz-post-navigation-* variables. */
+.kodza-post-navigation {
+  --kz-post-navigation-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-post-navigation-muted: color-mix(in srgb, var(--kz-post-navigation-ink) 62%, transparent);
+  --kz-post-navigation-line: color-mix(in srgb, var(--kz-post-navigation-ink) 12%, transparent);
+  --kz-post-navigation-placeholder: color-mix(in srgb, var(--kz-post-navigation-ink) 6%, transparent);
+  --kz-post-navigation-thumb: clamp(92px, 11vw, 124px); /* the thumbnail's width */
+  --kz-post-navigation-ratio: 4 / 3;
+  --kz-post-navigation-gap: 20px; /* between the thumbnail and the words */
+  --kz-post-navigation-pad: clamp(4px, 2vw, 24px); /* left and right of each link */
+  --kz-post-navigation-radius: calc(10px * var(--kz-radius-scale, 1));
+  --kz-post-navigation-size: calc(clamp(20px, 2.3vw, 26px) * var(--kz-font-display-scale, 1)); /* a post's title */
+  --kz-post-navigation-duration: calc(0.75s * var(--kz-motion-scale, 1));
+  --kz-post-navigation-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --kz-post-navigation-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+
+  container: kodza-post-navigation / inline-size;
+  display: block;
+  width: 100%;
+  color: var(--kz-post-navigation-ink);
+}
+
+.kodza-post-navigation__link {
+  --kz-post-navigation-shift: calc(var(--kz-post-navigation-thumb) + var(--kz-post-navigation-gap));
+  display: grid;
+  grid-template-columns: var(--kz-post-navigation-thumb) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--kz-post-navigation-gap);
+  box-sizing: border-box;
+  padding: 28px var(--kz-post-navigation-pad);
+  overflow: hidden;
+  border-top: 1px solid var(--kz-post-navigation-line);
+  border-bottom: 1px solid var(--kz-post-navigation-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.kodza-post-navigation__link + .kodza-post-navigation__link {
+  margin-top: -1px;
+}
+
+.kodza-post-navigation__link--next {
+  grid-template-columns: minmax(0, 1fr) var(--kz-post-navigation-thumb);
+  text-align: right;
+}
+
+.kodza-post-navigation__link--next .kodza-post-navigation__thumb {
+  order: 2;
+}
+
+.kodza-post-navigation__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.kodza-post-navigation__thumb {
+  display: block;
+  aspect-ratio: var(--kz-post-navigation-ratio);
+  overflow: hidden;
+  border-radius: var(--kz-post-navigation-radius);
+  background: var(--kz-post-navigation-placeholder);
+}
+
+.kodza-post-navigation__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+.kodza-post-navigation__text {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kodza-post-navigation__dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--kz-font-label, var(--kz-post-navigation-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-post-navigation-muted);
+}
+
+.kodza-post-navigation__link--next .kodza-post-navigation__dir {
+  justify-content: flex-end;
+}
+
+.kodza-post-navigation__arrow {
+  flex: none;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.kodza-post-navigation__title {
+  font-family: var(--kz-font-display, inherit);
+  font-size: var(--kz-post-navigation-size);
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.15;
+  letter-spacing: var(--kz-font-display-tracking, -0.03em);
+  text-transform: var(--kz-font-display-case, none);
+  text-wrap: balance;
+}
+
+.kodza-post-navigation__meta {
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  color: var(--kz-post-navigation-muted);
+}
+
+@container kodza-post-navigation (min-width: 640px) {
+  .kodza-post-navigation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .kodza-post-navigation__link + .kodza-post-navigation__link {
+    margin-top: 0;
+    border-left: 1px solid var(--kz-post-navigation-line);
+  }
+
+  .kodza-post-navigation__link--next:only-child {
+    grid-column: 2;
+  }
+}
+
+/* With a pointer, the thumbnail waits behind its edge and the words fill its place */
+@media (hover: hover) {
+  .kodza-post-navigation__thumb {
+    clip-path: inset(0 100% 0 0 round var(--kz-post-navigation-radius));
+    transition: clip-path var(--kz-post-navigation-duration) var(--kz-post-navigation-ease);
+  }
+
+  .kodza-post-navigation__link--next .kodza-post-navigation__thumb {
+    clip-path: inset(0 0 0 100% round var(--kz-post-navigation-radius));
+  }
+
+  .kodza-post-navigation__thumb img {
+    transform: scale(1.25);
+    transition: transform calc(var(--kz-post-navigation-duration) * 1.33) var(--kz-post-navigation-ease);
+  }
+
+  .kodza-post-navigation__text {
+    transform: translateX(calc(-1 * var(--kz-post-navigation-shift)));
+    transition: transform var(--kz-post-navigation-duration) var(--kz-post-navigation-ease);
+  }
+
+  .kodza-post-navigation__link--next .kodza-post-navigation__text {
+    transform: translateX(var(--kz-post-navigation-shift));
+  }
+
+  .kodza-post-navigation__arrow {
+    transition: transform calc(var(--kz-post-navigation-duration) * 0.66) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kodza-post-navigation__link:is(:hover, :focus-visible) .kodza-post-navigation__thumb {
+    clip-path: inset(0 0 0 0 round var(--kz-post-navigation-radius));
+  }
+
+  .kodza-post-navigation__link:is(:hover, :focus-visible) .kodza-post-navigation__thumb img,
+  .kodza-post-navigation__link:is(:hover, :focus-visible) .kodza-post-navigation__text {
+    transform: none;
+  }
+
+  .kodza-post-navigation__link--prev:is(:hover, :focus-visible) .kodza-post-navigation__arrow {
+    transform: translateX(-5px);
+  }
+
+  .kodza-post-navigation__link--next:is(:hover, :focus-visible) .kodza-post-navigation__arrow {
+    transform: translateX(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-post-navigation__thumb,
+  .kodza-post-navigation__thumb img,
+  .kodza-post-navigation__text,
+  .kodza-post-navigation__arrow {
+    transition: none;
+  }
+}
+
+/* kodza-guard 10caca657a10 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-post-navigation__link):not(#_) {
+  outline: revert;
+  margin-top: revert;
+  border-left-width: revert;
+  border-left-style: revert;
+  border-left-color: revert;
+  outline-offset: revert;
+  text-align: revert;
+}
+
+:where(.kodza-post-navigation__arrow):not(#_),
+:where(.kodza-post-navigation__thumb img:where(:not([class*="kodza-"]))):not(#_) {
+  transition: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-post-navigation:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-post-navigation__link:not(#_) {
+  border-radius: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  margin-right: revert;
+  margin-bottom: revert;
+  margin-left: revert;
+  border-right-width: revert;
+  border-right-style: revert;
+  border-right-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-post-navigation__thumb:not(#_),
+.kodza-post-navigation__text:not(#_),
+.kodza-post-navigation__dir:not(#_),
+.kodza-post-navigation__title:not(#_),
+.kodza-post-navigation__meta:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-post-navigation__arrow:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-post-navigation__thumb img:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-post-navigation:not(#_) {
+  display: block;
+  color: var(--kz-post-navigation-ink);
+}
+
+.kodza-post-navigation__link:not(#_) {
+  display: grid;
+  box-sizing: border-box;
+  padding: 28px var(--kz-post-navigation-pad);
+  border-top: 1px solid var(--kz-post-navigation-line);
+  border-bottom: 1px solid var(--kz-post-navigation-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.kodza-post-navigation__link + .kodza-post-navigation__link:not(#_) {
+  margin-top: -1px;
+}
+
+.kodza-post-navigation__link--next:not(#_) {
+  text-align: right;
+}
+
+.kodza-post-navigation__link:focus-visible:not(#_) {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.kodza-post-navigation__thumb img:not(#_) {
+  display: block;
+  max-width: none;
+  margin: 0;
+}
+
+.kodza-post-navigation__arrow:not(#_) {
+  display: block;
+}
+
+@container kodza-post-navigation (min-width: 640px) {
+  .kodza-post-navigation:not(#_) {
+    display: grid;
+  }
+}
+
+@container kodza-post-navigation (min-width: 640px) {
+  .kodza-post-navigation__link + .kodza-post-navigation__link:not(#_) {
+    margin-top: 0;
+    border-left: 1px solid var(--kz-post-navigation-line);
+  }
+}
+
+@media (hover: hover) {
+  .kodza-post-navigation__thumb img:not(#_) {
+    transition: transform calc(var(--kz-post-navigation-duration) * 1.33) var(--kz-post-navigation-ease);
+  }
+}
+
+@media (hover: hover) {
+  .kodza-post-navigation__arrow:not(#_) {
+    transition: transform calc(var(--kz-post-navigation-duration) * 0.66) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-post-navigation__thumb img:not(#_),
+  .kodza-post-navigation__arrow:not(#_) {
+    transition: none;
+  }
+}

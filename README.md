@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 329. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 333. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-329 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+333 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -164,7 +164,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Navigation</b> · 22</summary>
+<summary><b>Navigation</b> · 24</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -177,9 +177,11 @@ Written like it's going live tomorrow. Because it probably is.
 | [Expanding Pill Menu](components/expanding-pill-menu/) | A Menu button that grows into the menu around itself: the card widens, then unfolds, Close stays on the button, and each link rises as the edge uncovers it. Grows upward near the bottom. | [Demo](https://kodza.dev/components/expanding-pill-menu/) |
 | [Fullscreen Menu](components/fullscreen-menu/) | A fullscreen menu: a curtain comes down with its edge bending as it moves, the page backs off under it, and each link rises as the edge passes. Closing plays it backwards. | [Demo](https://kodza.dev/components/fullscreen-menu/) |
 | [Hover Nav](components/hover-nav/) | A pill of links where the highlight slides under the pointer and settles back on the current page. The ink version turns the text white right at its edges. | [Demo](https://kodza.dev/components/hover-nav/) |
+| [Language Switcher](components/language-switcher/) | A language switcher for a site header: a pill of codes where the ink slides to the chosen one, or a globe menu that unrolls. Real links with hreflang. | [Demo](https://kodza.dev/components/language-switcher/) |
 | [Multi-Level Menu](components/multi-level-menu/) | A burger drawer for menus with levels: each sub-menu slides in over the last, the top row rolls to the level's name and leads back, and it reads the list wp_nav_menu() writes. | [Demo](https://kodza.dev/components/multi-level-menu/) |
 | [Pagination](components/pagination/) | Seven slots that never jump: the ink pill slides to the page and the numbers that change roll into place. Compact version included. | [Demo](https://kodza.dev/components/pagination/) |
 | [Scroll Header](components/scroll-header/) | A floating glass pill that clears the top of the page, frosts as you scroll, steps aside while you read and turns to dark glass over dark sections. | [Demo](https://kodza.dev/components/scroll-header/) |
+| [Search Overlay](components/search-overlay/) | The site search behind a header magnifier: a curtain drops, results group as you type and rise from a mask. A real ?s= form, results from the HTML or a JSON address. | [Demo](https://kodza.dev/components/search-overlay/) |
 | [Shutter Menu](components/shutter-menu/) | A menu that comes down under your header like a shutter: each link rises as the edge reaches it, Menu rolls to Close. The panel is a native popover, so Escape, a click outside and focus return come free. | [Demo](https://kodza.dev/components/shutter-menu/) |
 | [Side Reveal Menu](components/side-reveal-menu/) | A menu under the page: the page slides left and shrinks into a card, the menu was underneath, and each link rises as the page's edge passes. A click on the card closes it. | [Demo](https://kodza.dev/components/side-reveal-menu/) |
 | [Sidebar Menu](components/sidebar-toggle-menu/) | A side panel that slides in over the page, then big links rise one by one. A real dialog: focus kept inside, Escape to leave. No GSAP. | [Demo](https://kodza.dev/components/sidebar-toggle-menu/) |
@@ -599,11 +601,12 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Blog & news</b> · 1</summary>
+<summary><b>Blog & news</b> · 2</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Journal List](components/journal-list/) | A blog or news section: the latest post in large, the others in rows with date, category and reading time, a picture that follows the pointer over a row, and categories in a sliding pill that filter the rows. | [Demo](https://kodza.dev/components/journal-list/) |
+| [Post Navigation](components/post-navigation/) | Previous and next post links for the end of an article: on hover or focus the title slides inwards, the thumbnail opens from the outer edge and the arrow steps on. Pure CSS, stacks on narrow screens. | [Demo](https://kodza.dev/components/post-navigation/) |
 
 </details>
 
@@ -641,7 +644,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>E-commerce</b> · 11</summary>
+<summary><b>E-commerce</b> · 12</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -653,6 +656,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Product Gallery](components/product-gallery/) | The photos of a product page: each slides in from the side you head to and zooms towards the mouse, a click opens it full screen, and a colour chosen on the page switches the photos. | [Demo](https://kodza.dev/components/product-gallery/) |
 | [Product Grid](components/product-grid/) | A shop collection grid with category pills, colour dots and a sort: cards that go step back, the rest glide to their place, the count rolls and the address keeps the filters. | [Demo](https://kodza.dev/components/product-grid/) |
 | [Product Page](components/product-page/) | A whole product page in one block: photos held in view while the buy box scrolls past, colours that switch the photos, the reviews, You may also like, and on a phone a bar with Add to cart once the buy box has gone. | [Demo](https://kodza.dev/components/product-page/) |
+| [Promo Code Field](components/promo-code-field/) | The order summary of a checkout with its promo code field: the field unfolds, Apply says it is checking, a good code becomes a removable chip and the totals roll to the new price, a wrong one says why under the field. | [Demo](https://kodza.dev/components/promo-code-field/) |
 | [Quick View](components/quick-view/) | Shop card whose photo grows into a window with a short buy form: colour, size, Add to cart. Escape or the veil send it back into its card, which keeps the chosen colour. A sheet on phones. | [Demo](https://kodza.dev/components/quick-view/) |
 | [Size Guide](components/size-guide/) | A size guide link that opens the size chart in a drawer, with cm and inches that roll from one to the other and the size picked in the product form underlined. | [Demo](https://kodza.dev/components/size-guide/) |
 | [Sticky Buy Bar](components/sticky-buy-bar/) | A bar that comes up from the bottom once the page's Add to cart has scrolled away, never over the footer or the open cart. A call variant carries one link (Book a table) and a close it remembers. | [Demo](https://kodza.dev/components/sticky-buy-bar/) |
