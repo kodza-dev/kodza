@@ -63,18 +63,29 @@
 
     // The old text rises out of its window as the new one comes from below. A change that lands
     // mid-roll drops the one already leaving, and the old one leaves from where it stands
+    // The two lines take turns: the one that left comes back with the next text, so a theme or a
+    // script holding on to them never sees an element go
     const roll = (box, text, moving, duration = 700) => {
       const old = box.lastElementChild;
       if (old?.textContent === text) return;
-      [...box.children].forEach((el) => el !== old && el.remove());
-      const next = span(text);
+      const next = (old && box.firstElementChild !== old && box.firstElementChild) || span('');
+      next.getAnimations().forEach((a) => a.cancel());
+      next.textContent = text;
+      next.hidden = false;
       box.append(next);
       if (!old) return;
-      if (!moving || still) return old.remove();
+      if (!moving || still) {
+        old.hidden = true;
+        return;
+      }
       const y = new DOMMatrixReadOnly(getComputedStyle(old).transform).m42;
       old.getAnimations().forEach((a) => a.cancel());
       const timing = { duration: duration * pace, easing: EASE };
-      old.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(-110%)' }], { ...timing, fill: 'forwards' }).finished.then(() => old.remove(), () => {});
+      const leave = old.animate([{ transform: `translateY(${y}px)` }, { transform: 'translateY(-110%)' }], { ...timing, fill: 'forwards' });
+      leave.finished.then(() => {
+        old.hidden = true;
+        leave.cancel();
+      }, () => {});
       next.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], timing);
     };
 

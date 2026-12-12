@@ -11,7 +11,7 @@ A testimonials section: three columns of cards drift slowly in opposite directio
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-testimonial-wall.html`](kodza-testimonial-wall.html) | 7.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-testimonial-wall.css`](kodza-testimonial-wall.css) | 20.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-testimonial-wall.css`](kodza-testimonial-wall.css) | 20.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-testimonial-wall.js`](kodza-testimonial-wall.js) | 12.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `[data-kodza-testimonial-wall]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-testimonial-wall-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-testimonial-wall-dim` | `color-mix(in srgb, var(--kz-testimonial-wall-ink) 64%, transparent)` |  |
+| `--kz-testimonial-wall-dim` | `color-mix(in srgb, var(--kz-testimonial-wall-ink) clamp(0%, var(--kz-text-muted, 62%) + 2%, 100%), transparent)` |  |
 | `--kz-testimonial-wall-card` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-testimonial-wall-line` | `color-mix(in srgb, var(--kz-testimonial-wall-ink) 10%, transparent)` |  |
 | `--kz-testimonial-wall-line-strong` | `color-mix(in srgb, var(--kz-testimonial-wall-ink) 42%, transparent)` | the pointed card |

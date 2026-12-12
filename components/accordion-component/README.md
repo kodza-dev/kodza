@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-accordion` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-accordion-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-accordion-muted` | `color-mix(in srgb, var(--kz-accordion-fg) 62%, transparent)` |  |
+| `--kz-accordion-muted` | `color-mix(in srgb, var(--kz-accordion-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-accordion-line` | `color-mix(in srgb, var(--kz-accordion-fg) 12%, transparent)` |  |
 | `--kz-accordion-soft` | `color-mix(in srgb, var(--kz-accordion-fg) 5%, transparent)` |  |
 | `--kz-accordion-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |

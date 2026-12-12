@@ -11,7 +11,7 @@ Features in 3 or 4 columns on hairlines that never double up or hang loose, at a
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-feature-grid.html`](kodza-feature-grid.html) | 4.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-feature-grid.css`](kodza-feature-grid.css) | 27.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-feature-grid.css`](kodza-feature-grid.css) | 27.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-feature-grid.js`](kodza-feature-grid.js) | 11.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,8 +47,8 @@ CSS variables, set on `.kodza-feature-grid` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-feature-grid-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-feature-grid-dim` | `color-mix(in srgb, var(--kz-feature-grid-ink) 66%, transparent)` |  |
-| `--kz-feature-grid-faint` | `color-mix(in srgb, var(--kz-feature-grid-ink) 60%, transparent)` |  |
+| `--kz-feature-grid-dim` | `color-mix(in srgb, var(--kz-feature-grid-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
+| `--kz-feature-grid-faint` | `color-mix(in srgb, var(--kz-feature-grid-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-feature-grid-line` | `color-mix(in srgb, var(--kz-feature-grid-ink) 12%, transparent)` | the hairlines |
 | `--kz-feature-grid-veil` | `color-mix(in srgb, var(--kz-feature-grid-ink) 4%, transparent)` | a linked cell, hovered |
 | `--kz-feature-grid-bg` | `transparent` |  |

@@ -11,7 +11,7 @@ A section that pins itself while its cards slide sideways as you scroll down. Pi
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-horizontal-scroll.html`](kodza-horizontal-scroll.html) | 2.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-horizontal-scroll.css`](kodza-horizontal-scroll.css) | 12.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-horizontal-scroll.css`](kodza-horizontal-scroll.css) | 12.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-horizontal-scroll.js`](kodza-horizontal-scroll.js) | 9.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,11 +49,11 @@ CSS variables, set on `.kodza-hscroll` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-hscroll-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-hscroll-muted` | `color-mix(in srgb, var(--kz-hscroll-fg) 62%, transparent)` |  |
+| `--kz-hscroll-muted` | `color-mix(in srgb, var(--kz-hscroll-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-hscroll-line` | `color-mix(in srgb, var(--kz-hscroll-fg) 12%, transparent)` |  |
 | `--kz-hscroll-card` | `46vh` |  |
 | `--kz-hscroll-gap` | `16px` |  |
-| `--kz-hscroll-gutter` | `max(24px, calc((100vw - 1080px) / 2))` |  |
+| `--kz-hscroll-gutter` | `max(var(--kz-page-gutter, 24px), calc((100vw - var(--kz-page-width, 1080px)) / 2))` |  |
 | `--kz-hscroll-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |
 | `--kz-hscroll-drift` | `8%` |  |
 

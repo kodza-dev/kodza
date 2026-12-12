@@ -11,7 +11,7 @@ A conference programme from a plain list: day tabs, the venue's clock, the live 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-event-schedule.html`](kodza-event-schedule.html) | 8.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-event-schedule.css`](kodza-event-schedule.css) | 36.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-event-schedule.css`](kodza-event-schedule.css) | 36.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-event-schedule.js`](kodza-event-schedule.js) | 33.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `[data-kodza-event-schedule]` itself:
 | --- | --- | --- |
 | `--kz-event-schedule-bg` | `var(--kz-color-paper, #ffffff)` | the day tabs |
 | `--kz-event-schedule-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-event-schedule-muted` | `color-mix(in srgb, var(--kz-event-schedule-fg) 62%, transparent)` |  |
+| `--kz-event-schedule-muted` | `color-mix(in srgb, var(--kz-event-schedule-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-event-schedule-border` | `color-mix(in srgb, var(--kz-event-schedule-fg) 12%, transparent)` | the rail |
 | `--kz-event-schedule-soft` | `color-mix(in srgb, var(--kz-event-schedule-fg) 7%, transparent)` | the Next badge, the calendar button |
 | `--kz-event-schedule-hover` | `color-mix(in srgb, var(--kz-event-schedule-fg) 4%, transparent)` | a row under the pointer, the row on stage |

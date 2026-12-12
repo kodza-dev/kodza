@@ -11,7 +11,7 @@ A pile of cards you throw: the top one leaves on the side you threw it, turned b
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-stack-cards.html`](kodza-stack-cards.html) | 5.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-stack-cards.css`](kodza-stack-cards.css) | 24.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-stack-cards.css`](kodza-stack-cards.css) | 24.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-stack-cards.js`](kodza-stack-cards.js) | 18.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `[data-kodza-stack-cards]` itself:
 | --- | --- | --- |
 | `--kz-stack-cards-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-stack-cards-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-stack-cards-muted` | `color-mix(in srgb, var(--kz-stack-cards-fg) 62%, transparent)` |  |
+| `--kz-stack-cards-muted` | `color-mix(in srgb, var(--kz-stack-cards-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-stack-cards-rule` | `color-mix(in srgb, var(--kz-stack-cards-fg) 14%, transparent)` |  |
 | `--kz-stack-cards-border` | `color-mix(in srgb, var(--kz-stack-cards-fg) 10%, transparent)` |  |
 | `--kz-stack-cards-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |

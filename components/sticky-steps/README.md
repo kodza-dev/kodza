@@ -11,7 +11,7 @@ A picture pinned on one side, steps scrolling on the other: each step draws its 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-sticky-steps.html`](kodza-sticky-steps.html) | 1.8 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-sticky-steps.css`](kodza-sticky-steps.css) | 15.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-sticky-steps.css`](kodza-sticky-steps.css) | 15.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-sticky-steps.js`](kodza-sticky-steps.js) | 8.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,7 +49,7 @@ CSS variables, set on `.kodza-steps` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-steps-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-steps-muted` | `color-mix(in srgb, var(--kz-steps-fg) 62%, transparent)` |  |
+| `--kz-steps-muted` | `color-mix(in srgb, var(--kz-steps-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-steps-glass` | `color-mix(in srgb, var(--kz-color-paper, #ffffff) 78%, transparent)` |  |
 | `--kz-steps-line` | `color-mix(in srgb, var(--kz-steps-fg) 12%, transparent)` |  |
 | `--kz-steps-dim` | `0.28` | opacity of the steps not being read: 1 keeps them whole |

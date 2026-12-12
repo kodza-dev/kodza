@@ -11,7 +11,7 @@ The words of a video or a podcast beside it, at their time: the sentence being s
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-transcript.html`](kodza-transcript.html) | 1.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-transcript.css`](kodza-transcript.css) | 20.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-transcript.css`](kodza-transcript.css) | 20.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-transcript.js`](kodza-transcript.js) | 17.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,7 +50,7 @@ CSS variables, set on `[data-kodza-transcript]` itself:
 | `--kz-transcript-paper` | `var(--kz-color-paper, #fff)` |  |
 | `--kz-transcript-accent` | `var(--kz-color-accent, var(--kz-transcript-fg))` |  |
 | `--kz-transcript-on-accent` | `var(--kz-color-on-accent, var(--kz-transcript-paper))` |  |
-| `--kz-transcript-dim` | `color-mix(in srgb, var(--kz-transcript-fg) 56%, transparent)` |  |
+| `--kz-transcript-dim` | `color-mix(in srgb, var(--kz-transcript-fg) clamp(0%, var(--kz-text-muted, 62%) - 6%, 100%), transparent)` |  |
 | `--kz-transcript-border` | `color-mix(in srgb, var(--kz-transcript-fg) 10%, transparent)` |  |
 | `--kz-transcript-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |
 | `--kz-transcript-media-bg` | `#000` |  |

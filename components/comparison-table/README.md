@@ -11,7 +11,7 @@ The table under the pricing cards: plan headers that stay on top, feature groups
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-comparison-table.html`](kodza-comparison-table.html) | 5.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-comparison-table.css`](kodza-comparison-table.css) | 45.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-comparison-table.css`](kodza-comparison-table.css) | 45.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-comparison-table.js`](kodza-comparison-table.js) | 18.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-comparison-table` itself:
 | --- | --- | --- |
 | `--kz-comparison-table-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-comparison-table-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-comparison-table-muted` | `color-mix(in srgb, var(--kz-comparison-table-fg) 60%, transparent)` |  |
+| `--kz-comparison-table-muted` | `color-mix(in srgb, var(--kz-comparison-table-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-comparison-table-border` | `color-mix(in srgb, var(--kz-comparison-table-fg) 10%, transparent)` |  |
 | `--kz-comparison-table-line` | `color-mix(in srgb, var(--kz-comparison-table-fg) 8%, transparent)` | between two rows |
 | `--kz-comparison-table-soft` | `color-mix(in srgb, var(--kz-comparison-table-fg) 4%, transparent)` | the band, a row under the pointer |

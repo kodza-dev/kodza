@@ -44,7 +44,7 @@ CSS variables, set on `.kodza-choice-cards` itself:
 | --- | --- | --- |
 | `--kz-choice-cards-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-choice-cards-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-choice-cards-muted` | `color-mix(in srgb, var(--kz-choice-cards-fg) 58%, transparent)` |  |
+| `--kz-choice-cards-muted` | `color-mix(in srgb, var(--kz-choice-cards-fg) clamp(0%, var(--kz-text-muted, 62%) - 4%, 100%), transparent)` |  |
 | `--kz-choice-cards-border` | `color-mix(in srgb, var(--kz-choice-cards-fg) 10%, transparent)` |  |
 | `--kz-choice-cards-border-hover` | `color-mix(in srgb, var(--kz-choice-cards-fg) 28%, transparent)` |  |
 | `--kz-choice-cards-ink` | `var(--kz-color-accent, var(--kz-choice-cards-fg))` |  |

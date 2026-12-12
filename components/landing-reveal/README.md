@@ -11,7 +11,7 @@ A preloader that counts the files your hero really needs while its images rise o
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-landing-reveal.html`](kodza-landing-reveal.html) | 3.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-landing-reveal.css`](kodza-landing-reveal.css) | 34.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-landing-reveal.css`](kodza-landing-reveal.css) | 35.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-landing-reveal.js`](kodza-landing-reveal.js) | 30.6 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-landing-reveal` itself:
 | --- | --- | --- |
 | `--kz-landing-reveal-bg` | `var(--kz-color-paper, #ffffff)` | the loader's paper: your page colour, so the hand-over is seamless |
 | `--kz-landing-reveal-fg` | `var(--kz-color-ink, #0a0a0a)` | the loader's counter and labels |
-| `--kz-landing-reveal-muted` | `color-mix(in srgb, var(--kz-landing-reveal-fg) 62%, transparent)` |  |
+| `--kz-landing-reveal-muted` | `color-mix(in srgb, var(--kz-landing-reveal-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-landing-reveal-line` | `color-mix(in srgb, var(--kz-landing-reveal-fg) 10%, transparent)` |  |
 | `--kz-landing-reveal-text` | `#f2f2f0` | the hero, over its image |
 | `--kz-landing-reveal-text-muted` | `color-mix(in srgb, var(--kz-landing-reveal-text) 74%, transparent)` |  |
@@ -62,7 +62,7 @@ CSS variables, set on `.kodza-landing-reveal` itself:
 | `--kz-landing-reveal-card` | `clamp(148px, 26vmin, 260px)` | width of the pile |
 | `--kz-landing-reveal-radius` | `0px` | the hero image: 0 = edge to edge |
 | `--kz-landing-reveal-height` | `100svh` | the hero; take your header off if it sits above |
-| `--kz-landing-reveal-side` | `24px` |  |
+| `--kz-landing-reveal-side` | `max(var(--kz-page-gutter, 24px), calc((100% - var(--kz-page-width, 1440px)) / 2))` |  |
 | `--kz-landing-reveal-min` | `2.2s` | 100 never comes sooner, even with every file cached |
 | `--kz-landing-reveal-max` | `2.8s` | nor later: past it, the hero comes in without the late files |
 | `--kz-landing-reveal-ease` | `cubic-bezier(0.65, 0, 0.35, 1)` | the hero image growing into place |

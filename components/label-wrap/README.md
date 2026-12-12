@@ -11,7 +11,7 @@ A product label in real HTML, wrapped around a jar, a can or a bottle that spins
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-label-wrap.html`](kodza-label-wrap.html) | 1.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-label-wrap.css`](kodza-label-wrap.css) | 13.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-label-wrap.css`](kodza-label-wrap.css) | 13.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-label-wrap.js`](kodza-label-wrap.js) | 36.6 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `[data-kodza-label-wrap]` itself:
 | --- | --- | --- |
 | `--kz-label-wrap-fg` | `var(--kz-color-ink, #0a0a0a)` | the field under the object |
 | `--kz-label-wrap-bg` | `var(--kz-color-paper, #ffffff)` |  |
-| `--kz-label-wrap-muted` | `color-mix(in srgb, var(--kz-label-wrap-fg) 60%, transparent)` |  |
+| `--kz-label-wrap-muted` | `color-mix(in srgb, var(--kz-label-wrap-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-label-wrap-line` | `color-mix(in srgb, var(--kz-label-wrap-fg) 14%, transparent)` |  |
 | `--kz-label-wrap-line-hover` | `color-mix(in srgb, var(--kz-label-wrap-fg) 30%, transparent)` |  |
 | `--kz-label-wrap-halo` | `color-mix(in srgb, var(--kz-label-wrap-fg) 4%, transparent)` |  |

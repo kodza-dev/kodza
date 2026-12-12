@@ -11,7 +11,7 @@ An editorial image grid: each image grows into a fullscreen viewer in one contin
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-image-gallery.html`](kodza-image-gallery.html) | 4.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-image-gallery.css`](kodza-image-gallery.css) | 19.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-image-gallery.css`](kodza-image-gallery.css) | 19.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-image-gallery.js`](kodza-image-gallery.js) | 17.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -51,7 +51,7 @@ CSS variables, set on `[data-kodza-gallery]` itself:
 | `--kz-gal-gap` | `clamp(14px, 2vw, 28px)` |  |
 | `--kz-gal-radius` | `calc(4px * var(--kz-radius-scale, 1))` |  |
 | `--kz-gal-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-gal-muted` | `color-mix(in srgb, var(--kz-gal-ink) 60%, transparent)` |  |
+| `--kz-gal-muted` | `color-mix(in srgb, var(--kz-gal-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-gal-placeholder` | `color-mix(in srgb, var(--kz-gal-ink) 6%, transparent)` |  |
 | `--kz-gal-viewer-bg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-gal-viewer-fg` | `var(--kz-color-paper, #ffffff)` |  |

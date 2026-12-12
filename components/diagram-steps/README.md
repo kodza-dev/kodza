@@ -11,7 +11,7 @@ A diagram of your own, explained step by step while the section stays pinned: bo
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-diagram-steps.html`](kodza-diagram-steps.html) | 5.9 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-diagram-steps.css`](kodza-diagram-steps.css) | 22.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-diagram-steps.css`](kodza-diagram-steps.css) | 23.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-diagram-steps.js`](kodza-diagram-steps.js) | 15.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,7 +49,7 @@ CSS variables, set on `[data-kodza-diagram-steps]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-diagram-steps-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-diagram-steps-muted` | `color-mix(in srgb, var(--kz-diagram-steps-fg) 62%, transparent)` |  |
+| `--kz-diagram-steps-muted` | `color-mix(in srgb, var(--kz-diagram-steps-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-diagram-steps-text` | `color-mix(in srgb, var(--kz-diagram-steps-fg) 72%, transparent)` |  |
 | `--kz-diagram-steps-card` | `var(--kz-color-paper, #ffffff)` | the boxes not reached yet |
 | `--kz-diagram-steps-accent` | `var(--kz-color-accent, var(--kz-diagram-steps-fg))` | the box of the step being read |

@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-select` itself:
 | --- | --- | --- |
 | `--kz-select-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-select-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-select-muted` | `color-mix(in srgb, var(--kz-select-fg) 60%, transparent)` |  |
+| `--kz-select-muted` | `color-mix(in srgb, var(--kz-select-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-select-line` | `color-mix(in srgb, var(--kz-select-fg) 14%, transparent)` |  |
 | `--kz-select-line-hover` | `color-mix(in srgb, var(--kz-select-fg) 30%, transparent)` |  |
 | `--kz-select-soft` | `color-mix(in srgb, var(--kz-select-fg) 6%, transparent)` |  |

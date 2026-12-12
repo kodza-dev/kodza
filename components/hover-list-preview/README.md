@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-hover-list` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-hover-list-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-hover-list-muted` | `color-mix(in srgb, var(--kz-hover-list-ink) 62%, transparent)` |  |
+| `--kz-hover-list-muted` | `color-mix(in srgb, var(--kz-hover-list-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-hover-list-dim` | `color-mix(in srgb, var(--kz-hover-list-ink) 26%, transparent)` |  |
 | `--kz-hover-list-line` | `color-mix(in srgb, var(--kz-hover-list-ink) 12%, transparent)` |  |
 | `--kz-hover-list-placeholder` | `color-mix(in srgb, var(--kz-hover-list-ink) 6%, transparent)` |  |

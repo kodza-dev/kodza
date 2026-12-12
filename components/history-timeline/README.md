@@ -11,7 +11,7 @@ A company history on one rail: an ink dot glides between the dates, the large ye
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-history-timeline.html`](kodza-history-timeline.html) | 3.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-history-timeline.css`](kodza-history-timeline.css) | 26.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-history-timeline.css`](kodza-history-timeline.css) | 27.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-history-timeline.js`](kodza-history-timeline.js) | 17.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-history-timeline` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-history-timeline-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-history-timeline-muted` | `color-mix(in srgb, var(--kz-history-timeline-fg) 64%, transparent)` |  |
+| `--kz-history-timeline-muted` | `color-mix(in srgb, var(--kz-history-timeline-fg) clamp(0%, var(--kz-text-muted, 62%) + 2%, 100%), transparent)` |  |
 | `--kz-history-timeline-dim` | `color-mix(in srgb, var(--kz-history-timeline-fg) 45%, transparent)` |  |
 | `--kz-history-timeline-line` | `color-mix(in srgb, var(--kz-history-timeline-fg) 16%, transparent)` |  |
 | `--kz-history-timeline-soft` | `color-mix(in srgb, var(--kz-history-timeline-fg) 6%, transparent)` |  |

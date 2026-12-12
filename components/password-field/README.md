@@ -11,7 +11,7 @@ A password field with an eye that crosses itself out, a meter that fills as it g
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-password-field.html`](kodza-password-field.html) | 1.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-password-field.css`](kodza-password-field.css) | 16.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-password-field.css`](kodza-password-field.css) | 16.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-password-field.js`](kodza-password-field.js) | 8.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-password` itself:
 | --- | --- | --- |
 | `--kz-pass-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-pass-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-pass-muted` | `color-mix(in srgb, var(--kz-pass-fg) 60%, transparent)` |  |
+| `--kz-pass-muted` | `color-mix(in srgb, var(--kz-pass-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-pass-line` | `color-mix(in srgb, var(--kz-pass-fg) 14%, transparent)` |  |
 | `--kz-pass-line-hover` | `color-mix(in srgb, var(--kz-pass-fg) 30%, transparent)` |  |
 | `--kz-pass-soft` | `color-mix(in srgb, var(--kz-pass-fg) 6%, transparent)` |  |

@@ -11,7 +11,7 @@ A hero over a contour map drawn by a native WebGL shader: the lines drift very s
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-topographic-lines.html`](kodza-topographic-lines.html) | 1.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-topographic-lines.css`](kodza-topographic-lines.css) | 14.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-topographic-lines.css`](kodza-topographic-lines.css) | 14.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-topographic-lines.js`](kodza-topographic-lines.js) | 23.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `[data-kodza-topographic-lines]` itself:
 | --- | --- | --- |
 | `--kz-topographic-lines-bg` | `var(--kz-color-page, #f2f2f0)` | the paper |
 | `--kz-topographic-lines-ink` | `var(--kz-color-ink, #0a0a0a)` | the lines, the text, the button |
-| `--kz-topographic-lines-muted` | `color-mix(in srgb, var(--kz-topographic-lines-ink) 62%, transparent)` |  |
+| `--kz-topographic-lines-muted` | `color-mix(in srgb, var(--kz-topographic-lines-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-topographic-lines-minor` | `0.16` | opacity of a contour line, 0 to 1 |
 | `--kz-topographic-lines-major` | `0.34` | every fifth line, the index contour, a little thicker |
 | `--kz-topographic-lines-levels` | `12` | how many lines a hill gets: more for steeper ground |

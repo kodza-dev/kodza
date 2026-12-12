@@ -11,7 +11,7 @@ A project list that switches between a grid and a list with a segmented control.
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-view-switch.html`](kodza-view-switch.html) | 4.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-view-switch.css`](kodza-view-switch.css) | 18.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-view-switch.css`](kodza-view-switch.css) | 19.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-view-switch.js`](kodza-view-switch.js) | 12.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-view-switch` itself:
 | --- | --- | --- |
 | `--kz-view-switch-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-view-switch-bg` | `var(--kz-color-paper, #ffffff)` | the switch |
-| `--kz-view-switch-muted` | `color-mix(in srgb, var(--kz-view-switch-fg) 60%, transparent)` |  |
+| `--kz-view-switch-muted` | `color-mix(in srgb, var(--kz-view-switch-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-view-switch-line` | `color-mix(in srgb, var(--kz-view-switch-fg) 12%, transparent)` |  |
 | `--kz-view-switch-border` | `color-mix(in srgb, var(--kz-view-switch-fg) 10%, transparent)` |  |
 | `--kz-view-switch-placeholder` | `color-mix(in srgb, var(--kz-view-switch-fg) 8%, transparent)` |  |

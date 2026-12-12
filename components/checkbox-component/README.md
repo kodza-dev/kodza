@@ -11,7 +11,7 @@ Real checkboxes, redrawn: ink grows from the centre and the tick draws itself. A
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-checkbox-component.html`](kodza-checkbox-component.html) | 3.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-checkbox-component.css`](kodza-checkbox-component.css) | 15.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-checkbox-component.css`](kodza-checkbox-component.css) | 15.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-checkbox-component.js`](kodza-checkbox-component.js) | 6.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-checkbox` itself:
 | --- | --- | --- |
 | `--kz-check-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-check-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-check-muted` | `color-mix(in srgb, var(--kz-check-fg) 60%, transparent)` |  |
+| `--kz-check-muted` | `color-mix(in srgb, var(--kz-check-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-check-line` | `color-mix(in srgb, var(--kz-check-fg) 20%, transparent)` |  |
 | `--kz-check-soft` | `color-mix(in srgb, var(--kz-check-fg) 6%, transparent)` |  |
 | `--kz-check-ink` | `var(--kz-color-accent, var(--kz-check-fg))` |  |

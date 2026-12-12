@@ -11,7 +11,7 @@ A contact section that asks what it is about first: Sales, Support, Press or Job
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-contact-router.html`](kodza-contact-router.html) | 11.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-contact-router.css`](kodza-contact-router.css) | 66.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-contact-router.css`](kodza-contact-router.css) | 67.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-contact-router.js`](kodza-contact-router.js) | 26.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -52,7 +52,7 @@ CSS variables, set on `.kodza-contact-router` itself:
 | `--kz-contact-router-gap` | `64px` | between the two columns |
 | `--kz-contact-router-field` | `var(--kz-color-paper, #ffffff)` | inside the fields, and the cards |
 | `--kz-contact-router-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-contact-router-muted` | `color-mix(in srgb, var(--kz-contact-router-fg) 62%, transparent)` |  |
+| `--kz-contact-router-muted` | `color-mix(in srgb, var(--kz-contact-router-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-contact-router-line` | `color-mix(in srgb, var(--kz-contact-router-fg) 10%, transparent)` |  |
 | `--kz-contact-router-soft` | `color-mix(in srgb, var(--kz-contact-router-fg) 5%, transparent)` | a card under the pointer |
 | `--kz-contact-router-halo` | `color-mix(in srgb, var(--kz-contact-router-fg) 6%, transparent)` | around a focused field |

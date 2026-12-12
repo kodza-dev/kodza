@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-field` itself:
 | --- | --- | --- |
 | `--kz-field-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-field-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-field-muted` | `color-mix(in srgb, var(--kz-field-fg) 60%, transparent)` |  |
+| `--kz-field-muted` | `color-mix(in srgb, var(--kz-field-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-field-line` | `color-mix(in srgb, var(--kz-field-fg) 14%, transparent)` |  |
 | `--kz-field-line-hover` | `color-mix(in srgb, var(--kz-field-fg) 30%, transparent)` |  |
 | `--kz-field-focus` | `var(--kz-field-fg)` |  |

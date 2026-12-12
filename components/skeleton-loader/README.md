@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-skeleton` itself:
 | --- | --- | --- |
 | `--kz-skel-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-skel-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-skel-muted` | `color-mix(in srgb, var(--kz-skel-fg) 62%, transparent)` |  |
+| `--kz-skel-muted` | `color-mix(in srgb, var(--kz-skel-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-skel-border` | `color-mix(in srgb, var(--kz-skel-fg) 10%, transparent)` |  |
 | `--kz-skel-bone` | `#ededeb` |  |
 | `--kz-skel-shine` | `color-mix(in srgb, var(--kz-color-paper, #ffffff) 85%, transparent)` |  |

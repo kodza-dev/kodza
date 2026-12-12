@@ -11,7 +11,7 @@ A bar or a ring driven by data-value: the percentage rolls like an odometer, a s
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-progress-bar.html`](kodza-progress-bar.html) | 1.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-progress-bar.css`](kodza-progress-bar.css) | 10.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-progress-bar.css`](kodza-progress-bar.css) | 10.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-progress-bar.js`](kodza-progress-bar.js) | 8.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-progress` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-progress-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-progress-muted` | `color-mix(in srgb, var(--kz-progress-fg) 62%, transparent)` |  |
+| `--kz-progress-muted` | `color-mix(in srgb, var(--kz-progress-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-progress-track` | `color-mix(in srgb, var(--kz-progress-fg) 9%, transparent)` |  |
 | `--kz-progress-fill` | `var(--kz-color-accent, var(--kz-progress-fg))` |  |
 | `--kz-progress-height` | `6px` |  |

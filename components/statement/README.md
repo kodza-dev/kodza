@@ -47,8 +47,8 @@ CSS variables, set on `.kodza-statement` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-statement-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-statement-dim` | `color-mix(in srgb, var(--kz-statement-ink) 66%, transparent)` |  |
-| `--kz-statement-faint` | `color-mix(in srgb, var(--kz-statement-ink) 60%, transparent)` |  |
+| `--kz-statement-dim` | `color-mix(in srgb, var(--kz-statement-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
+| `--kz-statement-faint` | `color-mix(in srgb, var(--kz-statement-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-statement-bg` | `transparent` |  |
 | `--kz-statement-width` | `var(--kz-page-width, 1440px)` | the content column, the same as the other sections |
 | `--kz-statement-gutter` | `var(--kz-page-gutter, clamp(16px, 4vw, 40px))` | the space kept at the screen edges |

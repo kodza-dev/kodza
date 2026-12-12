@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-trace` itself:
 | --- | --- | --- |
 | `--kz-trace-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-trace-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-trace-muted` | `color-mix(in srgb, var(--kz-trace-fg) 62%, transparent)` |  |
+| `--kz-trace-muted` | `color-mix(in srgb, var(--kz-trace-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-trace-border` | `color-mix(in srgb, var(--kz-trace-fg) 10%, transparent)` |  |
 | `--kz-trace-stroke` | `var(--kz-trace-fg)` |  |
 | `--kz-trace-width` | `1.5px` |  |

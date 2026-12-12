@@ -11,7 +11,7 @@ A browser window drawn in CSS around a full-page capture, which scrolls inside i
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-browser-frame.html`](kodza-browser-frame.html) | 1.9 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-browser-frame.css`](kodza-browser-frame.css) | 12.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-browser-frame.css`](kodza-browser-frame.css) | 12.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-browser-frame.js`](kodza-browser-frame.js) | 8.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-browser-frame` itself:
 | --- | --- | --- |
 | `--kz-browser-frame-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-browser-frame-bg` | `var(--kz-color-paper, #ffffff)` | the window |
-| `--kz-browser-frame-muted` | `color-mix(in srgb, var(--kz-browser-frame-fg) 62%, transparent)` |  |
+| `--kz-browser-frame-muted` | `color-mix(in srgb, var(--kz-browser-frame-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-browser-frame-border` | `color-mix(in srgb, var(--kz-browser-frame-fg) 10%, transparent)` |  |
 | `--kz-browser-frame-dot` | `color-mix(in srgb, var(--kz-browser-frame-fg) 14%, transparent)` |  |
 | `--kz-browser-frame-url-bg` | `color-mix(in srgb, var(--kz-browser-frame-fg) 5%, transparent)` |  |

@@ -49,7 +49,7 @@ CSS variables, set on `[data-kodza-cursor-label]` itself:
 | `--kz-cursor-label-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-cursor-label-surface` | `var(--kz-color-paper, #fff)` |  |
 | `--kz-cursor-label-line` | `color-mix(in srgb, var(--kz-cursor-label-ink) 10%, transparent)` |  |
-| `--kz-cursor-label-faint` | `color-mix(in srgb, var(--kz-cursor-label-ink) 62%, transparent)` |  |
+| `--kz-cursor-label-faint` | `color-mix(in srgb, var(--kz-cursor-label-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-cursor-label-accent` | `var(--kz-color-accent, var(--kz-cursor-label-ink))` |  |
 | `--kz-cursor-label-on-accent` | `var(--kz-color-on-accent, var(--kz-cursor-label-surface))` |  |
 | `--kz-cursor-label-year` | `color-mix(in srgb, var(--kz-cursor-label-on-accent) 62%, transparent)` |  |

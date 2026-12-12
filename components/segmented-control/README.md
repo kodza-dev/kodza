@@ -11,7 +11,7 @@ Two to five exclusive choices on real radio buttons. An ink pill slides to the o
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-segmented-control.html`](kodza-segmented-control.html) | 3.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-segmented-control.css`](kodza-segmented-control.css) | 14.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-segmented-control.css`](kodza-segmented-control.css) | 14.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-segmented-control.js`](kodza-segmented-control.js) | 11.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-segmented` itself:
 | --- | --- | --- |
 | `--kz-segmented-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-segmented-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-segmented-muted` | `color-mix(in srgb, var(--kz-segmented-fg) 58%, transparent)` |  |
+| `--kz-segmented-muted` | `color-mix(in srgb, var(--kz-segmented-fg) clamp(0%, var(--kz-text-muted, 62%) - 4%, 100%), transparent)` |  |
 | `--kz-segmented-border` | `color-mix(in srgb, var(--kz-segmented-fg) 10%, transparent)` |  |
 | `--kz-segmented-ink` | `var(--kz-color-accent, var(--kz-segmented-fg))` |  |
 | `--kz-segmented-on-ink` | `var(--kz-color-on-accent, var(--kz-color-paper, #ffffff))` |  |

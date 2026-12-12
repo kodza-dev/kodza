@@ -11,7 +11,7 @@ A free shipping progress bar that listens to the cart: the amount left rolls dig
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-free-shipping-bar.html`](kodza-free-shipping-bar.html) | 0.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-free-shipping-bar.css`](kodza-free-shipping-bar.css) | 8.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-free-shipping-bar.css`](kodza-free-shipping-bar.css) | 8.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-free-shipping-bar.js`](kodza-free-shipping-bar.js) | 20.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-free-shipping-bar` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-free-shipping-bar-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-free-shipping-bar-muted` | `color-mix(in srgb, var(--kz-free-shipping-bar-fg) 62%, transparent)` |  |
+| `--kz-free-shipping-bar-muted` | `color-mix(in srgb, var(--kz-free-shipping-bar-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-free-shipping-bar-line` | `color-mix(in srgb, var(--kz-free-shipping-bar-fg) 12%, transparent)` |  |
 | `--kz-free-shipping-bar-ink` | `var(--kz-color-accent, var(--kz-free-shipping-bar-fg))` |  |
 | `--kz-free-shipping-bar-width` | `380px` |  |

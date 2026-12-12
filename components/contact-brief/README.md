@@ -11,7 +11,7 @@ A project request section: tags for what is needed, a budget and a time frame pi
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-contact-brief.html`](kodza-contact-brief.html) | 10.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-contact-brief.css`](kodza-contact-brief.css) | 62.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-contact-brief.css`](kodza-contact-brief.css) | 63.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-contact-brief.js`](kodza-contact-brief.js) | 25.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -52,7 +52,7 @@ CSS variables, set on `.kodza-contact-brief` itself:
 | `--kz-contact-brief-gap` | `64px` | between the two columns |
 | `--kz-contact-brief-field` | `var(--kz-color-paper, #ffffff)` | inside the fields, the tags and the tracks |
 | `--kz-contact-brief-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-contact-brief-muted` | `color-mix(in srgb, var(--kz-contact-brief-fg) 62%, transparent)` |  |
+| `--kz-contact-brief-muted` | `color-mix(in srgb, var(--kz-contact-brief-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-contact-brief-line` | `color-mix(in srgb, var(--kz-contact-brief-fg) 10%, transparent)` |  |
 | `--kz-contact-brief-soft` | `color-mix(in srgb, var(--kz-contact-brief-fg) 5%, transparent)` | a tag under the pointer |
 | `--kz-contact-brief-halo` | `color-mix(in srgb, var(--kz-contact-brief-fg) 6%, transparent)` | around a focused field |

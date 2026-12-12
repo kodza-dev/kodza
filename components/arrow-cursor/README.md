@@ -11,7 +11,7 @@ A disc beside the pointer over any picture marked data-cursor="arrows": its arro
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-arrow-cursor.html`](kodza-arrow-cursor.html) | 2.9 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-arrow-cursor.css`](kodza-arrow-cursor.css) | 21.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-arrow-cursor.css`](kodza-arrow-cursor.css) | 21.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-arrow-cursor.js`](kodza-arrow-cursor.js) | 24.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,7 +49,7 @@ CSS variables, set on `[data-kodza-arrow-cursor]` itself:
 | `--kz-arrow-cursor-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-arrow-cursor-surface` | `var(--kz-color-paper, #fff)` |  |
 | `--kz-arrow-cursor-line` | `color-mix(in srgb, var(--kz-arrow-cursor-ink) 12%, transparent)` |  |
-| `--kz-arrow-cursor-faint` | `color-mix(in srgb, var(--kz-arrow-cursor-ink) 62%, transparent)` |  |
+| `--kz-arrow-cursor-faint` | `color-mix(in srgb, var(--kz-arrow-cursor-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-arrow-cursor-ratio` | `16 / 10` |  |
 | `--kz-arrow-cursor-gutter` | `clamp(12px, 2vw, 24px)` |  |
 | `--kz-arrow-cursor-corner` | `calc(16px * var(--kz-radius-scale, 1))` |  |

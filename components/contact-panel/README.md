@@ -11,7 +11,7 @@ A Let's talk button that flows to the side like a drop of ink and spreads into a
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-contact-panel.html`](kodza-contact-panel.html) | 4.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-contact-panel.css`](kodza-contact-panel.css) | 49.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-contact-panel.css`](kodza-contact-panel.css) | 49.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-contact-panel.js`](kodza-contact-panel.js) | 38.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -53,7 +53,7 @@ CSS variables, set on `.kodza-contact-panel` itself:
 | `--kz-contact-panel-bg` | `var(--kz-contact-panel-ink)` | the panel: the button's own colour, so the drop keeps it all the way |
 | `--kz-contact-panel-fg` | `var(--kz-contact-panel-on-ink)` | the text in the panel |
 | `--kz-contact-panel-field` | `color-mix(in srgb, var(--kz-contact-panel-fg) 5%, var(--kz-contact-panel-bg))` | inside the fields |
-| `--kz-contact-panel-muted` | `color-mix(in srgb, var(--kz-contact-panel-fg) 62%, transparent)` |  |
+| `--kz-contact-panel-muted` | `color-mix(in srgb, var(--kz-contact-panel-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-contact-panel-line` | `color-mix(in srgb, var(--kz-contact-panel-fg) 14%, transparent)` |  |
 | `--kz-contact-panel-soft` | `color-mix(in srgb, var(--kz-contact-panel-fg) 8%, transparent)` | the close button |
 | `--kz-contact-panel-halo` | `color-mix(in srgb, var(--kz-contact-panel-fg) 12%, transparent)` | around a focused field |

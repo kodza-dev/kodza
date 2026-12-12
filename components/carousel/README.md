@@ -11,7 +11,7 @@ A native scroll-snap carousel that works before the script loads. Then: page but
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-carousel.html`](kodza-carousel.html) | 7.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-carousel.css`](kodza-carousel.css) | 31.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-carousel.css`](kodza-carousel.css) | 31.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-carousel.js`](kodza-carousel.js) | 27.6 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -52,7 +52,7 @@ CSS variables, set on `.kodza-carousel` itself:
 | `--kz-carousel-gap` | `16px` |  |
 | `--kz-carousel-inset` | `0px` | room before the first slide and after the last (full-width layouts) |
 | `--kz-carousel-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-carousel-muted` | `color-mix(in srgb, var(--kz-carousel-fg) 64%, transparent)` |  |
+| `--kz-carousel-muted` | `color-mix(in srgb, var(--kz-carousel-fg) clamp(0%, var(--kz-text-muted, 62%) + 2%, 100%), transparent)` |  |
 | `--kz-carousel-dim` | `color-mix(in srgb, var(--kz-carousel-fg) 45%, transparent)` |  |
 | `--kz-carousel-line` | `color-mix(in srgb, var(--kz-carousel-fg) 12%, transparent)` |  |
 | `--kz-carousel-soft` | `color-mix(in srgb, var(--kz-carousel-fg) 6%, transparent)` |  |

@@ -11,7 +11,7 @@ A showreel hero: a muted loop under the title and a Play reel pill that follows 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-hero-showreel.html`](kodza-hero-showreel.html) | 1.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-hero-showreel.css`](kodza-hero-showreel.css) | 32.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-hero-showreel.css`](kodza-hero-showreel.css) | 32.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-hero-showreel.js`](kodza-hero-showreel.js) | 20.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -51,7 +51,7 @@ CSS variables, set on `.kodza-hero-showreel` itself:
 | `--kz-hero-showreel-light` | `var(--kz-color-page, #f2f2f0)` |  |
 | `--kz-hero-showreel-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-hero-showreel-dim` | `color-mix(in srgb, var(--kz-hero-showreel-light) 80%, transparent)` |  |
-| `--kz-hero-showreel-faint` | `color-mix(in srgb, var(--kz-hero-showreel-light) 70%, transparent)` |  |
+| `--kz-hero-showreel-faint` | `color-mix(in srgb, var(--kz-hero-showreel-light) clamp(0%, var(--kz-text-muted, 62%) + 8%, 100%), transparent)` |  |
 | `--kz-hero-showreel-glass` | `color-mix(in srgb, var(--kz-hero-showreel-light) 14%, transparent)` |  |
 | `--kz-hero-showreel-shade` | `rgba(10, 10, 10, 0.8)` |  |
 | `--kz-hero-showreel-base` | `#1c1c1c` |  |

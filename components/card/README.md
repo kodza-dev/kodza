@@ -44,7 +44,7 @@ CSS variables, set on `.kodza-card` itself:
 | --- | --- | --- |
 | `--kz-card-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-card-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-card-muted` | `color-mix(in srgb, var(--kz-card-fg) 62%, transparent)` |  |
+| `--kz-card-muted` | `color-mix(in srgb, var(--kz-card-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-card-border` | `color-mix(in srgb, var(--kz-card-fg) 10%, transparent)` |  |
 | `--kz-card-border-hover` | `color-mix(in srgb, var(--kz-card-fg) 32%, transparent)` |  |
 | `--kz-card-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |

@@ -49,7 +49,7 @@ CSS variables, set on `.kodza-timeline` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-timeline-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-timeline-muted` | `color-mix(in srgb, var(--kz-timeline-fg) 62%, transparent)` |  |
+| `--kz-timeline-muted` | `color-mix(in srgb, var(--kz-timeline-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-timeline-line` | `color-mix(in srgb, var(--kz-timeline-fg) 14%, transparent)` |  |
 | `--kz-timeline-soft` | `color-mix(in srgb, var(--kz-timeline-fg) 6%, transparent)` |  |
 | `--kz-timeline-bg` | `var(--kz-color-page, #f2f2f0)` |  |

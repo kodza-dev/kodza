@@ -11,7 +11,7 @@ The main action on the left, the other options behind an arrow. One tint slides 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-split-button.html`](kodza-split-button.html) | 2.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-split-button.css`](kodza-split-button.css) | 18.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-split-button.css`](kodza-split-button.css) | 18.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-split-button.js`](kodza-split-button.js) | 15.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -56,7 +56,7 @@ CSS variables, set on `.kodza-split` itself:
 | `--kz-split-toggle` | `50px` | the arrow's half |
 | `--kz-split-menu-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-split-menu-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-split-menu-muted` | `color-mix(in srgb, var(--kz-color-ink, #0a0a0a) 58%, transparent)` |  |
+| `--kz-split-menu-muted` | `color-mix(in srgb, var(--kz-color-ink, #0a0a0a) clamp(0%, var(--kz-text-muted, 62%) - 4%, 100%), transparent)` |  |
 | `--kz-split-menu-border` | `color-mix(in srgb, var(--kz-color-ink, #0a0a0a) 10%, transparent)` |  |
 | `--kz-split-menu-soft` | `color-mix(in srgb, var(--kz-color-ink, #0a0a0a) 6%, transparent)` |  |
 | `--kz-split-menu-shadow` | `0 18px 40px -16px rgba(10, 10, 10, 0.3)` |  |

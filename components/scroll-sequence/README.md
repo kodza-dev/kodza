@@ -11,7 +11,7 @@ A numbered series of pictures drawn on one canvas as the scroll runs through a s
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-scroll-sequence.html`](kodza-scroll-sequence.html) | 1.9 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-scroll-sequence.css`](kodza-scroll-sequence.css) | 16.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-scroll-sequence.css`](kodza-scroll-sequence.css) | 16.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-scroll-sequence.js`](kodza-scroll-sequence.js) | 15.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -56,7 +56,7 @@ CSS variables, set on `[data-kodza-scroll-sequence]` itself:
 | `--kz-scroll-sequence-gutter` | `clamp(20px, 5cqi, 72px)` |  |
 | `--kz-scroll-sequence-sky` | `#e5e3e1` |  |
 | `--kz-scroll-sequence-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-scroll-sequence-muted` | `color-mix(in srgb, var(--kz-scroll-sequence-ink) 66%, transparent)` |  |
+| `--kz-scroll-sequence-muted` | `color-mix(in srgb, var(--kz-scroll-sequence-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
 | `--kz-scroll-sequence-rail` | `color-mix(in srgb, var(--kz-scroll-sequence-ink) 18%, transparent)` |  |
 | `--kz-scroll-sequence-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |
 | `--kz-scroll-sequence-mono` | `var(--kz-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace)` |  |

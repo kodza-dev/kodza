@@ -11,7 +11,7 @@ A question and two thumbs: the chosen one fills with ink, No unfolds an optional
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-was-this-helpful.html`](kodza-was-this-helpful.html) | 3.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-was-this-helpful.css`](kodza-was-this-helpful.css) | 30.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-was-this-helpful.css`](kodza-was-this-helpful.css) | 30.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-was-this-helpful.js`](kodza-was-this-helpful.js) | 12.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-helpful` itself:
 | --- | --- | --- |
 | `--kz-helpful-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-helpful-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-helpful-muted` | `color-mix(in srgb, var(--kz-helpful-fg) 60%, transparent)` |  |
+| `--kz-helpful-muted` | `color-mix(in srgb, var(--kz-helpful-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-helpful-line` | `color-mix(in srgb, var(--kz-helpful-fg) 14%, transparent)` |  |
 | `--kz-helpful-line-hover` | `color-mix(in srgb, var(--kz-helpful-fg) 30%, transparent)` |  |
 | `--kz-helpful-focus` | `var(--kz-helpful-fg)` |  |

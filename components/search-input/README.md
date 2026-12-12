@@ -11,7 +11,7 @@ A search field over a real datalist: suggestions unroll under it, grouped, with 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-search-input.html`](kodza-search-input.html) | 1.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-search-input.css`](kodza-search-input.css) | 16.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-search-input.css`](kodza-search-input.css) | 16.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-search-input.js`](kodza-search-input.js) | 14.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-search` itself:
 | --- | --- | --- |
 | `--kz-search-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-search-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-search-muted` | `color-mix(in srgb, var(--kz-search-fg) 60%, transparent)` |  |
+| `--kz-search-muted` | `color-mix(in srgb, var(--kz-search-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-search-line` | `color-mix(in srgb, var(--kz-search-fg) 14%, transparent)` |  |
 | `--kz-search-line-hover` | `color-mix(in srgb, var(--kz-search-fg) 30%, transparent)` |  |
 | `--kz-search-soft` | `color-mix(in srgb, var(--kz-search-fg) 6%, transparent)` |  |

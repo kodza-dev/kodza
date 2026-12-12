@@ -11,8 +11,8 @@ The right-hand column of a product page as one cart form: colours and sizes in a
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-buy-box.html`](kodza-buy-box.html) | 5.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-buy-box.css`](kodza-buy-box.css) | 40.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-buy-box.js`](kodza-buy-box.js) | 29.8 KB | The script. One copy per page runs every instance. |
+| [`kodza-buy-box.css`](kodza-buy-box.css) | 40.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-buy-box.js`](kodza-buy-box.js) | 29.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-buy-box` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-buy-box-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-buy-box-muted` | `color-mix(in srgb, var(--kz-buy-box-fg) 62%, transparent)` |  |
+| `--kz-buy-box-muted` | `color-mix(in srgb, var(--kz-buy-box-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-buy-box-line` | `color-mix(in srgb, var(--kz-buy-box-fg) 14%, transparent)` |  |
 | `--kz-buy-box-soft` | `color-mix(in srgb, var(--kz-buy-box-fg) 5%, transparent)` |  |
 | `--kz-buy-box-paper` | `var(--kz-color-paper, #ffffff)` |  |

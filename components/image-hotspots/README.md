@@ -11,7 +11,7 @@ Points on a picture, each opening a card about what it marks. One card serves th
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-image-hotspots.html`](kodza-image-hotspots.html) | 2.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-image-hotspots.css`](kodza-image-hotspots.css) | 18.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-image-hotspots.css`](kodza-image-hotspots.css) | 18.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-image-hotspots.js`](kodza-image-hotspots.js) | 16.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-image-hotspots` itself:
 | --- | --- | --- |
 | `--kz-image-hotspots-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-image-hotspots-paper` | `var(--kz-color-paper, #ffffff)` |  |
-| `--kz-image-hotspots-muted` | `color-mix(in srgb, var(--kz-image-hotspots-ink) 62%, transparent)` |  |
+| `--kz-image-hotspots-muted` | `color-mix(in srgb, var(--kz-image-hotspots-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-image-hotspots-line` | `color-mix(in srgb, var(--kz-image-hotspots-ink) 12%, transparent)` |  |
 | `--kz-image-hotspots-active` | `var(--kz-color-accent, var(--kz-image-hotspots-ink))` |  |
 | `--kz-image-hotspots-on-active` | `var(--kz-color-on-accent, var(--kz-image-hotspots-paper))` |  |

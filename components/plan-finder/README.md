@@ -11,7 +11,7 @@ A short quiz that recommends a plan: one question at a time on real radio button
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-plan-finder.html`](kodza-plan-finder.html) | 8.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-plan-finder.css`](kodza-plan-finder.css) | 36.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-plan-finder.css`](kodza-plan-finder.css) | 36.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-plan-finder.js`](kodza-plan-finder.js) | 15.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `[data-kodza-plan-finder]` itself:
 | --- | --- | --- |
 | `--kz-plan-finder-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-plan-finder-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-plan-finder-muted` | `color-mix(in srgb, var(--kz-plan-finder-fg) 60%, transparent)` |  |
+| `--kz-plan-finder-muted` | `color-mix(in srgb, var(--kz-plan-finder-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-plan-finder-border` | `color-mix(in srgb, var(--kz-plan-finder-fg) 10%, transparent)` |  |
 | `--kz-plan-finder-border-hover` | `color-mix(in srgb, var(--kz-plan-finder-fg) 28%, transparent)` |  |
 | `--kz-plan-finder-ink` | `var(--kz-color-accent, var(--kz-plan-finder-fg))` | the result card, the progress, the picked border |

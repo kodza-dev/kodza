@@ -11,7 +11,7 @@ A list of places with the map of the one you pick: open or closed right now from
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-store-locator.html`](kodza-store-locator.html) | 4.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-store-locator.css`](kodza-store-locator.css) | 43.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-store-locator.css`](kodza-store-locator.css) | 44.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-store-locator.js`](kodza-store-locator.js) | 40.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-store-locator` itself:
 | `--kz-store-locator-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-store-locator-ink` | `var(--kz-color-accent, var(--kz-store-locator-fg))` | the chosen filter, Near me, the pin |
 | `--kz-store-locator-on-ink` | `var(--kz-color-on-accent, var(--kz-store-locator-bg))` |  |
-| `--kz-store-locator-muted` | `color-mix(in srgb, var(--kz-store-locator-fg) 62%, transparent)` |  |
+| `--kz-store-locator-muted` | `color-mix(in srgb, var(--kz-store-locator-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-store-locator-border` | `color-mix(in srgb, var(--kz-store-locator-fg) 10%, transparent)` |  |
 | `--kz-store-locator-highlight` | `color-mix(in srgb, var(--kz-store-locator-fg) 6%, transparent)` | under the chosen place |
 | `--kz-store-locator-map-bg` | `color-mix(in srgb, var(--kz-store-locator-fg) 6%, var(--kz-store-locator-bg))` | while the map loads |

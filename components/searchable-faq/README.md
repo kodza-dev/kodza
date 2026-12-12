@@ -11,7 +11,7 @@ A FAQ with a search field: questions filter as you type, matches are highlighted
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-searchable-faq.html`](kodza-searchable-faq.html) | 7.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-searchable-faq.css`](kodza-searchable-faq.css) | 34.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-searchable-faq.css`](kodza-searchable-faq.css) | 34.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-searchable-faq.js`](kodza-searchable-faq.js) | 23.0 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `[data-kodza-searchable-faq]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-searchable-faq-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-searchable-faq-muted` | `color-mix(in srgb, var(--kz-searchable-faq-ink) 62%, transparent)` | answers, label, counters |
+| `--kz-searchable-faq-muted` | `color-mix(in srgb, var(--kz-searchable-faq-ink) var(--kz-text-muted, 62%), transparent)` | answers, label, counters |
 | `--kz-searchable-faq-line` | `color-mix(in srgb, var(--kz-searchable-faq-ink) 12%, transparent)` | hairlines, the field's border |
 | `--kz-searchable-faq-soft` | `color-mix(in srgb, var(--kz-searchable-faq-ink) 6%, transparent)` | hover backgrounds |
 | `--kz-searchable-faq-halo` | `color-mix(in srgb, var(--kz-searchable-faq-ink) 10%, transparent)` | the ring of the focused field |

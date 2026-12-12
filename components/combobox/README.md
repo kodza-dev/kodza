@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-combobox` itself:
 | --- | --- | --- |
 | `--kz-combobox-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-combobox-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-combobox-muted` | `color-mix(in srgb, var(--kz-combobox-fg) 60%, transparent)` |  |
+| `--kz-combobox-muted` | `color-mix(in srgb, var(--kz-combobox-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-combobox-line` | `color-mix(in srgb, var(--kz-combobox-fg) 14%, transparent)` |  |
 | `--kz-combobox-line-hover` | `color-mix(in srgb, var(--kz-combobox-fg) 30%, transparent)` |  |
 | `--kz-combobox-soft` | `color-mix(in srgb, var(--kz-combobox-fg) 6%, transparent)` |  |

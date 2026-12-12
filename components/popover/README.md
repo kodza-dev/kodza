@@ -11,7 +11,7 @@ A panel that grows out of its trigger, arrow pointing back at it, and flips when
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-popover.html`](kodza-popover.html) | 1.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-popover.css`](kodza-popover.css) | 15.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-popover.css`](kodza-popover.css) | 15.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-popover.js`](kodza-popover.js) | 13.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-popover` itself:
 | --- | --- | --- |
 | `--kz-pop-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-pop-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-pop-muted` | `color-mix(in srgb, var(--kz-pop-fg) 60%, transparent)` |  |
+| `--kz-pop-muted` | `color-mix(in srgb, var(--kz-pop-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-pop-line` | `color-mix(in srgb, var(--kz-pop-fg) 12%, transparent)` |  |
 | `--kz-pop-soft` | `color-mix(in srgb, var(--kz-pop-fg) 5%, transparent)` |  |
 | `--kz-pop-ink` | `var(--kz-color-accent, var(--kz-pop-fg))` |  |

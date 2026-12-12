@@ -11,7 +11,7 @@ A heatmap drawn from a real table: the cells fill in a wave, a ring glides to th
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-heatmap.html`](kodza-heatmap.html) | 5.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-heatmap.css`](kodza-heatmap.css) | 35.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-heatmap.css`](kodza-heatmap.css) | 35.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-heatmap.js`](kodza-heatmap.js) | 25.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-heatmap` itself:
 | --- | --- | --- |
 | `--kz-heatmap-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-heatmap-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-heatmap-muted` | `color-mix(in srgb, var(--kz-heatmap-fg) 60%, transparent)` |  |
+| `--kz-heatmap-muted` | `color-mix(in srgb, var(--kz-heatmap-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-heatmap-border` | `color-mix(in srgb, var(--kz-heatmap-fg) 10%, transparent)` |  |
 | `--kz-heatmap-line` | `color-mix(in srgb, var(--kz-heatmap-fg) 8%, transparent)` | the rules of the table |
 | `--kz-heatmap-empty` | `color-mix(in srgb, var(--kz-heatmap-fg) 5%, transparent)` | a cell with nothing in it |

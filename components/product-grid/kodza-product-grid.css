@@ -16,7 +16,7 @@
 
 .kodza-product-grid {
   --kz-product-grid-fg: var(--kz-color-ink, #0a0a0a);
-  --kz-product-grid-muted: color-mix(in srgb, var(--kz-product-grid-fg) 62%, transparent);
+  --kz-product-grid-muted: color-mix(in srgb, var(--kz-product-grid-fg) var(--kz-text-muted, 62%), transparent);
   --kz-product-grid-line: color-mix(in srgb, var(--kz-product-grid-fg) 14%, transparent);
   --kz-product-grid-soft: color-mix(in srgb, var(--kz-product-grid-fg) 5%, transparent);
   --kz-product-grid-paper: var(--kz-color-paper, #ffffff);
@@ -99,7 +99,7 @@
   padding: 4px;
   overflow-x: auto;
   border: 0;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   background: var(--kz-product-grid-paper);
   box-shadow: inset 0 0 0 1px var(--kz-product-grid-line);
   scrollbar-width: none;
@@ -113,8 +113,8 @@
 .kodza-product-grid__mirror {
   position: absolute;
   inset: 0;
-  border-radius: var(--kz-radius-pill, 999px);
-  clip-path: inset(4px var(--kz-ind-r, 100%) 4px var(--kz-ind-l, 0) round var(--kz-radius-pill, 999px));
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  clip-path: inset(4px var(--kz-ind-r, 100%) 4px var(--kz-ind-l, 0) round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))));
   pointer-events: none;
 }
 
@@ -150,7 +150,7 @@
   height: 36px;
   margin: 0;
   padding: 0 16px;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   font-family: var(--kz-font-label, inherit);
   font-size: var(--kz-font-label-size, 15px);
   font-weight: var(--kz-font-label-weight, 500);
@@ -231,7 +231,7 @@
   width: 36px;
   height: 36px;
   margin: 0;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   cursor: pointer;
 }
 
@@ -239,7 +239,7 @@
   content: "";
   width: 18px;
   height: 18px;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   background: var(--kz-product-grid-tone, var(--kz-product-grid-soft));
   box-shadow:
     inset 0 0 0 1px var(--kz-product-grid-line),
@@ -274,7 +274,7 @@
 .kodza-product-grid__select {
   --kz-product-grid-select-bg: var(--kz-product-grid-paper);
   --kz-product-grid-select-fg: var(--kz-product-grid-fg);
-  --kz-product-grid-select-muted: color-mix(in srgb, var(--kz-product-grid-select-fg) 60%, transparent);
+  --kz-product-grid-select-muted: color-mix(in srgb, var(--kz-product-grid-select-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent);
   --kz-product-grid-select-line: color-mix(in srgb, var(--kz-product-grid-select-fg) 14%, transparent);
   --kz-product-grid-select-line-hover: color-mix(in srgb, var(--kz-product-grid-select-fg) 30%, transparent);
   --kz-product-grid-select-soft: color-mix(in srgb, var(--kz-product-grid-select-fg) 6%, transparent);
@@ -539,7 +539,7 @@
    script measures it), and the field is as wide as its longest option */
 .kodza-product-grid__select--inline {
   --kz-product-grid-select-height: 40px;
-  --kz-product-grid-select-radius: var(--kz-radius-pill, 999px);
+  --kz-product-grid-select-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   --kz-product-grid-select-pad: 14px;
   display: inline-block;
   width: auto;
@@ -611,7 +611,7 @@
   margin: 0;
   padding: 0 18px;
   border: 0;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   background: var(--kz-product-grid-ink);
   box-shadow: none;
   color: var(--kz-product-grid-on-ink);
@@ -764,7 +764,7 @@
   left: 12px;
   z-index: 1;
   padding: 6px 9px;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   background: var(--kz-product-grid-paper);
   color: var(--kz-product-grid-fg);
   font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
@@ -793,9 +793,9 @@
   width: 16px;
   height: 6px;
   margin: 0 -5px;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   background: color-mix(in srgb, var(--kz-product-grid-fg) 22%, transparent);
-  clip-path: inset(0 5px round var(--kz-radius-pill, 999px));
+  clip-path: inset(0 5px round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))));
   transition:
     clip-path calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-product-grid-ease),
     background-color calc(0.3s * var(--kz-motion-scale, 1)) ease;
@@ -803,7 +803,7 @@
 
 .kodza-product-grid__dot.is-current {
   background: var(--kz-product-grid-fg);
-  clip-path: inset(0 0 round var(--kz-radius-pill, 999px));
+  clip-path: inset(0 0 round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))));
 }
 
 /* ---------- Name, price, colours ---------- */
@@ -878,7 +878,7 @@
   width: 28px;
   height: 28px;
   margin: 0;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   cursor: pointer;
 }
 
@@ -886,7 +886,7 @@
   content: "";
   width: 16px;
   height: 16px;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   background: var(--kz-product-grid-swatch, var(--kz-product-grid-soft));
   box-shadow:
     inset 0 0 0 1px var(--kz-product-grid-line),
@@ -939,7 +939,7 @@
   height: 44px;
   margin: 12px;
   overflow: hidden;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   background: var(--kz-product-grid-ink);
   color: var(--kz-product-grid-on-ink);
   transition:
@@ -1128,7 +1128,7 @@
   }
 }
 
-/* kodza-guard ea2230558cf7 — generated by Kodza, do not edit.
+/* kodza-guard 017b90ebde1c — generated by Kodza, do not edit.
    Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
    component. :not(#_) is always true and weighs as much as an id, so these lines win over
    theme rules made of classes and tags. Customise the component through its --kz-* variables. */
@@ -2025,7 +2025,7 @@
   margin: 0;
   padding: 4px;
   border: 0;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   background: var(--kz-product-grid-paper);
   box-shadow: inset 0 0 0 1px var(--kz-product-grid-line);
 }
@@ -2035,7 +2035,7 @@
   display: inline-flex;
   margin: 0;
   padding: 0 16px;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   font-family: var(--kz-font-label, inherit);
   font-size: var(--kz-font-label-size, 15px);
   font-weight: var(--kz-font-label-weight, 500);
@@ -2099,7 +2099,7 @@
   position: relative;
   display: grid;
   margin: 0;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
 }
 
 .kodza-product-grid__tone:has(:focus-visible):not(#_) {
@@ -2275,7 +2275,7 @@
   margin: 0;
   padding: 0 18px;
   border: 0;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
   background: var(--kz-product-grid-ink);
   box-shadow: none;
   color: var(--kz-product-grid-on-ink);
@@ -2385,7 +2385,7 @@
   position: relative;
   display: grid;
   margin: 0;
-  border-radius: var(--kz-radius-pill, 999px);
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
 }
 
 .kodza-product-grid__swatch:has(:focus-visible):not(#_) {

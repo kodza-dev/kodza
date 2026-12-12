@@ -11,7 +11,7 @@ A guided tour: the page dims, a spotlight cuts out each element and glides to th
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-product-tour.html`](kodza-product-tour.html) | 0.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-product-tour.css`](kodza-product-tour.css) | 14.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-product-tour.css`](kodza-product-tour.css) | 14.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-product-tour.js`](kodza-product-tour.js) | 13.6 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,11 +50,11 @@ CSS variables, set on `.kodza-tour` itself:
 | --- | --- | --- |
 | `--kz-tour-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-tour-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-tour-muted` | `color-mix(in srgb, var(--kz-tour-fg) 60%, transparent)` |  |
+| `--kz-tour-muted` | `color-mix(in srgb, var(--kz-tour-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-tour-line` | `color-mix(in srgb, var(--kz-tour-fg) 12%, transparent)` |  |
 | `--kz-tour-ink` | `var(--kz-color-accent, var(--kz-tour-fg))` |  |
 | `--kz-tour-on-ink` | `var(--kz-color-on-accent, var(--kz-color-paper, #ffffff))` |  |
-| `--kz-tour-dim` | `color-mix(in srgb, var(--kz-tour-fg) 55%, transparent)` |  |
+| `--kz-tour-dim` | `color-mix(in srgb, var(--kz-tour-fg) clamp(0%, var(--kz-text-muted, 62%) - 7%, 100%), transparent)` |  |
 | `--kz-tour-ring` | `color-mix(in srgb, var(--kz-color-paper, #ffffff) 90%, transparent)` |  |
 | `--kz-tour-pad` | `6px` |  |
 | `--kz-tour-radius` | `calc(12px * var(--kz-radius-scale, 1))` |  |

@@ -536,7 +536,7 @@
       const right = pill.offsetWidth - left - option.offsetWidth;
       return { left, right };
     };
-    const clip = ({ left, right }) => `inset(0 ${right}px 0 ${left}px round var(--kz-radius-pill, 999px))`;
+    const clip = ({ left, right }) => `inset(0 ${right}px 0 ${left}px round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))))`;
     const rest = () => {
       if (!pill.offsetWidth) return;
       anim?.cancel();

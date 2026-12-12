@@ -11,7 +11,7 @@ A thin line under the header that fills as you read the article, not the whole p
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-reading-progress.html`](kodza-reading-progress.html) | 0.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-reading-progress.css`](kodza-reading-progress.css) | 6.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-reading-progress.css`](kodza-reading-progress.css) | 6.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-reading-progress.js`](kodza-reading-progress.js) | 11.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.

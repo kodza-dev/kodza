@@ -11,7 +11,7 @@ A content section with a picture on one side and the words on the other. Rows al
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-media-text.html`](kodza-media-text.html) | 3.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-media-text.css`](kodza-media-text.css) | 34.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-media-text.css`](kodza-media-text.css) | 34.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-media-text.js`](kodza-media-text.js) | 10.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,8 +49,8 @@ CSS variables, set on `.kodza-media-text` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-media-text-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-media-text-dim` | `color-mix(in srgb, var(--kz-media-text-ink) 66%, transparent)` |  |
-| `--kz-media-text-faint` | `color-mix(in srgb, var(--kz-media-text-ink) 60%, transparent)` |  |
+| `--kz-media-text-dim` | `color-mix(in srgb, var(--kz-media-text-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
+| `--kz-media-text-faint` | `color-mix(in srgb, var(--kz-media-text-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-media-text-line` | `color-mix(in srgb, var(--kz-media-text-ink) 12%, transparent)` |  |
 | `--kz-media-text-cta` | `var(--kz-color-accent, var(--kz-media-text-ink))` |  |
 | `--kz-media-text-cta-fg` | `var(--kz-color-on-accent, var(--kz-color-paper, #ffffff))` |  |

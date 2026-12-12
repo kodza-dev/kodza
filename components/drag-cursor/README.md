@@ -49,7 +49,7 @@ CSS variables, set on `[data-kodza-drag-cursor]` itself:
 | `--kz-drag-cursor-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-drag-cursor-surface` | `var(--kz-color-paper, #fff)` |  |
 | `--kz-drag-cursor-line` | `color-mix(in srgb, var(--kz-drag-cursor-ink) 10%, transparent)` |  |
-| `--kz-drag-cursor-faint` | `color-mix(in srgb, var(--kz-drag-cursor-ink) 62%, transparent)` |  |
+| `--kz-drag-cursor-faint` | `color-mix(in srgb, var(--kz-drag-cursor-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-drag-cursor-accent` | `var(--kz-color-accent, var(--kz-drag-cursor-ink))` |  |
 | `--kz-drag-cursor-on-accent` | `var(--kz-color-on-accent, var(--kz-drag-cursor-surface))` |  |
 | `--kz-drag-cursor-size` | `84px` |  |

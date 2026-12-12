@@ -11,7 +11,7 @@ A bento section in boxes of 1, 2 or 4 cells that pack without holes: pictures, f
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-bento-grid.html`](kodza-bento-grid.html) | 4.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-bento-grid.css`](kodza-bento-grid.css) | 41.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-bento-grid.css`](kodza-bento-grid.css) | 41.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-bento-grid.js`](kodza-bento-grid.js) | 17.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,8 +47,8 @@ CSS variables, set on `.kodza-bento-grid` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-bento-grid-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-bento-grid-dim` | `color-mix(in srgb, var(--kz-bento-grid-ink) 66%, transparent)` |  |
-| `--kz-bento-grid-faint` | `color-mix(in srgb, var(--kz-bento-grid-ink) 60%, transparent)` |  |
+| `--kz-bento-grid-dim` | `color-mix(in srgb, var(--kz-bento-grid-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
+| `--kz-bento-grid-faint` | `color-mix(in srgb, var(--kz-bento-grid-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-bento-grid-line` | `color-mix(in srgb, var(--kz-bento-grid-ink) 12%, transparent)` | --ruled hairlines, keys, the switch |
 | `--kz-bento-grid-veil` | `color-mix(in srgb, var(--kz-bento-grid-ink) 4%, transparent)` | --ruled: a linked box, hovered |
 | `--kz-bento-grid-bg` | `transparent` |  |

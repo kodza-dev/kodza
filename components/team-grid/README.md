@@ -47,7 +47,7 @@ CSS variables, set on `[data-kodza-team-grid]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-team-grid-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-team-grid-muted` | `color-mix(in srgb, var(--kz-team-grid-ink) 62%, transparent)` |  |
+| `--kz-team-grid-muted` | `color-mix(in srgb, var(--kz-team-grid-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-team-grid-line` | `color-mix(in srgb, var(--kz-team-grid-ink) 12%, transparent)` |  |
 | `--kz-team-grid-paper` | `var(--kz-color-paper, #ffffff)` | the bio panel |
 | `--kz-team-grid-blank` | `color-mix(in srgb, var(--kz-team-grid-ink) 6%, transparent)` | the frame of a person with no portrait |

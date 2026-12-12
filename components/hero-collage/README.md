@@ -11,7 +11,7 @@ A centred hero with pictures scattered around the title: they open one after the
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-hero-collage.html`](kodza-hero-collage.html) | 2.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-hero-collage.css`](kodza-hero-collage.css) | 17.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-hero-collage.css`](kodza-hero-collage.css) | 17.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-hero-collage.js`](kodza-hero-collage.js) | 10.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,8 +48,8 @@ CSS variables, set on `.kodza-hero-collage` itself:
 | --- | --- | --- |
 | `--kz-hero-collage-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-hero-collage-paper` | `var(--kz-color-page, #f2f2f0)` |  |
-| `--kz-hero-collage-dim` | `color-mix(in srgb, var(--kz-hero-collage-ink) 62%, transparent)` |  |
-| `--kz-hero-collage-faint` | `color-mix(in srgb, var(--kz-hero-collage-ink) 60%, transparent)` |  |
+| `--kz-hero-collage-dim` | `color-mix(in srgb, var(--kz-hero-collage-ink) var(--kz-text-muted, 62%), transparent)` |  |
+| `--kz-hero-collage-faint` | `color-mix(in srgb, var(--kz-hero-collage-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-hero-collage-soft` | `color-mix(in srgb, var(--kz-hero-collage-ink) 7%, transparent)` |  |
 | `--kz-hero-collage-bg` | `transparent` |  |
 | `--kz-hero-collage-height` | `clamp(640px, 54vw, 820px)` |  |

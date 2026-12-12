@@ -11,8 +11,8 @@ A hero with a real search card: Buy and Rent swap the budget list under a slidin
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-hero-search.html`](kodza-hero-search.html) | 4.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-hero-search.css`](kodza-hero-search.css) | 49.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-hero-search.js`](kodza-hero-search.js) | 27.7 KB | The script. One copy per page runs every instance. |
+| [`kodza-hero-search.css`](kodza-hero-search.css) | 50.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-hero-search.js`](kodza-hero-search.js) | 28.0 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -48,8 +48,8 @@ CSS variables, set on `.kodza-hero-search` itself:
 | --- | --- | --- |
 | `--kz-hero-search-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-hero-search-paper` | `var(--kz-color-page, #f2f2f0)` |  |
-| `--kz-hero-search-dim` | `color-mix(in srgb, var(--kz-hero-search-ink) 62%, transparent)` |  |
-| `--kz-hero-search-faint` | `color-mix(in srgb, var(--kz-hero-search-ink) 60%, transparent)` |  |
+| `--kz-hero-search-dim` | `color-mix(in srgb, var(--kz-hero-search-ink) var(--kz-text-muted, 62%), transparent)` |  |
+| `--kz-hero-search-faint` | `color-mix(in srgb, var(--kz-hero-search-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-hero-search-surface` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-hero-search-line` | `color-mix(in srgb, var(--kz-hero-search-ink) 10%, transparent)` |  |
 | `--kz-hero-search-field` | `color-mix(in srgb, var(--kz-hero-search-ink) 14%, transparent)` |  |

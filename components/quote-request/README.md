@@ -11,7 +11,7 @@ A quote request form for a trade: the job on cards, a postcode checked against t
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-quote-request.html`](kodza-quote-request.html) | 13.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-quote-request.css`](kodza-quote-request.css) | 67.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-quote-request.css`](kodza-quote-request.css) | 67.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-quote-request.js`](kodza-quote-request.js) | 30.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -53,7 +53,7 @@ CSS variables, set on `.kodza-quote-request` itself:
 | `--kz-quote-request-code-width` | `168px` | the postcode field |
 | `--kz-quote-request-field` | `var(--kz-color-paper, #ffffff)` | inside the fields, the cards and the pills |
 | `--kz-quote-request-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-quote-request-muted` | `color-mix(in srgb, var(--kz-quote-request-fg) 62%, transparent)` |  |
+| `--kz-quote-request-muted` | `color-mix(in srgb, var(--kz-quote-request-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-quote-request-line` | `color-mix(in srgb, var(--kz-quote-request-fg) 10%, transparent)` |  |
 | `--kz-quote-request-soft` | `color-mix(in srgb, var(--kz-quote-request-fg) 5%, transparent)` | a card under the pointer, the drop zone |
 | `--kz-quote-request-halo` | `color-mix(in srgb, var(--kz-quote-request-fg) 6%, transparent)` | around a focused field |

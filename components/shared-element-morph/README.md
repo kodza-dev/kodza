@@ -56,7 +56,7 @@ CSS variables, set on `[data-kodza-shared-element-morph]` itself:
 | `--kz-shared-element-morph-enter-ease` | `cubic-bezier(0.2, 0.8, 0.1, 1)` |  |
 | `--kz-shared-element-morph-bg` | `var(--kz-color-page, #f2f2f0)` |  |
 | `--kz-shared-element-morph-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-shared-element-morph-muted` | `color-mix(in srgb, var(--kz-shared-element-morph-fg) 62%, transparent)` |  |
+| `--kz-shared-element-morph-muted` | `color-mix(in srgb, var(--kz-shared-element-morph-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-shared-element-morph-line` | `color-mix(in srgb, var(--kz-shared-element-morph-fg) 12%, transparent)` |  |
 | `--kz-shared-element-morph-image-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |
 | `--kz-shared-element-morph-side` | `24px` |  |

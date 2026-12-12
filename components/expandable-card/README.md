@@ -48,11 +48,11 @@ CSS variables, set on `.kodza-expand` itself:
 | --- | --- | --- |
 | `--kz-expand-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-expand-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-expand-muted` | `color-mix(in srgb, var(--kz-expand-fg) 62%, transparent)` |  |
+| `--kz-expand-muted` | `color-mix(in srgb, var(--kz-expand-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-expand-border` | `color-mix(in srgb, var(--kz-expand-fg) 10%, transparent)` |  |
 | `--kz-expand-open-bg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-expand-open-fg` | `var(--kz-color-paper, #ffffff)` |  |
-| `--kz-expand-open-muted` | `color-mix(in srgb, var(--kz-expand-open-fg) 68%, transparent)` |  |
+| `--kz-expand-open-muted` | `color-mix(in srgb, var(--kz-expand-open-fg) clamp(0%, var(--kz-text-muted, 62%) + 6%, 100%), transparent)` |  |
 | `--kz-expand-height` | `300px` |  |
 | `--kz-expand-grow` | `2.6` |  |
 | `--kz-expand-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |

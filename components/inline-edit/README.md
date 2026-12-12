@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-inline-edit` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-inline-edit-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-inline-edit-muted` | `color-mix(in srgb, var(--kz-inline-edit-fg) 60%, transparent)` | label, prefix, placeholder, hint |
+| `--kz-inline-edit-muted` | `color-mix(in srgb, var(--kz-inline-edit-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` | label, prefix, placeholder, hint |
 | `--kz-inline-edit-hover` | `color-mix(in srgb, var(--kz-inline-edit-fg) 5%, transparent)` | the box under the pointer |
 | `--kz-inline-edit-bg` | `var(--kz-color-paper, #ffffff)` | the box while editing |
 | `--kz-inline-edit-focus` | `var(--kz-inline-edit-fg)` | its outline |

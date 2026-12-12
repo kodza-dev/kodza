@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-sparkline` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-sparkline-fg` | `var(--kz-color-ink, currentColor)` |  |
-| `--kz-sparkline-muted` | `color-mix(in srgb, var(--kz-sparkline-fg) 62%, transparent)` |  |
+| `--kz-sparkline-muted` | `color-mix(in srgb, var(--kz-sparkline-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-sparkline-line` | `color-mix(in srgb, var(--kz-sparkline-fg) 10%, transparent)` | the rows of the table |
 | `--kz-sparkline-width` | `4.6em` | the curve, in the size of the text around it |
 | `--kz-sparkline-height` | `1em` |  |

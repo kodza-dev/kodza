@@ -11,7 +11,7 @@ Images of every height in columns that keep the reading order. Each one glides t
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-masonry-grid.html`](kodza-masonry-grid.html) | 7.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-masonry-grid.css`](kodza-masonry-grid.css) | 13.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-masonry-grid.css`](kodza-masonry-grid.css) | 13.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-masonry-grid.js`](kodza-masonry-grid.js) | 16.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -51,7 +51,7 @@ CSS variables, set on `.kodza-masonry-grid` itself:
 | `--kz-masonry-grid-gap` | `clamp(12px, 1.6vw, 20px)` |  |
 | `--kz-masonry-grid-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-masonry-grid-paper` | `var(--kz-color-paper, #ffffff)` |  |
-| `--kz-masonry-grid-muted` | `color-mix(in srgb, var(--kz-masonry-grid-ink) 62%, transparent)` |  |
+| `--kz-masonry-grid-muted` | `color-mix(in srgb, var(--kz-masonry-grid-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-masonry-grid-placeholder` | `color-mix(in srgb, var(--kz-masonry-grid-ink) 6%, transparent)` |  |
 | `--kz-masonry-grid-button` | `var(--kz-color-accent, var(--kz-masonry-grid-ink))` |  |
 | `--kz-masonry-grid-on-button` | `var(--kz-color-on-accent, var(--kz-masonry-grid-paper))` |  |

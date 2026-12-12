@@ -11,7 +11,7 @@ A single bar cut into parts, drawn from a table: it unrolls as the sum counts up
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-breakdown-bar.html`](kodza-breakdown-bar.html) | 0.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-breakdown-bar.css`](kodza-breakdown-bar.css) | 37.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-breakdown-bar.css`](kodza-breakdown-bar.css) | 37.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-breakdown-bar.js`](kodza-breakdown-bar.js) | 22.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-breakdown-bar` itself:
 | --- | --- | --- |
 | `--kz-breakdown-bar-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-breakdown-bar-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-breakdown-bar-muted` | `color-mix(in srgb, var(--kz-breakdown-bar-fg) 60%, transparent)` |  |
+| `--kz-breakdown-bar-muted` | `color-mix(in srgb, var(--kz-breakdown-bar-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-breakdown-bar-border` | `color-mix(in srgb, var(--kz-breakdown-bar-fg) 10%, transparent)` |  |
 | `--kz-breakdown-bar-grid` | `color-mix(in srgb, var(--kz-breakdown-bar-fg) 8%, transparent)` | the lines between rows |
 | `--kz-breakdown-bar-fill` | `var(--kz-color-accent, var(--kz-breakdown-bar-fg))` | the first part; the next ones are paler shades of it |

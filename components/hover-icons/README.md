@@ -11,7 +11,7 @@ Stroke icons that act out their meaning on hover or keyboard focus: the bell rin
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-hover-icons.html`](kodza-hover-icons.html) | 2.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-hover-icons.css`](kodza-hover-icons.css) | 12.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-hover-icons.css`](kodza-hover-icons.css) | 12.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 

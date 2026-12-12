@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-stat` itself:
 | --- | --- | --- |
 | `--kz-stat-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-stat-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-stat-muted` | `color-mix(in srgb, var(--kz-stat-fg) 62%, transparent)` |  |
+| `--kz-stat-muted` | `color-mix(in srgb, var(--kz-stat-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-stat-border` | `color-mix(in srgb, var(--kz-stat-fg) 10%, transparent)` |  |
 | `--kz-stat-soft` | `color-mix(in srgb, var(--kz-stat-fg) 6%, transparent)` |  |
 | `--kz-stat-ink` | `var(--kz-color-accent, var(--kz-stat-fg))` |  |

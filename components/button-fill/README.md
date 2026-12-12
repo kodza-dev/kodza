@@ -51,7 +51,7 @@ CSS variables, set on `.kodza-fill-button` itself:
 | `--kz-fill-border` | `color-mix(in srgb, var(--kz-fill-fg) 90%, transparent)` |  |
 | `--kz-fill-fill` | `var(--kz-color-accent, var(--kz-fill-fg))` |  |
 | `--kz-fill-fill-fg` | `var(--kz-color-on-accent, var(--kz-color-paper, #ffffff))` |  |
-| `--kz-fill-radius` | `var(--kz-radius-pill, 999px)` |  |
+| `--kz-fill-radius` | `var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)))` |  |
 | `--kz-fill-height` | `52px` |  |
 | `--kz-fill-pad-x` | `28px` |  |
 | `--kz-fill-gap` | `10px` |  |

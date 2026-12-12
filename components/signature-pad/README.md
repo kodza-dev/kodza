@@ -11,7 +11,7 @@ A box to sign with a finger, a mouse or a stylus: the ink thins as the pen speed
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-signature-pad.html`](kodza-signature-pad.html) | 0.9 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-signature-pad.css`](kodza-signature-pad.css) | 18.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-signature-pad.css`](kodza-signature-pad.css) | 18.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-signature-pad.js`](kodza-signature-pad.js) | 23.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-signature` itself:
 | --- | --- | --- |
 | `--kz-signature-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-signature-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-signature-muted` | `color-mix(in srgb, var(--kz-signature-fg) 60%, transparent)` |  |
+| `--kz-signature-muted` | `color-mix(in srgb, var(--kz-signature-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-signature-line` | `color-mix(in srgb, var(--kz-signature-fg) 14%, transparent)` |  |
 | `--kz-signature-line-hover` | `color-mix(in srgb, var(--kz-signature-fg) 30%, transparent)` |  |
 | `--kz-signature-soft` | `color-mix(in srgb, var(--kz-signature-fg) 6%, transparent)` |  |

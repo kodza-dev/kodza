@@ -11,7 +11,7 @@ A centred hero with an announcement pill, a headline whose lines rise out of the
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-hero-centered.html`](kodza-hero-centered.html) | 1.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-hero-centered.css`](kodza-hero-centered.css) | 17.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-hero-centered.css`](kodza-hero-centered.css) | 17.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -44,7 +44,7 @@ CSS variables, set on `.kodza-hero-centered` itself:
 | --- | --- | --- |
 | `--kz-hero-centered-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-hero-centered-paper` | `var(--kz-color-page, #f2f2f0)` |  |
-| `--kz-hero-centered-dim` | `color-mix(in srgb, var(--kz-hero-centered-ink) 62%, transparent)` |  |
+| `--kz-hero-centered-dim` | `color-mix(in srgb, var(--kz-hero-centered-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-hero-centered-soft` | `color-mix(in srgb, var(--kz-hero-centered-ink) 7%, transparent)` |  |
 | `--kz-hero-centered-bg` | `transparent` |  |
 | `--kz-hero-centered-width` | `min(1040px, var(--kz-page-width, 1440px))` |  |

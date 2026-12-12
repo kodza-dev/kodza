@@ -11,7 +11,7 @@ A person you can reach: portrait, role, the time where they are rolling on the m
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-profile-card.html`](kodza-profile-card.html) | 3.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-profile-card.css`](kodza-profile-card.css) | 30.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-profile-card.css`](kodza-profile-card.css) | 31.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-profile-card.js`](kodza-profile-card.js) | 21.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `[data-kodza-profile-card]` itself:
 | --- | --- | --- |
 | `--kz-profile-card-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-profile-card-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-profile-card-muted` | `color-mix(in srgb, var(--kz-profile-card-fg) 62%, transparent)` |  |
+| `--kz-profile-card-muted` | `color-mix(in srgb, var(--kz-profile-card-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-profile-card-rule` | `color-mix(in srgb, var(--kz-profile-card-fg) 14%, transparent)` |  |
 | `--kz-profile-card-border` | `color-mix(in srgb, var(--kz-profile-card-fg) 10%, transparent)` |  |
 | `--kz-profile-card-shade` | `color-mix(in srgb, var(--kz-profile-card-fg) 6%, transparent)` | behind the portrait |

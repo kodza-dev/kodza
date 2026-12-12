@@ -11,7 +11,7 @@ A careers section: open roles grouped by team with a count per team, each role a
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-open-roles.html`](kodza-open-roles.html) | 5.8 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-open-roles.css`](kodza-open-roles.css) | 27.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-open-roles.css`](kodza-open-roles.css) | 27.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-open-roles.js`](kodza-open-roles.js) | 5.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `[data-kodza-open-roles]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-open-roles-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-open-roles-muted` | `color-mix(in srgb, var(--kz-open-roles-ink) 62%, transparent)` |  |
+| `--kz-open-roles-muted` | `color-mix(in srgb, var(--kz-open-roles-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-open-roles-dim` | `color-mix(in srgb, var(--kz-open-roles-ink) 26%, transparent)` |  |
 | `--kz-open-roles-line` | `color-mix(in srgb, var(--kz-open-roles-ink) 12%, transparent)` |  |
 | `--kz-open-roles-pill` | `var(--kz-color-accent, var(--kz-open-roles-ink))` | the email button |

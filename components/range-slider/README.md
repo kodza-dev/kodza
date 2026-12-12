@@ -11,7 +11,7 @@ Real range inputs on a drawn track: a value bubble pops out of the handle, ticks
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-range-slider.html`](kodza-range-slider.html) | 0.9 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-range-slider.css`](kodza-range-slider.css) | 12.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-range-slider.css`](kodza-range-slider.css) | 12.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-range-slider.js`](kodza-range-slider.js) | 7.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-range` itself:
 | --- | --- | --- |
 | `--kz-range-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-range-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-range-muted` | `color-mix(in srgb, var(--kz-range-fg) 60%, transparent)` |  |
+| `--kz-range-muted` | `color-mix(in srgb, var(--kz-range-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-range-rail` | `color-mix(in srgb, var(--kz-range-fg) 12%, transparent)` |  |
 | `--kz-range-ink` | `var(--kz-color-accent, var(--kz-range-fg))` |  |
 | `--kz-range-on-ink` | `var(--kz-color-on-accent, var(--kz-color-paper, #ffffff))` |  |

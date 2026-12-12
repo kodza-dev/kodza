@@ -11,7 +11,7 @@ A product tour: the features in a list beside one screen, each visual opening fr
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-feature-accordion.html`](kodza-feature-accordion.html) | 11.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-feature-accordion.css`](kodza-feature-accordion.css) | 44.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-feature-accordion.css`](kodza-feature-accordion.css) | 45.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-feature-accordion.js`](kodza-feature-accordion.js) | 31.0 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,8 +49,8 @@ CSS variables, set on `.kodza-feature-accordion` itself:
 | `--kz-feature-accordion-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-feature-accordion-paper` | `var(--kz-color-paper, #ffffff)` | the card, the tabs' track |
 | `--kz-feature-accordion-text` | `color-mix(in srgb, var(--kz-feature-accordion-ink) 84%, transparent)` |  |
-| `--kz-feature-accordion-dim` | `color-mix(in srgb, var(--kz-feature-accordion-ink) 66%, transparent)` |  |
-| `--kz-feature-accordion-faint` | `color-mix(in srgb, var(--kz-feature-accordion-ink) 60%, transparent)` |  |
+| `--kz-feature-accordion-dim` | `color-mix(in srgb, var(--kz-feature-accordion-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
+| `--kz-feature-accordion-faint` | `color-mix(in srgb, var(--kz-feature-accordion-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-feature-accordion-line` | `color-mix(in srgb, var(--kz-feature-accordion-ink) 12%, transparent)` | the hairlines |
 | `--kz-feature-accordion-soft` | `color-mix(in srgb, var(--kz-feature-accordion-ink) 6%, transparent)` | behind a picture still loading |
 | `--kz-feature-accordion-bg` | `transparent` |  |

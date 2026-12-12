@@ -51,7 +51,7 @@ CSS variables, set on `.kodza-press-button` itself:
 | `--kz-press-edge` | `var(--kz-press-fg)` | the thickness, and the outline of the face |
 | `--kz-press-focus` | `var(--kz-press-fg)` |  |
 | `--kz-press-line` | `1.5px` |  |
-| `--kz-press-radius` | `var(--kz-radius-pill, 999px)` |  |
+| `--kz-press-radius` | `var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)))` |  |
 | `--kz-press-height` | `52px` |  |
 | `--kz-press-pad-x` | `28px` |  |
 | `--kz-press-gap` | `10px` |  |

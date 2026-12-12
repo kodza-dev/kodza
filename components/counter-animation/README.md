@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-counter` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-counter-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-counter-muted` | `color-mix(in srgb, var(--kz-counter-fg) 62%, transparent)` |  |
+| `--kz-counter-muted` | `color-mix(in srgb, var(--kz-counter-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-counter-size` | `calc(clamp(44px, 6vw, 72px) * var(--kz-font-display-scale, 1))` |  |
 
 ## Dark mode

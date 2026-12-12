@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-section-curve` itself:
 | --- | --- | --- |
 | `--kz-section-curve-bg` | `var(--kz-color-ink, #0a0a0a)` | the section, and its curve |
 | `--kz-section-curve-ink` | `var(--kz-color-page, #f2f2f0)` | its title |
-| `--kz-section-curve-muted` | `color-mix(in srgb, var(--kz-section-curve-ink) 70%, transparent)` | its text |
+| `--kz-section-curve-muted` | `color-mix(in srgb, var(--kz-section-curve-ink) clamp(0%, var(--kz-text-muted, 62%) + 8%, 100%), transparent)` | its text |
 | `--kz-section-curve-depth` | `clamp(48px, 10vw, 160px)` | how high the middle of the curve stands |
 | `--kz-section-curve-pad` | `clamp(72px, 9vw, 136px)` | the room above and below the content |
 | `--kz-section-curve-width` | `var(--kz-page-width, 1440px)` | the content's widest |

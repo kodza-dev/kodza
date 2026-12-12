@@ -11,7 +11,7 @@ A blog or news section: the latest post in large, the others in rows with date, 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-journal-list.html`](kodza-journal-list.html) | 6.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-journal-list.css`](kodza-journal-list.css) | 46.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-journal-list.css`](kodza-journal-list.css) | 47.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-journal-list.js`](kodza-journal-list.js) | 26.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `[data-kodza-journal-list]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-journal-list-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-journal-list-muted` | `color-mix(in srgb, var(--kz-journal-list-ink) 62%, transparent)` |  |
+| `--kz-journal-list-muted` | `color-mix(in srgb, var(--kz-journal-list-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-journal-list-dim` | `color-mix(in srgb, var(--kz-journal-list-ink) 26%, transparent)` |  |
 | `--kz-journal-list-line` | `color-mix(in srgb, var(--kz-journal-list-ink) 12%, transparent)` |  |
 | `--kz-journal-list-placeholder` | `color-mix(in srgb, var(--kz-journal-list-ink) 6%, transparent)` |  |

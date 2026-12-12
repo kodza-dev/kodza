@@ -47,8 +47,8 @@ CSS variables, set on `.kodza-key-points` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-key-points-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-key-points-dim` | `color-mix(in srgb, var(--kz-key-points-ink) 66%, transparent)` |  |
-| `--kz-key-points-faint` | `color-mix(in srgb, var(--kz-key-points-ink) 60%, transparent)` |  |
+| `--kz-key-points-dim` | `color-mix(in srgb, var(--kz-key-points-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
+| `--kz-key-points-faint` | `color-mix(in srgb, var(--kz-key-points-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-key-points-rule` | `color-mix(in srgb, var(--kz-key-points-ink) 16%, transparent)` | the hairlines |
 | `--kz-key-points-bg` | `transparent` |  |
 | `--kz-key-points-width` | `var(--kz-page-width, 1440px)` | the content column, the same as the other sections |

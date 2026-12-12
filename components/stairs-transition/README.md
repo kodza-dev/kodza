@@ -57,7 +57,7 @@ CSS variables, set on `[data-kodza-stairs-transition]` itself:
 | `--kz-stairs-transition-enter-ease` | `cubic-bezier(0.2, 0.8, 0.1, 1)` |  |
 | `--kz-stairs-transition-bg` | `var(--kz-color-page, #f2f2f0)` |  |
 | `--kz-stairs-transition-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-stairs-transition-muted` | `color-mix(in srgb, var(--kz-stairs-transition-fg) 62%, transparent)` |  |
+| `--kz-stairs-transition-muted` | `color-mix(in srgb, var(--kz-stairs-transition-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-stairs-transition-line` | `color-mix(in srgb, var(--kz-stairs-transition-fg) 12%, transparent)` |  |
 | `--kz-stairs-transition-image-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |
 | `--kz-stairs-transition-side` | `24px` |  |

@@ -11,7 +11,7 @@ Between two real pages, an ink panel rises with the name of the next page, then 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-curtain-transition.html`](kodza-curtain-transition.html) | 1.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-curtain-transition.css`](kodza-curtain-transition.css) | 24.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-curtain-transition.css`](kodza-curtain-transition.css) | 24.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-curtain-transition.js`](kodza-curtain-transition.js) | 26.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -58,10 +58,10 @@ CSS variables, set on `[data-kodza-curtain-transition]` itself:
 | `--kz-curtain-transition-enter-ease` | `cubic-bezier(0.2, 0.8, 0.1, 1)` |  |
 | `--kz-curtain-transition-bg` | `var(--kz-color-page, #f2f2f0)` |  |
 | `--kz-curtain-transition-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-curtain-transition-muted` | `color-mix(in srgb, var(--kz-curtain-transition-fg) 62%, transparent)` |  |
+| `--kz-curtain-transition-muted` | `color-mix(in srgb, var(--kz-curtain-transition-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-curtain-transition-line` | `color-mix(in srgb, var(--kz-curtain-transition-fg) 12%, transparent)` |  |
 | `--kz-curtain-transition-image-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |
-| `--kz-curtain-transition-side` | `24px` |  |
+| `--kz-curtain-transition-side` | `max(var(--kz-page-gutter, 24px), calc((100% - var(--kz-page-width, 1440px)) / 2))` |  |
 
 - Modifiers: `.kodza-curtain-transition--curved`, `.kodza-curtain-transition--from-top`
 - Attributes: `data-enter` (e.g. `label`, `title`, `image`), `data-kodza-curtain-transition`, `data-page-back`, `data-page-name` (e.g. `Null & Void`)

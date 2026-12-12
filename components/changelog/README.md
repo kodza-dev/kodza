@@ -11,7 +11,7 @@ Release notes from a plain list: filter by type with a sliding pill, a line at t
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-changelog.html`](kodza-changelog.html) | 3.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-changelog.css`](kodza-changelog.css) | 32.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-changelog.css`](kodza-changelog.css) | 32.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-changelog.js`](kodza-changelog.js) | 24.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-changelog` itself:
 | --- | --- | --- |
 | `--kz-changelog-bg` | `var(--kz-color-paper, #ffffff)` | the filter bar |
 | `--kz-changelog-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-changelog-muted` | `color-mix(in srgb, var(--kz-changelog-fg) 62%, transparent)` |  |
+| `--kz-changelog-muted` | `color-mix(in srgb, var(--kz-changelog-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-changelog-border` | `color-mix(in srgb, var(--kz-changelog-fg) 12%, transparent)` |  |
 | `--kz-changelog-soft` | `color-mix(in srgb, var(--kz-changelog-fg) 7%, transparent)` | the Fixed tag |
 | `--kz-changelog-outline` | `color-mix(in srgb, var(--kz-changelog-fg) 28%, transparent)` | the Improved tag |

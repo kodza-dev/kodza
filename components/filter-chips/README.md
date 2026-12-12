@@ -11,7 +11,7 @@ Filter chips over a list you already have: real checkboxes in a GET form the sho
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-filter-chips.html`](kodza-filter-chips.html) | 2.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-filter-chips.css`](kodza-filter-chips.css) | 25.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-filter-chips.css`](kodza-filter-chips.css) | 25.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-filter-chips.js`](kodza-filter-chips.js) | 25.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-filter-chips` itself:
 | --- | --- | --- |
 | `--kz-filter-chips-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-filter-chips-bg` | `var(--kz-color-paper, #ffffff)` |  |
-| `--kz-filter-chips-muted` | `color-mix(in srgb, var(--kz-filter-chips-fg) 62%, transparent)` |  |
+| `--kz-filter-chips-muted` | `color-mix(in srgb, var(--kz-filter-chips-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-filter-chips-border` | `color-mix(in srgb, var(--kz-filter-chips-fg) 12%, transparent)` |  |
 | `--kz-filter-chips-border-hover` | `color-mix(in srgb, var(--kz-filter-chips-fg) 30%, transparent)` |  |
 | `--kz-filter-chips-ink` | `var(--kz-color-accent, var(--kz-filter-chips-fg))` |  |

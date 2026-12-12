@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-lightbox` itself:
 | --- | --- | --- |
 | `--kz-lightbox-shade` | `rgba(10, 10, 10, 0.9)` |  |
 | `--kz-lightbox-fg` | `var(--kz-color-paper, #ffffff)` |  |
-| `--kz-lightbox-muted` | `color-mix(in srgb, var(--kz-lightbox-fg) 62%, transparent)` |  |
+| `--kz-lightbox-muted` | `color-mix(in srgb, var(--kz-lightbox-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-lightbox-soft` | `color-mix(in srgb, var(--kz-lightbox-fg) 10%, transparent)` |  |
 | `--kz-lightbox-radius` | `calc(12px * var(--kz-radius-scale, 1))` |  |
 | `--kz-lightbox-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |

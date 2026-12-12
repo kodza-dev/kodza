@@ -44,7 +44,7 @@ CSS variables, set on `.kodza-rating-scale` itself:
 | --- | --- | --- |
 | `--kz-rating-scale-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-rating-scale-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-rating-scale-muted` | `color-mix(in srgb, var(--kz-rating-scale-fg) 58%, transparent)` |  |
+| `--kz-rating-scale-muted` | `color-mix(in srgb, var(--kz-rating-scale-fg) clamp(0%, var(--kz-text-muted, 62%) - 4%, 100%), transparent)` |  |
 | `--kz-rating-scale-border` | `color-mix(in srgb, var(--kz-rating-scale-fg) 10%, transparent)` |  |
 | `--kz-rating-scale-border-hover` | `color-mix(in srgb, var(--kz-rating-scale-fg) 28%, transparent)` |  |
 | `--kz-rating-scale-ink` | `var(--kz-color-accent, var(--kz-rating-scale-fg))` |  |

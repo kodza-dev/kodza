@@ -49,7 +49,7 @@ CSS variables, set on `.kodza-sticky-reveal` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-sreveal-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-sreveal-muted` | `color-mix(in srgb, var(--kz-sreveal-fg) 62%, transparent)` |  |
+| `--kz-sreveal-muted` | `color-mix(in srgb, var(--kz-sreveal-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-sreveal-line` | `color-mix(in srgb, var(--kz-sreveal-fg) 12%, transparent)` |  |
 | `--kz-sreveal-size` | `calc(clamp(44px, 7.4vw, 108px) * var(--kz-font-display-scale, 1))` |  |
 | `--kz-sreveal-segment` | `75vh` |  |

@@ -11,7 +11,7 @@ The page turns from paper to ink as a marked section takes the middle of the scr
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-section-tone-shift.html`](kodza-section-tone-shift.html) | 2.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-section-tone-shift.css`](kodza-section-tone-shift.css) | 22.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-section-tone-shift.css`](kodza-section-tone-shift.css) | 22.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-section-tone-shift.js`](kodza-section-tone-shift.js) | 10.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,11 +50,11 @@ CSS variables, set on `[data-kodza-section-tone-shift]` itself:
 | --- | --- | --- |
 | `--kz-section-tone-shift-from` | `var(--kz-color-page, #f2f2f0)` |  |
 | `--kz-section-tone-shift-from-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-section-tone-shift-from-muted` | `color-mix(in srgb, var(--kz-section-tone-shift-from-ink) 66%, transparent)` |  |
+| `--kz-section-tone-shift-from-muted` | `color-mix(in srgb, var(--kz-section-tone-shift-from-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
 | `--kz-section-tone-shift-from-line` | `color-mix(in srgb, var(--kz-section-tone-shift-from-ink) 14%, transparent)` |  |
 | `--kz-section-tone-shift-to` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-section-tone-shift-to-ink` | `var(--kz-color-page, #f2f2f0)` |  |
-| `--kz-section-tone-shift-to-muted` | `color-mix(in srgb, var(--kz-section-tone-shift-to-ink) 66%, transparent)` |  |
+| `--kz-section-tone-shift-to-muted` | `color-mix(in srgb, var(--kz-section-tone-shift-to-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
 | `--kz-section-tone-shift-to-line` | `color-mix(in srgb, var(--kz-section-tone-shift-to-ink) 16%, transparent)` |  |
 | `--kz-section-tone-shift-duration` | `0.3s` |  |
 | `--kz-section-tone-shift-ease` | `cubic-bezier(0.65, 0, 0.35, 1)` |  |

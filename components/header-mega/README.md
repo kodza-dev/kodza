@@ -11,7 +11,7 @@ A full site header whose mega menus share one panel: from a link to the next it 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-header-mega.html`](kodza-header-mega.html) | 7.8 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-header-mega.css`](kodza-header-mega.css) | 53.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-header-mega.css`](kodza-header-mega.css) | 54.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-header-mega.js`](kodza-header-mega.js) | 57.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-header-mega` itself:
 | --- | --- | --- |
 | `--kz-header-mega-bg` | `transparent` |  |
 | `--kz-header-mega-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-header-mega-muted` | `color-mix(in srgb, var(--kz-header-mega-fg) 62%, transparent)` |  |
+| `--kz-header-mega-muted` | `color-mix(in srgb, var(--kz-header-mega-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-header-mega-soft` | `color-mix(in srgb, var(--kz-header-mega-fg) 6%, transparent)` | the pill under the pointer, the card |
 | `--kz-header-mega-surface` | `var(--kz-color-paper, #ffffff)` | the panel |
 | `--kz-header-mega-border` | `color-mix(in srgb, var(--kz-header-mega-fg) 10%, transparent)` |  |
@@ -66,7 +66,7 @@ CSS variables, set on `.kodza-header-mega` itself:
 | `--kz-header-mega-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 | `--kz-header-mega-menu-bg` | `var(--kz-color-ink, #0a0a0a)` | the drawer, below 900 px |
 | `--kz-header-mega-menu-fg` | `var(--kz-color-page, #f2f2f0)` |  |
-| `--kz-header-mega-menu-muted` | `color-mix(in srgb, var(--kz-header-mega-menu-fg) 62%, transparent)` |  |
+| `--kz-header-mega-menu-muted` | `color-mix(in srgb, var(--kz-header-mega-menu-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-header-mega-menu-rule` | `color-mix(in srgb, var(--kz-header-mega-menu-fg) 14%, transparent)` |  |
 | `--kz-header-mega-menu-ink` | `color-mix(in srgb, var(--kz-header-mega-fg) 6%, transparent)` | the Menu button |
 | `--kz-header-mega-menu-on-ink` | `var(--kz-color-ink, #0a0a0a)` |  |

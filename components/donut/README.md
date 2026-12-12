@@ -11,7 +11,7 @@ A donut chart drawn from a real table: the parts draw one after the other in sha
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-donut.html`](kodza-donut.html) | 0.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-donut.css`](kodza-donut.css) | 32.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-donut.css`](kodza-donut.css) | 33.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-donut.js`](kodza-donut.js) | 25.0 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-donut` itself:
 | --- | --- | --- |
 | `--kz-donut-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-donut-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-donut-muted` | `color-mix(in srgb, var(--kz-donut-fg) 60%, transparent)` |  |
+| `--kz-donut-muted` | `color-mix(in srgb, var(--kz-donut-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-donut-border` | `color-mix(in srgb, var(--kz-donut-fg) 10%, transparent)` |  |
 | `--kz-donut-grid` | `color-mix(in srgb, var(--kz-donut-fg) 8%, transparent)` | the lines between rows |
 | `--kz-donut-fill` | `var(--kz-color-accent, var(--kz-donut-fg))` | the largest part; the others are paler shades of it |

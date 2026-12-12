@@ -11,7 +11,7 @@ The call at the end of a page, set across the whole width: two or three words si
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-cta-wordmark.html`](kodza-cta-wordmark.html) | 1.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-cta-wordmark.css`](kodza-cta-wordmark.css) | 36.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-cta-wordmark.css`](kodza-cta-wordmark.css) | 36.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-cta-wordmark.js`](kodza-cta-wordmark.js) | 18.6 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-cta-wordmark` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-cta-wordmark-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-cta-wordmark-faint` | `color-mix(in srgb, var(--kz-cta-wordmark-ink) 60%, transparent)` | the label, the line under the button |
+| `--kz-cta-wordmark-faint` | `color-mix(in srgb, var(--kz-cta-wordmark-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` | the label, the line under the button |
 | `--kz-cta-wordmark-bg` | `transparent` |  |
 | `--kz-cta-wordmark-accent` | `var(--kz-color-accent, var(--kz-cta-wordmark-ink))` | the button |
 | `--kz-cta-wordmark-on-accent` | `var(--kz-color-on-accent, var(--kz-color-paper, #ffffff))` |  |

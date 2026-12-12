@@ -685,7 +685,7 @@
       let move = null;
       let chosen = sizes.findIndex((input) => input.checked);
       const ease = (t) => 1 - (1 - t) ** 4; // leaves at once, lands softly
-      const cut = ({ left, right }) => `inset(0 ${right}px 0 ${left}px round var(--kz-radius-pill, 999px))`;
+      const cut = ({ left, right }) => `inset(0 ${right}px 0 ${left}px round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))))`;
       const edgesAt = ({ from, to, forward }, t) => {
         const front = ease(Math.min(1, t / LEAD));
         const back = ease(Math.max(0, (t - LAG) / (1 - LAG)));

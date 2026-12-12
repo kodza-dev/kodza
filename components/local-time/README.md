@@ -11,7 +11,7 @@ The time at your place, to the minute: the digits roll on the minute like a coun
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-local-time.html`](kodza-local-time.html) | 0.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-local-time.css`](kodza-local-time.css) | 7.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-local-time.css`](kodza-local-time.css) | 7.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-local-time.js`](kodza-local-time.js) | 15.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -53,7 +53,7 @@ CSS variables, set on `.kodza-local-time` itself:
 | `--kz-local-time-case` | `var(--kz-font-label-case, none)` |  |
 | `--kz-local-time-leading` | `var(--kz-font-label-leading, 1.5)` |  |
 | `--kz-local-time-fg` | `var(--kz-color-ink, currentColor)` |  |
-| `--kz-local-time-muted` | `color-mix(in srgb, var(--kz-local-time-fg) 62%, transparent)` |  |
+| `--kz-local-time-muted` | `color-mix(in srgb, var(--kz-local-time-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-local-time-space` | `0.75em` |  |
 
 - Attributes: `data-hours` (e.g. `mon-fri 09:00-18:00`), `data-timezone` (e.g. `Europe/Paris`, `America/Toronto`)

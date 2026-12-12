@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-tooltip` itself:
 | --- | --- | --- |
 | `--kz-tip-bg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-tip-fg` | `var(--kz-color-paper, #ffffff)` |  |
-| `--kz-tip-muted` | `color-mix(in srgb, var(--kz-tip-fg) 62%, transparent)` |  |
+| `--kz-tip-muted` | `color-mix(in srgb, var(--kz-tip-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-tip-key` | `color-mix(in srgb, var(--kz-tip-fg) 14%, transparent)` |  |
 | `--kz-tip-surface` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-tip-ink` | `var(--kz-color-ink, #0a0a0a)` |  |

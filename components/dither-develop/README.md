@@ -11,7 +11,7 @@ A cover hero that develops like a print in the tray: a 1-bit dither, darks first
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-dither-develop.html`](kodza-dither-develop.html) | 1.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-dither-develop.css`](kodza-dither-develop.css) | 16.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-dither-develop.css`](kodza-dither-develop.css) | 16.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-dither-develop.js`](kodza-dither-develop.js) | 17.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -53,7 +53,7 @@ CSS variables, set on `[data-kodza-dither-develop]` itself:
 | `--kz-dither-develop-light` | `var(--kz-color-page, #f2f2f0)` |  |
 | `--kz-dither-develop-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-dither-develop-dim` | `color-mix(in srgb, var(--kz-dither-develop-light) 80%, transparent)` |  |
-| `--kz-dither-develop-faint` | `color-mix(in srgb, var(--kz-dither-develop-light) 70%, transparent)` |  |
+| `--kz-dither-develop-faint` | `color-mix(in srgb, var(--kz-dither-develop-light) clamp(0%, var(--kz-text-muted, 62%) + 8%, 100%), transparent)` |  |
 | `--kz-dither-develop-glass` | `color-mix(in srgb, var(--kz-dither-develop-light) 14%, transparent)` |  |
 | `--kz-dither-develop-shade` | `rgba(10, 10, 10, 0.8)` |  |
 | `--kz-dither-develop-height` | `clamp(560px, 54vw, 800px)` |  |

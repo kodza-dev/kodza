@@ -11,7 +11,7 @@ An email field and its button in one pill: the address is checked in place, the 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-subscribe-field.html`](kodza-subscribe-field.html) | 2.8 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-subscribe-field.css`](kodza-subscribe-field.css) | 22.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-subscribe-field.css`](kodza-subscribe-field.css) | 22.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-subscribe-field.js`](kodza-subscribe-field.js) | 11.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-subscribe` itself:
 | --- | --- | --- |
 | `--kz-subscribe-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-subscribe-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-subscribe-muted` | `color-mix(in srgb, var(--kz-subscribe-fg) 60%, transparent)` |  |
+| `--kz-subscribe-muted` | `color-mix(in srgb, var(--kz-subscribe-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-subscribe-line` | `color-mix(in srgb, var(--kz-subscribe-fg) 14%, transparent)` |  |
 | `--kz-subscribe-line-hover` | `color-mix(in srgb, var(--kz-subscribe-fg) 30%, transparent)` |  |
 | `--kz-subscribe-focus` | `var(--kz-subscribe-fg)` |  |

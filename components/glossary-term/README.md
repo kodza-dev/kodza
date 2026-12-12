@@ -11,7 +11,7 @@ Reads the glossary at the end of a text and underlines its words where they firs
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-glossary-term.html`](kodza-glossary-term.html) | 1.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-glossary-term.css`](kodza-glossary-term.css) | 22.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-glossary-term.css`](kodza-glossary-term.css) | 22.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-glossary-term.js`](kodza-glossary-term.js) | 18.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `[data-kodza-glossary-term]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-glossary-term-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-glossary-term-muted` | `color-mix(in srgb, var(--kz-glossary-term-fg) 62%, transparent)` |  |
+| `--kz-glossary-term-muted` | `color-mix(in srgb, var(--kz-glossary-term-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-glossary-term-rule` | `color-mix(in srgb, var(--kz-glossary-term-fg) 12%, transparent)` |  |
 | `--kz-glossary-term-dots` | `color-mix(in srgb, currentColor 55%, transparent)` | the underline at rest |
 | `--kz-glossary-term-flag` | `color-mix(in srgb, var(--kz-glossary-term-fg) 7%, transparent)` | an entry just reached |

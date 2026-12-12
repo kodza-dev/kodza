@@ -11,7 +11,7 @@ Compares a text with its previous version word by word: removed words come back 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-revision-diff.html`](kodza-revision-diff.html) | 0.9 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-revision-diff.css`](kodza-revision-diff.css) | 25.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-revision-diff.css`](kodza-revision-diff.css) | 25.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-revision-diff.js`](kodza-revision-diff.js) | 27.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -52,7 +52,7 @@ CSS variables, set on `[data-kodza-revision-diff]` itself:
 | `--kz-revision-diff-on-accent` | `var(--kz-color-on-accent, var(--kz-revision-diff-paper))` |  |
 | `--kz-revision-diff-calm` | `color-mix(in srgb, var(--kz-revision-diff-fg) 74%, transparent)` |  |
 | `--kz-revision-diff-gone` | `color-mix(in srgb, var(--kz-revision-diff-fg) 56%, transparent)` |  |
-| `--kz-revision-diff-dim` | `color-mix(in srgb, var(--kz-revision-diff-fg) 62%, transparent)` |  |
+| `--kz-revision-diff-dim` | `color-mix(in srgb, var(--kz-revision-diff-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-revision-diff-border` | `color-mix(in srgb, var(--kz-revision-diff-fg) 10%, transparent)` |  |
 | `--kz-revision-diff-tint` | `color-mix(in srgb, var(--kz-revision-diff-fg) 8%, transparent)` |  |
 | `--kz-revision-diff-tick` | `color-mix(in srgb, var(--kz-revision-diff-fg) 18%, transparent)` |  |

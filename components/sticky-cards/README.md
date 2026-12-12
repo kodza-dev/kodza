@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-stack` itself:
 | --- | --- | --- |
 | `--kz-stack-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-stack-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-stack-muted` | `color-mix(in srgb, var(--kz-stack-fg) 62%, transparent)` |  |
+| `--kz-stack-muted` | `color-mix(in srgb, var(--kz-stack-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-stack-border` | `color-mix(in srgb, var(--kz-stack-fg) 10%, transparent)` |  |
 | `--kz-stack-shade` | `#0a0a0a` |  |
 | `--kz-stack-top` | `10vh` |  |

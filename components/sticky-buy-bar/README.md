@@ -11,7 +11,7 @@ A bar that comes up from the bottom once the page's Add to cart has scrolled awa
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-sticky-buy-bar.html`](kodza-sticky-buy-bar.html) | 0.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-sticky-buy-bar.css`](kodza-sticky-buy-bar.css) | 15.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-sticky-buy-bar.css`](kodza-sticky-buy-bar.css) | 15.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-sticky-buy-bar.js`](kodza-sticky-buy-bar.js) | 25.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,7 +49,7 @@ CSS variables, set on `.kodza-sticky-buy-bar` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-sticky-buy-bar-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-sticky-buy-bar-muted` | `color-mix(in srgb, var(--kz-sticky-buy-bar-fg) 62%, transparent)` |  |
+| `--kz-sticky-buy-bar-muted` | `color-mix(in srgb, var(--kz-sticky-buy-bar-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-sticky-buy-bar-line` | `color-mix(in srgb, var(--kz-sticky-buy-bar-fg) 12%, transparent)` |  |
 | `--kz-sticky-buy-bar-paper` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-sticky-buy-bar-ink` | `var(--kz-color-accent, var(--kz-sticky-buy-bar-fg))` |  |

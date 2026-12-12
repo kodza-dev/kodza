@@ -11,7 +11,7 @@ A bento section that opens on its main picture, full screen, title on it. On scr
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-bento-scroll.html`](kodza-bento-scroll.html) | 3.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-bento-scroll.css`](kodza-bento-scroll.css) | 35.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-bento-scroll.css`](kodza-bento-scroll.css) | 35.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-bento-scroll.js`](kodza-bento-scroll.js) | 29.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,8 +49,8 @@ CSS variables, set on `.kodza-bento-scroll` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-bento-scroll-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-bento-scroll-dim` | `color-mix(in srgb, var(--kz-bento-scroll-ink) 66%, transparent)` |  |
-| `--kz-bento-scroll-faint` | `color-mix(in srgb, var(--kz-bento-scroll-ink) 60%, transparent)` |  |
+| `--kz-bento-scroll-dim` | `color-mix(in srgb, var(--kz-bento-scroll-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
+| `--kz-bento-scroll-faint` | `color-mix(in srgb, var(--kz-bento-scroll-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-bento-scroll-bg` | `transparent` |  |
 | `--kz-bento-scroll-card` | `var(--kz-color-paper, #fff)` | a box… |
 | `--kz-bento-scroll-card-line` | `color-mix(in srgb, var(--kz-bento-scroll-ink) 10%, transparent)` | …its border… |

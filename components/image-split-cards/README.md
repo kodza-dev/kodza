@@ -11,7 +11,7 @@ One image laid over a row of cards. Pinned while you scroll, it splits along the
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-image-split-cards.html`](kodza-image-split-cards.html) | 1.9 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-image-split-cards.css`](kodza-image-split-cards.css) | 19.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-image-split-cards.css`](kodza-image-split-cards.css) | 19.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-image-split-cards.js`](kodza-image-split-cards.js) | 12.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -57,7 +57,7 @@ CSS variables, set on `[data-kodza-image-split-cards]` itself:
 | `--kz-image-split-cards-position` | `50% 50%` |  |
 | `--kz-image-split-cards-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |
 | `--kz-image-split-cards-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-image-split-cards-muted` | `color-mix(in srgb, var(--kz-image-split-cards-ink) 62%, transparent)` |  |
+| `--kz-image-split-cards-muted` | `color-mix(in srgb, var(--kz-image-split-cards-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-image-split-cards-surface` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-image-split-cards-border` | `color-mix(in srgb, var(--kz-image-split-cards-ink) 10%, transparent)` |  |
 | `--kz-image-split-cards-shade` | `#0a0a0a` |  |

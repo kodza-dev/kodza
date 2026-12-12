@@ -54,7 +54,7 @@ CSS variables, set on `.kodza-direction-hover` itself:
 | `--kz-direction-hover-duration` | `0.5s` |  |
 | `--kz-direction-hover-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 | `--kz-direction-hover-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-direction-hover-muted` | `color-mix(in srgb, var(--kz-direction-hover-ink) 62%, transparent)` |  |
+| `--kz-direction-hover-muted` | `color-mix(in srgb, var(--kz-direction-hover-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-direction-hover-placeholder` | `color-mix(in srgb, var(--kz-direction-hover-ink) 6%, transparent)` | under a photo while it loads |
 | `--kz-direction-hover-veil` | `rgba(10, 10, 10, 0.64)` |  |
 | `--kz-direction-hover-paper` | `#ffffff` |  |

@@ -11,7 +11,7 @@ Shop card whose photo grows into a window with a short buy form: colour, size, A
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-quick-view.html`](kodza-quick-view.html) | 4.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-quick-view.css`](kodza-quick-view.css) | 45.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-quick-view.css`](kodza-quick-view.css) | 46.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-quick-view.js`](kodza-quick-view.js) | 30.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,7 +49,7 @@ CSS variables, set on `.kodza-quick-view` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-quick-view-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-quick-view-muted` | `color-mix(in srgb, var(--kz-quick-view-fg) 62%, transparent)` |  |
+| `--kz-quick-view-muted` | `color-mix(in srgb, var(--kz-quick-view-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-quick-view-line` | `color-mix(in srgb, var(--kz-quick-view-fg) 14%, transparent)` |  |
 | `--kz-quick-view-soft` | `color-mix(in srgb, var(--kz-quick-view-fg) 5%, transparent)` |  |
 | `--kz-quick-view-paper` | `var(--kz-color-paper, #ffffff)` |  |

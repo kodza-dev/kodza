@@ -11,7 +11,7 @@ A product or project section: its name very big, a pinned spec sheet beside its 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-spec-sheet.html`](kodza-spec-sheet.html) | 9.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-spec-sheet.css`](kodza-spec-sheet.css) | 28.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-spec-sheet.css`](kodza-spec-sheet.css) | 28.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-spec-sheet.js`](kodza-spec-sheet.js) | 22.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,7 +49,7 @@ CSS variables, set on `[data-kodza-spec-sheet]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-spec-sheet-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-spec-sheet-muted` | `color-mix(in srgb, var(--kz-spec-sheet-ink) 62%, transparent)` | terms, captions, the text |
+| `--kz-spec-sheet-muted` | `color-mix(in srgb, var(--kz-spec-sheet-ink) var(--kz-text-muted, 62%), transparent)` | terms, captions, the text |
 | `--kz-spec-sheet-line` | `color-mix(in srgb, var(--kz-spec-sheet-ink) 12%, transparent)` | hairlines |
 | `--kz-spec-sheet-soft` | `color-mix(in srgb, var(--kz-spec-sheet-ink) 6%, transparent)` | behind a picture while it loads |
 | `--kz-spec-sheet-track` | `var(--kz-color-paper, #ffffff)` | the row of model tabs |

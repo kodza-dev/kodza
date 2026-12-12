@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-pull-quote` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-pull-quote-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-pull-quote-muted` | `color-mix(in srgb, var(--kz-pull-quote-fg) 62%, transparent)` |  |
+| `--kz-pull-quote-muted` | `color-mix(in srgb, var(--kz-pull-quote-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-pull-quote-rule` | `color-mix(in srgb, var(--kz-pull-quote-fg) 16%, transparent)` |  |
 | `--kz-pull-quote-mark` | `var(--kz-color-accent, var(--kz-pull-quote-fg))` |  |
 | `--kz-pull-quote-font` | `var(--kz-font-display, inherit)` |  |

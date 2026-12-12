@@ -11,7 +11,7 @@ The photos of a product page: each slides in from the side you head to and zooms
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-product-gallery.html`](kodza-product-gallery.html) | 3.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-product-gallery.css`](kodza-product-gallery.css) | 22.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-product-gallery.css`](kodza-product-gallery.css) | 22.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-product-gallery.js`](kodza-product-gallery.js) | 27.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.

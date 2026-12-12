@@ -60,7 +60,7 @@ CSS variables, set on `[data-kodza-page-lift]` itself:
 | `--kz-page-lift-reveal-ease` | `cubic-bezier(0.65, 0, 0.35, 1)` | the image uncovering: gentle start, no flash |
 | `--kz-page-lift-bg` | `var(--kz-color-page, #f2f2f0)` |  |
 | `--kz-page-lift-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-page-lift-muted` | `color-mix(in srgb, var(--kz-page-lift-fg) 62%, transparent)` |  |
+| `--kz-page-lift-muted` | `color-mix(in srgb, var(--kz-page-lift-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-page-lift-line` | `color-mix(in srgb, var(--kz-page-lift-fg) 12%, transparent)` |  |
 | `--kz-page-lift-image-radius` | `calc(16px * var(--kz-radius-scale, 1))` |  |
 | `--kz-page-lift-side` | `24px` |  |

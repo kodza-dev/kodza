@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-otp` itself:
 | --- | --- | --- |
 | `--kz-otp-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-otp-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-otp-muted` | `color-mix(in srgb, var(--kz-otp-fg) 60%, transparent)` |  |
+| `--kz-otp-muted` | `color-mix(in srgb, var(--kz-otp-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-otp-line` | `color-mix(in srgb, var(--kz-otp-fg) 14%, transparent)` |  |
 | `--kz-otp-soft` | `color-mix(in srgb, var(--kz-otp-fg) 6%, transparent)` |  |
 | `--kz-otp-ink` | `var(--kz-color-accent, var(--kz-otp-fg))` |  |

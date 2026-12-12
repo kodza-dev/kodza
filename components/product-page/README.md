@@ -11,7 +11,7 @@ A whole product page in one block: photos held in view while the buy box scrolls
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-product-page.html`](kodza-product-page.html) | 36.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-product-page.css`](kodza-product-page.css) | 147.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-product-page.css`](kodza-product-page.css) | 148.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-product-page.js`](kodza-product-page.js) | 89.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,7 +49,7 @@ CSS variables, set on `.kodza-product-page` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-product-page-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-product-page-muted` | `color-mix(in srgb, var(--kz-product-page-fg) 62%, transparent)` |  |
+| `--kz-product-page-muted` | `color-mix(in srgb, var(--kz-product-page-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-product-page-line` | `color-mix(in srgb, var(--kz-product-page-fg) 12%, transparent)` |  |
 | `--kz-product-page-paper` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-product-page-ink` | `var(--kz-color-accent, var(--kz-product-page-fg))` |  |

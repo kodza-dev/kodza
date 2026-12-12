@@ -11,7 +11,7 @@ A Menu button that grows into the menu around itself: the card widens, then unfo
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-expanding-pill-menu.html`](kodza-expanding-pill-menu.html) | 2.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-expanding-pill-menu.css`](kodza-expanding-pill-menu.css) | 20.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-expanding-pill-menu.css`](kodza-expanding-pill-menu.css) | 20.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-expanding-pill-menu.js`](kodza-expanding-pill-menu.js) | 34.6 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-expanding-pill` itself:
 | --- | --- | --- |
 | `--kz-expanding-pill-bg` | `var(--kz-color-ink, #0a0a0a)` | the button, and the card it becomes |
 | `--kz-expanding-pill-fg` | `var(--kz-color-page, #f2f2f0)` |  |
-| `--kz-expanding-pill-muted` | `color-mix(in srgb, var(--kz-expanding-pill-fg) 62%, transparent)` |  |
+| `--kz-expanding-pill-muted` | `color-mix(in srgb, var(--kz-expanding-pill-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-expanding-pill-shade` | `rgba(10, 10, 10, 0.2)` | over the page while it is open |
 | `--kz-expanding-pill-width` | `360px` | the card, never wider than the screen minus 12px a side |
 | `--kz-expanding-pill-size` | `calc(34px * var(--kz-font-display-scale, 1))` | the links |

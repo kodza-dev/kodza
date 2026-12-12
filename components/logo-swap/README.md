@@ -47,7 +47,7 @@ CSS variables, set on `[data-kodza-logo-swap]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-logo-swap-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-logo-swap-dim` | `color-mix(in srgb, var(--kz-logo-swap-ink) 64%, transparent)` |  |
+| `--kz-logo-swap-dim` | `color-mix(in srgb, var(--kz-logo-swap-ink) clamp(0%, var(--kz-text-muted, 62%) + 2%, 100%), transparent)` |  |
 | `--kz-logo-swap-logo` | `color-mix(in srgb, var(--kz-logo-swap-ink) 72%, transparent)` | the logos, a step under the ink |
 | `--kz-logo-swap-img-filter` | `grayscale(1) opacity(0.72)` | a logo given as an img; on a dark band: brightness(0) invert(1) opacity(0.72) |
 | `--kz-logo-swap-rule` | `color-mix(in srgb, var(--kz-logo-swap-ink) 10%, transparent)` | the hairlines of the grid |

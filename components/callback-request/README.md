@@ -11,7 +11,7 @@ A callback form: the next days drawn as lines of time from the opening hours, th
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-callback-request.html`](kodza-callback-request.html) | 4.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-callback-request.css`](kodza-callback-request.css) | 52.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-callback-request.css`](kodza-callback-request.css) | 52.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-callback-request.js`](kodza-callback-request.js) | 44.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -54,7 +54,7 @@ CSS variables, set on `.kodza-callback-request` itself:
 | `--kz-callback-request-track` | `52px` | the height of a day's line |
 | `--kz-callback-request-field` | `var(--kz-color-paper, #ffffff)` | inside the fields and the windows |
 | `--kz-callback-request-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-callback-request-muted` | `color-mix(in srgb, var(--kz-callback-request-fg) 62%, transparent)` |  |
+| `--kz-callback-request-muted` | `color-mix(in srgb, var(--kz-callback-request-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-callback-request-line` | `color-mix(in srgb, var(--kz-callback-request-fg) 10%, transparent)` |  |
 | `--kz-callback-request-soft` | `color-mix(in srgb, var(--kz-callback-request-fg) 5%, transparent)` | a day's line |
 | `--kz-callback-request-halo` | `color-mix(in srgb, var(--kz-callback-request-fg) 6%, transparent)` | around a focused field |

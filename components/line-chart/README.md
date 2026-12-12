@@ -11,7 +11,7 @@ A line chart drawn from a real table: one or two lines draw into view, a guide s
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-line-chart.html`](kodza-line-chart.html) | 1.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-line-chart.css`](kodza-line-chart.css) | 37.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-line-chart.css`](kodza-line-chart.css) | 37.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-line-chart.js`](kodza-line-chart.js) | 27.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-line-chart` itself:
 | --- | --- | --- |
 | `--kz-line-chart-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-line-chart-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-line-chart-muted` | `color-mix(in srgb, var(--kz-line-chart-fg) 60%, transparent)` |  |
+| `--kz-line-chart-muted` | `color-mix(in srgb, var(--kz-line-chart-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-line-chart-border` | `color-mix(in srgb, var(--kz-line-chart-fg) 10%, transparent)` |  |
 | `--kz-line-chart-grid` | `color-mix(in srgb, var(--kz-line-chart-fg) 8%, transparent)` | the gridlines |
 | `--kz-line-chart-stroke` | `var(--kz-color-accent, var(--kz-line-chart-fg))` | the first line, the bubble |

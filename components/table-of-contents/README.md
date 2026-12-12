@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-toc` itself:
 | --- | --- | --- |
 | `--kz-toc-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-toc-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-toc-muted` | `color-mix(in srgb, var(--kz-toc-fg) 60%, transparent)` |  |
+| `--kz-toc-muted` | `color-mix(in srgb, var(--kz-toc-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-toc-faint` | `color-mix(in srgb, var(--kz-toc-fg) 40%, transparent)` |  |
 | `--kz-toc-line` | `color-mix(in srgb, var(--kz-toc-fg) 8%, transparent)` |  |
 | `--kz-toc-ink` | `var(--kz-color-accent, var(--kz-toc-fg))` |  |

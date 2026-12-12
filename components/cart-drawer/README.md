@@ -11,7 +11,7 @@ Side cart for a shop: an added product flies into the bag, the drawer opens and 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-cart-drawer.html`](kodza-cart-drawer.html) | 3.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-cart-drawer.css`](kodza-cart-drawer.css) | 40.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-cart-drawer.css`](kodza-cart-drawer.css) | 40.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-cart-drawer.js`](kodza-cart-drawer.js) | 44.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,7 +50,7 @@ CSS variables, set on `.kodza-cart-drawer` itself:
 | --- | --- | --- |
 | `--kz-cart-drawer-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-cart-drawer-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-cart-drawer-muted` | `color-mix(in srgb, var(--kz-cart-drawer-fg) 62%, transparent)` |  |
+| `--kz-cart-drawer-muted` | `color-mix(in srgb, var(--kz-cart-drawer-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-cart-drawer-line` | `color-mix(in srgb, var(--kz-cart-drawer-fg) 10%, transparent)` |  |
 | `--kz-cart-drawer-soft` | `color-mix(in srgb, var(--kz-cart-drawer-fg) 5%, transparent)` |  |
 | `--kz-cart-drawer-ink` | `var(--kz-color-accent, var(--kz-cart-drawer-fg))` |  |

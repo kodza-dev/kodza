@@ -11,7 +11,7 @@ A real number input between − and +. Changed digits roll with the count, a hel
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-number-stepper.html`](kodza-number-stepper.html) | 1.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-number-stepper.css`](kodza-number-stepper.css) | 20.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-number-stepper.css`](kodza-number-stepper.css) | 20.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-number-stepper.js`](kodza-number-stepper.js) | 21.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-number-stepper` itself:
 | --- | --- | --- |
 | `--kz-number-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-number-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-number-muted` | `color-mix(in srgb, var(--kz-number-fg) 60%, transparent)` |  |
+| `--kz-number-muted` | `color-mix(in srgb, var(--kz-number-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-number-line` | `color-mix(in srgb, var(--kz-number-fg) 14%, transparent)` |  |
 | `--kz-number-line-hover` | `color-mix(in srgb, var(--kz-number-fg) 30%, transparent)` |  |
 | `--kz-number-soft` | `color-mix(in srgb, var(--kz-number-fg) 6%, transparent)` |  |

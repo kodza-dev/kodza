@@ -47,7 +47,7 @@ CSS variables, set on `[data-kodza-logo-grid]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-logo-grid-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-logo-grid-dim` | `color-mix(in srgb, var(--kz-logo-grid-ink) 64%, transparent)` |  |
+| `--kz-logo-grid-dim` | `color-mix(in srgb, var(--kz-logo-grid-ink) clamp(0%, var(--kz-text-muted, 62%) + 2%, 100%), transparent)` |  |
 | `--kz-logo-grid-logo` | `color-mix(in srgb, var(--kz-logo-grid-ink) 56%, transparent)` | the logos at rest, grey; a link turns its logo to the ink |
 | `--kz-logo-grid-img-filter` | `grayscale(1) opacity(0.56)` | a logo given as an img; on a dark band: brightness(0) invert(1) opacity(0.56) |
 | `--kz-logo-grid-img-filter-hover` | `grayscale(1)` | none to give an img logo its colours back on hover |

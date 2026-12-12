@@ -11,7 +11,7 @@ A two-column FAQ section: title, topics and a way out pinned on the left, questi
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-faq-split.html`](kodza-faq-split.html) | 6.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-faq-split.css`](kodza-faq-split.css) | 30.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-faq-split.css`](kodza-faq-split.css) | 30.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-faq-split.js`](kodza-faq-split.js) | 16.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,7 +49,7 @@ CSS variables, set on `[data-kodza-faq-split]` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-faq-split-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-faq-split-muted` | `color-mix(in srgb, var(--kz-faq-split-ink) 62%, transparent)` | intro, answers, numbers |
+| `--kz-faq-split-muted` | `color-mix(in srgb, var(--kz-faq-split-ink) var(--kz-text-muted, 62%), transparent)` | intro, answers, numbers |
 | `--kz-faq-split-line` | `color-mix(in srgb, var(--kz-faq-split-ink) 12%, transparent)` | hairlines |
 | `--kz-faq-split-soft` | `color-mix(in srgb, var(--kz-faq-split-ink) 6%, transparent)` | hover backgrounds |
 | `--kz-faq-split-pill` | `var(--kz-color-accent, var(--kz-faq-split-ink))` | the pill of the topic being read |

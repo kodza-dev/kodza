@@ -11,7 +11,7 @@ A rental or property card: each photo sweeps over the last one with a slight dep
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-listing-card.html`](kodza-listing-card.html) | 3.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-listing-card.css`](kodza-listing-card.css) | 32.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-listing-card.css`](kodza-listing-card.css) | 32.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-listing-card.js`](kodza-listing-card.js) | 24.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `[data-kodza-listing-card]` itself:
 | --- | --- | --- |
 | `--kz-listing-card-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-listing-card-paper` | `var(--kz-color-paper, #ffffff)` |  |
-| `--kz-listing-card-muted` | `color-mix(in srgb, var(--kz-listing-card-fg) 62%, transparent)` |  |
+| `--kz-listing-card-muted` | `color-mix(in srgb, var(--kz-listing-card-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-listing-card-soft` | `color-mix(in srgb, var(--kz-listing-card-fg) 6%, transparent)` |  |
 | `--kz-listing-card-ring` | `color-mix(in srgb, var(--kz-listing-card-fg) 12%, transparent)` |  |
 | `--kz-listing-card-on-image` | `#ffffff` | the dots, over the photo |

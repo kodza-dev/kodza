@@ -11,7 +11,7 @@ A flow in four steps: the line fills, a check draws itself on each finished step
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-stepper.html`](kodza-stepper.html) | 2.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-stepper.css`](kodza-stepper.css) | 18.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-stepper.css`](kodza-stepper.css) | 18.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-stepper.js`](kodza-stepper.js) | 9.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-stepper` itself:
 | --- | --- | --- |
 | `--kz-stepper-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-stepper-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-stepper-muted` | `color-mix(in srgb, var(--kz-stepper-fg) 60%, transparent)` |  |
+| `--kz-stepper-muted` | `color-mix(in srgb, var(--kz-stepper-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-stepper-border` | `color-mix(in srgb, var(--kz-stepper-fg) 10%, transparent)` |  |
 | `--kz-stepper-line` | `color-mix(in srgb, var(--kz-stepper-fg) 12%, transparent)` |  |
 | `--kz-stepper-ink` | `var(--kz-color-accent, var(--kz-stepper-fg))` |  |

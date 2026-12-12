@@ -49,7 +49,7 @@ CSS variables, set on `.kodza-scroll-path` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-scroll-path-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-scroll-path-muted` | `color-mix(in srgb, var(--kz-scroll-path-fg) 62%, transparent)` |  |
+| `--kz-scroll-path-muted` | `color-mix(in srgb, var(--kz-scroll-path-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-scroll-path-bg` | `var(--kz-color-page, #f2f2f0)` | the page behind the markers and around the pen |
 | `--kz-scroll-path-ink` | `var(--kz-color-accent, var(--kz-scroll-path-fg))` | the line, the pen and the markers it reached |
 | `--kz-scroll-path-on-ink` | `var(--kz-color-on-accent, var(--kz-color-paper, #ffffff))` |  |

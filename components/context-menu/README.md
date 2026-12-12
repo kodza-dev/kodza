@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-context-menu` itself:
 | --- | --- | --- |
 | `--kz-ctx-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-ctx-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-ctx-muted` | `color-mix(in srgb, var(--kz-ctx-fg) 58%, transparent)` |  |
+| `--kz-ctx-muted` | `color-mix(in srgb, var(--kz-ctx-fg) clamp(0%, var(--kz-text-muted, 62%) - 4%, 100%), transparent)` |  |
 | `--kz-ctx-border` | `color-mix(in srgb, var(--kz-ctx-fg) 10%, transparent)` |  |
 | `--kz-ctx-soft` | `color-mix(in srgb, var(--kz-ctx-fg) 6%, transparent)` |  |
 | `--kz-ctx-dots` | `color-mix(in srgb, var(--kz-ctx-fg) 14%, transparent)` |  |

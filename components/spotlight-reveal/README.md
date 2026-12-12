@@ -11,7 +11,7 @@ A hero whose picture sits behind fogged glass: the pointer wipes a soft circle t
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-spotlight-reveal.html`](kodza-spotlight-reveal.html) | 1.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-spotlight-reveal.css`](kodza-spotlight-reveal.css) | 19.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-spotlight-reveal.css`](kodza-spotlight-reveal.css) | 19.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-spotlight-reveal.js`](kodza-spotlight-reveal.js) | 20.0 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -51,7 +51,7 @@ CSS variables, set on `[data-kodza-spotlight-reveal]` itself:
 | `--kz-spotlight-reveal-page` | `var(--kz-color-page, #f2f2f0)` |  |
 | `--kz-spotlight-reveal-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-spotlight-reveal-dim` | `color-mix(in srgb, var(--kz-spotlight-reveal-ink) 74%, transparent)` |  |
-| `--kz-spotlight-reveal-faint` | `color-mix(in srgb, var(--kz-spotlight-reveal-ink) 64%, transparent)` |  |
+| `--kz-spotlight-reveal-faint` | `color-mix(in srgb, var(--kz-spotlight-reveal-ink) clamp(0%, var(--kz-text-muted, 62%) + 2%, 100%), transparent)` |  |
 | `--kz-spotlight-reveal-accent` | `var(--kz-color-accent, var(--kz-spotlight-reveal-ink))` |  |
 | `--kz-spotlight-reveal-on-accent` | `var(--kz-color-on-accent, var(--kz-spotlight-reveal-page))` |  |
 | `--kz-spotlight-reveal-fog` | `color-mix(in srgb, var(--kz-spotlight-reveal-page) 70%, transparent)` |  |

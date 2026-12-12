@@ -11,7 +11,7 @@ Reviews with their summary: the average rolls up, the stars fill to the decimal,
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-review-summary.html`](kodza-review-summary.html) | 15.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-review-summary.css`](kodza-review-summary.css) | 45.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-review-summary.css`](kodza-review-summary.css) | 45.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-review-summary.js`](kodza-review-summary.js) | 19.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-review-summary` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-review-summary-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-review-summary-dim` | `color-mix(in srgb, var(--kz-review-summary-ink) 64%, transparent)` |  |
+| `--kz-review-summary-dim` | `color-mix(in srgb, var(--kz-review-summary-ink) clamp(0%, var(--kz-text-muted, 62%) + 2%, 100%), transparent)` |  |
 | `--kz-review-summary-card` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-review-summary-line` | `color-mix(in srgb, var(--kz-review-summary-ink) 10%, transparent)` |  |
 | `--kz-review-summary-rail` | `color-mix(in srgb, var(--kz-review-summary-ink) 10%, transparent)` | empty stars and bar tracks |

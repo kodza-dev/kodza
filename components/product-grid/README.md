@@ -11,7 +11,7 @@ A shop collection grid with category pills, colour dots and a sort: cards that g
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-product-grid.html`](kodza-product-grid.html) | 17.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-product-grid.css`](kodza-product-grid.css) | 68.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-product-grid.css`](kodza-product-grid.css) | 69.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-product-grid.js`](kodza-product-grid.js) | 48.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-product-grid` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-product-grid-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-product-grid-muted` | `color-mix(in srgb, var(--kz-product-grid-fg) 62%, transparent)` |  |
+| `--kz-product-grid-muted` | `color-mix(in srgb, var(--kz-product-grid-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-product-grid-line` | `color-mix(in srgb, var(--kz-product-grid-fg) 14%, transparent)` |  |
 | `--kz-product-grid-soft` | `color-mix(in srgb, var(--kz-product-grid-fg) 5%, transparent)` |  |
 | `--kz-product-grid-paper` | `var(--kz-color-paper, #ffffff)` |  |

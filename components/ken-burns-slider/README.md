@@ -11,7 +11,7 @@ A background slideshow behind fixed words: each photo drifts slowly toward its p
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-ken-burns-slider.html`](kodza-ken-burns-slider.html) | 3.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-ken-burns-slider.css`](kodza-ken-burns-slider.css) | 21.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-ken-burns-slider.css`](kodza-ken-burns-slider.css) | 21.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-ken-burns-slider.js`](kodza-ken-burns-slider.js) | 14.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.

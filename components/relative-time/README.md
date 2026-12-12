@@ -11,7 +11,7 @@
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-relative-time.html`](kodza-relative-time.html) | 0.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-relative-time.css`](kodza-relative-time.css) | 7.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-relative-time.css`](kodza-relative-time.css) | 7.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-relative-time.js`](kodza-relative-time.js) | 14.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -49,7 +49,7 @@ CSS variables, set on `.kodza-relative-time` itself:
 | `--kz-relative-time-line` | `color-mix(in srgb, currentColor 40%, transparent)` |  |
 | `--kz-relative-time-tip-bg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-relative-time-tip-fg` | `var(--kz-color-paper, #ffffff)` |  |
-| `--kz-relative-time-tip-muted` | `color-mix(in srgb, var(--kz-relative-time-tip-fg) 62%, transparent)` |  |
+| `--kz-relative-time-tip-muted` | `color-mix(in srgb, var(--kz-relative-time-tip-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-relative-time-tip-font` | `var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace))` |  |
 | `--kz-relative-time-tip-size` | `var(--kz-font-label-size, 12px)` |  |
 | `--kz-relative-time-tip-weight` | `var(--kz-font-label-weight, 400)` |  |

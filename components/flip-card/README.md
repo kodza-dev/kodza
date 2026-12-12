@@ -11,7 +11,7 @@ A two-sided card you take by an edge: it turns over from the side under the mous
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-flip-card.html`](kodza-flip-card.html) | 6.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-flip-card.css`](kodza-flip-card.css) | 23.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-flip-card.css`](kodza-flip-card.css) | 23.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-flip-card.js`](kodza-flip-card.js) | 11.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.

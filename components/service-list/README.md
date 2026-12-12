@@ -11,7 +11,7 @@ An agency's services as large numbered rows on hairlines. A row opens to two lin
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-service-list.html`](kodza-service-list.html) | 5.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-service-list.css`](kodza-service-list.css) | 27.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-service-list.css`](kodza-service-list.css) | 28.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-service-list.js`](kodza-service-list.js) | 13.1 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,8 +47,8 @@ CSS variables, set on `.kodza-service-list` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-service-list-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-service-list-dim` | `color-mix(in srgb, var(--kz-service-list-ink) 66%, transparent)` |  |
-| `--kz-service-list-faint` | `color-mix(in srgb, var(--kz-service-list-ink) 60%, transparent)` |  |
+| `--kz-service-list-dim` | `color-mix(in srgb, var(--kz-service-list-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
+| `--kz-service-list-faint` | `color-mix(in srgb, var(--kz-service-list-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-service-list-line` | `color-mix(in srgb, var(--kz-service-list-ink) 12%, transparent)` | the hairlines and the outlines |
 | `--kz-service-list-paper` | `var(--kz-color-paper, #fff)` | the − on the ink of an open row |
 | `--kz-service-list-bg` | `transparent` |  |

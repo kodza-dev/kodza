@@ -11,7 +11,7 @@ A live countdown to a date: every digit that changes falls out of its window as 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-event-day-counter.html`](kodza-event-day-counter.html) | 1.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-event-day-counter.css`](kodza-event-day-counter.css) | 9.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-event-day-counter.css`](kodza-event-day-counter.css) | 9.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-event-day-counter.js`](kodza-event-day-counter.js) | 8.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-countdown` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-countdown-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-countdown-muted` | `color-mix(in srgb, var(--kz-countdown-fg) 62%, transparent)` |  |
+| `--kz-countdown-muted` | `color-mix(in srgb, var(--kz-countdown-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-countdown-soft` | `color-mix(in srgb, var(--kz-countdown-fg) 7%, transparent)` |  |
 | `--kz-countdown-chip` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-countdown-size` | `calc(clamp(44px, 7vw, 84px) * var(--kz-font-display-scale, 1))` |  |

@@ -11,7 +11,7 @@ Full-height photo panels side by side: the one you hover, focus or tap widens as
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-expanding-panels.html`](kodza-expanding-panels.html) | 5.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-expanding-panels.css`](kodza-expanding-panels.css) | 21.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-expanding-panels.css`](kodza-expanding-panels.css) | 21.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-expanding-panels.js`](kodza-expanding-panels.js) | 11.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.

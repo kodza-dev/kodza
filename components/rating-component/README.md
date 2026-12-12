@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-rating` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-rating-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-rating-muted` | `color-mix(in srgb, var(--kz-rating-fg) 60%, transparent)` |  |
+| `--kz-rating-muted` | `color-mix(in srgb, var(--kz-rating-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-rating-rail` | `color-mix(in srgb, var(--kz-rating-fg) 14%, transparent)` |  |
 | `--kz-rating-ink` | `var(--kz-color-accent, var(--kz-rating-fg))` |  |
 | `--kz-rating-size` | `30px` |  |

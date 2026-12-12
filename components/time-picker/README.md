@@ -11,7 +11,7 @@ A time field over the real input: a wheel that snaps and takes the time once it 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-time-picker.html`](kodza-time-picker.html) | 0.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-time-picker.css`](kodza-time-picker.css) | 22.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-time-picker.css`](kodza-time-picker.css) | 22.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-time-picker.js`](kodza-time-picker.js) | 33.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-time` itself:
 | --- | --- | --- |
 | `--kz-time-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-time-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-time-muted` | `color-mix(in srgb, var(--kz-time-fg) 60%, transparent)` |  |
+| `--kz-time-muted` | `color-mix(in srgb, var(--kz-time-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-time-line` | `color-mix(in srgb, var(--kz-time-fg) 14%, transparent)` |  |
 | `--kz-time-line-hover` | `color-mix(in srgb, var(--kz-time-fg) 30%, transparent)` |  |
 | `--kz-time-soft` | `color-mix(in srgb, var(--kz-time-fg) 6%, transparent)` |  |

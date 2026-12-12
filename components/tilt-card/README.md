@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-tilt-card` itself:
 | --- | --- | --- |
 | `--kz-tilt-card-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-tilt-card-bg` | `var(--kz-color-paper, #ffffff)` | the --text card |
-| `--kz-tilt-card-muted` | `color-mix(in srgb, var(--kz-tilt-card-fg) 68%, transparent)` |  |
+| `--kz-tilt-card-muted` | `color-mix(in srgb, var(--kz-tilt-card-fg) clamp(0%, var(--kz-text-muted, 62%) + 6%, 100%), transparent)` |  |
 | `--kz-tilt-card-border` | `color-mix(in srgb, var(--kz-tilt-card-fg) 10%, transparent)` |  |
 | `--kz-tilt-card-placeholder` | `color-mix(in srgb, var(--kz-tilt-card-fg) 8%, transparent)` | behind the picture while it loads |
 | `--kz-tilt-card-ring` | `var(--kz-tilt-card-fg)` |  |

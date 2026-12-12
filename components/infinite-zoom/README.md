@@ -11,7 +11,7 @@ Your pictures drawn one inside the window of the last on one canvas: scroll and 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-infinite-zoom.html`](kodza-infinite-zoom.html) | 3.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-infinite-zoom.css`](kodza-infinite-zoom.css) | 25.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-infinite-zoom.css`](kodza-infinite-zoom.css) | 25.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-infinite-zoom.js`](kodza-infinite-zoom.js) | 21.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.

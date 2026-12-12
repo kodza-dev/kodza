@@ -11,7 +11,7 @@ A status page in one list: each service with its state and its last days as bars
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-status-list.html`](kodza-status-list.html) | 1.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-status-list.css`](kodza-status-list.css) | 16.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-status-list.css`](kodza-status-list.css) | 16.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-status-list.js`](kodza-status-list.js) | 14.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-status-list` itself:
 | --- | --- | --- |
 | `--kz-status-list-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-status-list-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-status-list-muted` | `color-mix(in srgb, var(--kz-status-list-fg) 60%, transparent)` |  |
+| `--kz-status-list-muted` | `color-mix(in srgb, var(--kz-status-list-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-status-list-border` | `color-mix(in srgb, var(--kz-status-list-fg) 10%, transparent)` |  |
 | `--kz-status-list-grid` | `color-mix(in srgb, var(--kz-status-list-fg) 8%, transparent)` | the lines between services |
 | `--kz-status-list-fill` | `var(--kz-color-accent, var(--kz-status-list-fg))` | a clear day |

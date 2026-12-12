@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-textarea` itself:
 | --- | --- | --- |
 | `--kz-textarea-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-textarea-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-textarea-muted` | `color-mix(in srgb, var(--kz-textarea-fg) 60%, transparent)` |  |
+| `--kz-textarea-muted` | `color-mix(in srgb, var(--kz-textarea-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-textarea-line` | `color-mix(in srgb, var(--kz-textarea-fg) 14%, transparent)` |  |
 | `--kz-textarea-line-hover` | `color-mix(in srgb, var(--kz-textarea-fg) 30%, transparent)` |  |
 | `--kz-textarea-soft` | `color-mix(in srgb, var(--kz-textarea-fg) 6%, transparent)` |  |

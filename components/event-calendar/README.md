@@ -11,7 +11,7 @@ A month drawn from a list of events: a dot per event under its day, an ink mark 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-event-calendar.html`](kodza-event-calendar.html) | 8.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-event-calendar.css`](kodza-event-calendar.css) | 48.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-event-calendar.css`](kodza-event-calendar.css) | 48.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-event-calendar.js`](kodza-event-calendar.js) | 31.5 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-event-calendar` itself:
 | --- | --- | --- |
 | `--kz-event-calendar-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-event-calendar-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-event-calendar-muted` | `color-mix(in srgb, var(--kz-event-calendar-fg) 60%, transparent)` |  |
+| `--kz-event-calendar-muted` | `color-mix(in srgb, var(--kz-event-calendar-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-event-calendar-border` | `color-mix(in srgb, var(--kz-event-calendar-fg) 10%, transparent)` |  |
 | `--kz-event-calendar-soft` | `color-mix(in srgb, var(--kz-event-calendar-fg) 6%, transparent)` | a day or an arrow, hovered |
 | `--kz-event-calendar-ink` | `var(--kz-color-accent, var(--kz-event-calendar-fg))` | the dots, the chosen day, today's ring |

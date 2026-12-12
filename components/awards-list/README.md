@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-awards-list` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-awards-list-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-awards-list-muted` | `color-mix(in srgb, var(--kz-awards-list-ink) 62%, transparent)` |  |
+| `--kz-awards-list-muted` | `color-mix(in srgb, var(--kz-awards-list-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-awards-list-dim` | `color-mix(in srgb, var(--kz-awards-list-ink) 26%, transparent)` |  |
 | `--kz-awards-list-line` | `color-mix(in srgb, var(--kz-awards-list-ink) 12%, transparent)` |  |
 | `--kz-awards-list-width` | `var(--kz-page-width, 1440px)` |  |

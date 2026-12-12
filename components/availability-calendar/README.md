@@ -11,7 +11,7 @@ A calendar drawn from a list of booked dates: the bands draw in reading order, c
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-availability-calendar.html`](kodza-availability-calendar.html) | 1.8 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-availability-calendar.css`](kodza-availability-calendar.css) | 31.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-availability-calendar.css`](kodza-availability-calendar.css) | 31.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-availability-calendar.js`](kodza-availability-calendar.js) | 19.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-availability` itself:
 | --- | --- | --- |
 | `--kz-availability-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-availability-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-availability-muted` | `color-mix(in srgb, var(--kz-availability-fg) 60%, transparent)` |  |
+| `--kz-availability-muted` | `color-mix(in srgb, var(--kz-availability-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-availability-border` | `color-mix(in srgb, var(--kz-availability-fg) 10%, transparent)` |  |
 | `--kz-availability-soft` | `color-mix(in srgb, var(--kz-availability-fg) 6%, transparent)` | the arrows, hovered |
 | `--kz-availability-ink` | `var(--kz-color-accent, var(--kz-availability-fg))` | today's ring, the strike, the status dot |

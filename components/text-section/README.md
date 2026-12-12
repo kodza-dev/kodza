@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-text-section` itself:
 | --- | --- | --- |
 | `--kz-text-section-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
 | `--kz-text-section-body` | `color-mix(in srgb, var(--kz-text-section-ink) 84%, transparent)` | running text |
-| `--kz-text-section-dim` | `color-mix(in srgb, var(--kz-text-section-ink) 66%, transparent)` |  |
+| `--kz-text-section-dim` | `color-mix(in srgb, var(--kz-text-section-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
 | `--kz-text-section-rule` | `color-mix(in srgb, var(--kz-text-section-ink) 16%, transparent)` |  |
 | `--kz-text-section-bg` | `transparent` |  |
 | `--kz-text-section-width` | `var(--kz-page-width, 1440px)` | the content column, the same as the other sections |

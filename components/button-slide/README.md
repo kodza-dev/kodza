@@ -51,7 +51,7 @@ CSS variables, set on `.kodza-roll-button` itself:
 | `--kz-roll-border` | `transparent` |  |
 | `--kz-roll-height` | `52px` |  |
 | `--kz-roll-pad-x` | `28px` |  |
-| `--kz-roll-radius` | `var(--kz-radius-pill, 999px)` |  |
+| `--kz-roll-radius` | `var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)))` |  |
 | `--kz-roll-duration` | `0.55s` |  |
 | `--kz-roll-stagger` | `16ms` |  |
 | `--kz-roll-ease` | `cubic-bezier(0.76, 0, 0.24, 1)` |  |

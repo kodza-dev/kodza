@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-kbd` itself:
 | --- | --- | --- |
 | `--kz-kbd-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-kbd-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-kbd-muted` | `color-mix(in srgb, var(--kz-kbd-fg) 62%, transparent)` |  |
+| `--kz-kbd-muted` | `color-mix(in srgb, var(--kz-kbd-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-kbd-line` | `color-mix(in srgb, var(--kz-kbd-fg) 16%, transparent)` |  |
 | `--kz-kbd-depth` | `color-mix(in srgb, var(--kz-kbd-fg) 18%, transparent)` |  |
 | `--kz-kbd-soft` | `color-mix(in srgb, var(--kz-kbd-fg) 5%, transparent)` |  |

@@ -11,7 +11,7 @@ A bar chart drawn from a real table: bars rise into view, the value rides above 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-bar-chart.html`](kodza-bar-chart.html) | 1.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-bar-chart.css`](kodza-bar-chart.css) | 36.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-bar-chart.css`](kodza-bar-chart.css) | 36.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-bar-chart.js`](kodza-bar-chart.js) | 27.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-bar-chart` itself:
 | --- | --- | --- |
 | `--kz-bar-chart-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-bar-chart-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-bar-chart-muted` | `color-mix(in srgb, var(--kz-bar-chart-fg) 60%, transparent)` |  |
+| `--kz-bar-chart-muted` | `color-mix(in srgb, var(--kz-bar-chart-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-bar-chart-border` | `color-mix(in srgb, var(--kz-bar-chart-fg) 10%, transparent)` |  |
 | `--kz-bar-chart-line` | `color-mix(in srgb, var(--kz-bar-chart-fg) 8%, transparent)` | the gridlines |
 | `--kz-bar-chart-soft` | `color-mix(in srgb, var(--kz-bar-chart-fg) 5%, transparent)` | the rails of --horizontal |

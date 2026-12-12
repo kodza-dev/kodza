@@ -11,7 +11,7 @@ A section ruled like a notebook page, with an ink margin line. The rules follow 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-ruled-paper.html`](kodza-ruled-paper.html) | 1.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-ruled-paper.css`](kodza-ruled-paper.css) | 15.7 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-ruled-paper.css`](kodza-ruled-paper.css) | 15.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-ruled-paper.js`](kodza-ruled-paper.js) | 9.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `[data-kodza-ruled-paper]` itself:
 | --- | --- | --- |
 | `--kz-ruled-paper-bg` | `var(--kz-color-page, #f2f2f0)` | the paper |
 | `--kz-ruled-paper-ink` | `var(--kz-color-ink, #0a0a0a)` | the rules, the text, the button |
-| `--kz-ruled-paper-muted` | `color-mix(in srgb, var(--kz-ruled-paper-ink) 62%, transparent)` |  |
+| `--kz-ruled-paper-muted` | `color-mix(in srgb, var(--kz-ruled-paper-ink) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-ruled-paper-rule` | `30px` | rule spacing = the line height of the text |
 | `--kz-ruled-paper-lines` | `13%` | strength of the rules, 0% to 100% of the ink |
 | `--kz-ruled-paper-margin-line` | `42%` | strength of the margin line |

@@ -11,7 +11,7 @@ A picture and its numbered features, each with its zone in %. Picking one veils 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-screen-callouts.html`](kodza-screen-callouts.html) | 4.1 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-screen-callouts.css`](kodza-screen-callouts.css) | 26.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-screen-callouts.css`](kodza-screen-callouts.css) | 26.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-screen-callouts.js`](kodza-screen-callouts.js) | 21.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,8 +47,8 @@ CSS variables, set on `.kodza-screen-callouts` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-screen-callouts-ink` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-screen-callouts-dim` | `color-mix(in srgb, var(--kz-screen-callouts-ink) 66%, transparent)` |  |
-| `--kz-screen-callouts-faint` | `color-mix(in srgb, var(--kz-screen-callouts-ink) 60%, transparent)` |  |
+| `--kz-screen-callouts-dim` | `color-mix(in srgb, var(--kz-screen-callouts-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent)` |  |
+| `--kz-screen-callouts-faint` | `color-mix(in srgb, var(--kz-screen-callouts-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-screen-callouts-line` | `color-mix(in srgb, var(--kz-screen-callouts-ink) 12%, transparent)` | the hairlines |
 | `--kz-screen-callouts-card` | `var(--kz-color-paper, #fff)` | the numbers on the picture |
 | `--kz-screen-callouts-accent` | `var(--kz-color-accent, var(--kz-screen-callouts-ink))` | the number picked |

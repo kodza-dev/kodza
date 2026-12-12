@@ -11,7 +11,7 @@ Marks each measure of a text once, in either system, and shows them all in metri
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-unit-toggle.html`](kodza-unit-toggle.html) | 0.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-unit-toggle.css`](kodza-unit-toggle.css) | 8.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-unit-toggle.css`](kodza-unit-toggle.css) | 8.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-unit-toggle.js`](kodza-unit-toggle.js) | 20.6 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -47,7 +47,7 @@ CSS variables, set on `.kodza-unit-toggle` itself:
 | Variable | Default | |
 | --- | --- | --- |
 | `--kz-unit-toggle-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-unit-toggle-muted` | `color-mix(in srgb, var(--kz-unit-toggle-fg) 62%, transparent)` |  |
+| `--kz-unit-toggle-muted` | `color-mix(in srgb, var(--kz-unit-toggle-fg) var(--kz-text-muted, 62%), transparent)` |  |
 | `--kz-unit-toggle-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-unit-toggle-border` | `color-mix(in srgb, var(--kz-unit-toggle-fg) 12%, transparent)` |  |
 | `--kz-unit-toggle-ink` | `var(--kz-color-accent, var(--kz-unit-toggle-fg))` |  |

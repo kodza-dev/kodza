@@ -11,7 +11,7 @@ Free values as tags over a real text input, sent joined by commas. Enter or a co
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-tags-input.html`](kodza-tags-input.html) | 0.8 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-tags-input.css`](kodza-tags-input.css) | 19.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-tags-input.css`](kodza-tags-input.css) | 19.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-tags-input.js`](kodza-tags-input.js) | 23.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -48,7 +48,7 @@ CSS variables, set on `.kodza-tags` itself:
 | --- | --- | --- |
 | `--kz-tags-bg` | `var(--kz-color-paper, #ffffff)` |  |
 | `--kz-tags-fg` | `var(--kz-color-ink, #0a0a0a)` |  |
-| `--kz-tags-muted` | `color-mix(in srgb, var(--kz-tags-fg) 60%, transparent)` |  |
+| `--kz-tags-muted` | `color-mix(in srgb, var(--kz-tags-fg) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent)` |  |
 | `--kz-tags-line` | `color-mix(in srgb, var(--kz-tags-fg) 14%, transparent)` |  |
 | `--kz-tags-line-hover` | `color-mix(in srgb, var(--kz-tags-fg) 30%, transparent)` |  |
 | `--kz-tags-soft` | `color-mix(in srgb, var(--kz-tags-fg) 6%, transparent)` |  |
