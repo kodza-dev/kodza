@@ -11,7 +11,7 @@ A Christmas hero in native WebGL: 3D baubles, gifts, candy canes and stars fall 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-hero-avalanche.html`](kodza-hero-avalanche.html) | 1.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-hero-avalanche.css`](kodza-hero-avalanche.css) | 13.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-hero-avalanche.css`](kodza-hero-avalanche.css) | 14.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-hero-avalanche.js`](kodza-hero-avalanche.js) | 63.2 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
@@ -50,6 +50,7 @@ CSS variables, set on `.kodza-hero-avalanche` itself:
 | `--kz-hero-avalanche-paper` | `var(--kz-color-page, #f2f2f0)` | the text of the solid button |
 | `--kz-hero-avalanche-dim` | `color-mix(in srgb, var(--kz-hero-avalanche-ink) 62%, transparent)` |  |
 | `--kz-hero-avalanche-soft` | `color-mix(in srgb, var(--kz-hero-avalanche-ink) 72%, transparent)` |  |
+| `--kz-hero-avalanche-quiet` | `color-mix(in srgb, var(--kz-hero-avalanche-ink) 10%, var(--kz-hero-avalanche-paper))` | the second button |
 | `--kz-hero-avalanche-bg` | `transparent` | set a colour and the ornaments reflect it |
 | `--kz-hero-avalanche-height` | `clamp(620px, 56vw, 820px)` | the room the pile needs under the text |
 | `--kz-hero-avalanche-width` | `var(--kz-page-width, 1440px)` |  |
