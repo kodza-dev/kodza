@@ -1,0 +1,471 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Hero Avalanche
+   A hero that 3D ornaments fall on: baubles, gifts, candy canes and stars pile up under the title
+   and move away from the pointer. The script draws them in a canvas laid over the section (WebGL 2,
+   nothing to install); without it the hero is plain text.
+   Settings: the variables below, data-palette="classic" on the section for red, green and gold
+   instead of ink and chrome, data-seed="7" (any whole number) for the same avalanche on every
+   load, and the constants at the top of the script. */
+.kodza-hero-avalanche {
+  --kz-hero-avalanche-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-hero-avalanche-paper: var(--kz-color-page, #f2f2f0); /* the text of the solid button */
+  --kz-hero-avalanche-dim: color-mix(in srgb, var(--kz-hero-avalanche-ink) 62%, transparent);
+  --kz-hero-avalanche-soft: color-mix(in srgb, var(--kz-hero-avalanche-ink) 72%, transparent);
+  --kz-hero-avalanche-bg: transparent; /* set a colour and the ornaments reflect it */
+  --kz-hero-avalanche-height: clamp(620px, 56vw, 820px); /* the room the pile needs under the text */
+  --kz-hero-avalanche-width: var(--kz-page-width, 1440px);
+  --kz-hero-avalanche-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-hero-avalanche-pad-top: clamp(72px, 9vw, 132px);
+  --kz-hero-avalanche-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+  --kz-hero-avalanche-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  container: kodza-hero-avalanche / inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--kz-hero-avalanche-height);
+  padding-top: var(--kz-hero-avalanche-pad-top);
+  padding-left: max(var(--kz-hero-avalanche-gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--kz-hero-avalanche-gutter), env(safe-area-inset-right, 0px));
+  background: var(--kz-hero-avalanche-bg);
+  color: var(--kz-hero-avalanche-ink);
+  text-align: left;
+}
+
+.kodza-hero-avalanche__inner {
+  max-width: var(--kz-hero-avalanche-width);
+  margin: 0 auto;
+}
+
+/* The ornaments pass in front of the text; the buttons stay above them */
+.kodza-hero-avalanche__canvas {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.kodza-hero-avalanche__eyebrow {
+  margin: 0 0 22px;
+  overflow: hidden;
+  color: var(--kz-hero-avalanche-dim);
+  font-family: var(--kz-font-label, var(--kz-hero-avalanche-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-hero-avalanche__title {
+  margin: 0 0 clamp(22px, 3vw, 36px);
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(52px, 10.4vw, 168px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.92;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, revert);
+}
+
+/* Each line is its own mask: the text rises from behind it. The padding keeps the descenders */
+.kodza-hero-avalanche__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.kodza-hero-avalanche__rise {
+  display: block;
+}
+
+.kodza-hero-avalanche__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  margin: 0;
+}
+
+.kodza-hero-avalanche__lead {
+  max-width: 400px;
+  margin: 0;
+  color: var(--kz-hero-avalanche-soft);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.kodza-hero-avalanche__actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.kodza-hero-avalanche__drop {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  margin: 0;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-color-accent, var(--kz-hero-avalanche-ink));
+  color: var(--kz-color-on-accent, var(--kz-hero-avalanche-paper));
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) var(--kz-hero-avalanche-ease);
+}
+
+.kodza-hero-avalanche__drop:active {
+  transform: scale(0.96);
+}
+
+.kodza-hero-avalanche__label {
+  display: block;
+}
+
+/* The word that leaves while the new one rolls in from below (set by the script) */
+.kodza-hero-avalanche__label--out {
+  position: absolute;
+  top: 0;
+  left: 26px;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.kodza-hero-avalanche__clear {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.kodza-hero-avalanche__drop:focus-visible,
+.kodza-hero-avalanche__clear:focus-visible {
+  outline: 2px solid var(--kz-hero-avalanche-ink);
+  outline-offset: 3px;
+}
+
+/* No WebGL 2: nothing falls, so the two buttons that play with the pile go */
+.kodza-hero-avalanche.is-flat .kodza-hero-avalanche__drop,
+.kodza-hero-avalanche.is-flat .kodza-hero-avalanche__clear {
+  display: none;
+}
+
+@container kodza-hero-avalanche (max-width: 640px) {
+  .kodza-hero-avalanche__lead {
+    font-size: 15px;
+  }
+}
+
+/* Waiting for its entrance: the script sets is-shown and plays the motion in the same frame */
+@media (prefers-reduced-motion: no-preference) {
+  .kodza-hero-avalanche.is-ready:not(.is-shown) .kodza-hero-avalanche__rise {
+    transform: translateY(105%);
+  }
+
+  .kodza-hero-avalanche.is-ready:not(.is-shown) .kodza-hero-avalanche__lead,
+  .kodza-hero-avalanche.is-ready:not(.is-shown) .kodza-hero-avalanche__actions {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-hero-avalanche *,
+  .kodza-hero-avalanche *::before,
+  .kodza-hero-avalanche *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard d2710c5a2066 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-hero-avalanche__eyebrow):not(#_),
+:where(.kodza-hero-avalanche__title):not(#_),
+:where(.kodza-hero-avalanche__lead):not(#_) {
+  transition-duration: revert;
+}
+
+:where(.kodza-hero-avalanche__drop):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-hero-avalanche__clear):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+  transition-duration: revert;
+}
+
+:where(.kodza-hero-avalanche__clear):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-hero-avalanche__clear):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-hero-avalanche__inner:not(#_),
+.kodza-hero-avalanche__rise:not(#_),
+.kodza-hero-avalanche__line:not(#_),
+.kodza-hero-avalanche__row:not(#_),
+.kodza-hero-avalanche__actions:not(#_),
+.kodza-hero-avalanche__label:not(#_),
+.kodza-hero-avalanche__canvas:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-hero-avalanche__eyebrow:not(#_),
+.kodza-hero-avalanche__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-hero-avalanche__lead:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-hero-avalanche__drop:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-hero-avalanche__clear:not(#_) {
+  border-radius: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+  min-height: revert;
+}
+
+.kodza-hero-avalanche__eyebrow:not(#_):where(:not([hidden])),
+.kodza-hero-avalanche__title:not(#_):where(:not([hidden])),
+.kodza-hero-avalanche__lead:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-hero-avalanche__eyebrow:not(#_):where([hidden]),
+.kodza-hero-avalanche__title:not(#_):where([hidden]),
+.kodza-hero-avalanche__lead:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-hero-avalanche__eyebrow:not(#_) {
+  margin: 0 0 22px;
+  color: var(--kz-hero-avalanche-dim);
+  font-family: var(--kz-font-label, var(--kz-hero-avalanche-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-hero-avalanche__title:not(#_) {
+  margin: 0 0 clamp(22px, 3vw, 36px);
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(52px, 10.4vw, 168px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.92;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, revert);
+}
+
+.kodza-hero-avalanche__lead:not(#_) {
+  max-width: 400px;
+  margin: 0;
+  color: var(--kz-hero-avalanche-soft);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.kodza-hero-avalanche__drop:not(#_) {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  margin: 0;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, 999px);
+  background: var(--kz-color-accent, var(--kz-hero-avalanche-ink));
+  color: var(--kz-color-on-accent, var(--kz-hero-avalanche-paper));
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) var(--kz-hero-avalanche-ease);
+}
+
+.kodza-hero-avalanche__drop:active:not(#_) {
+  transform: scale(0.96);
+}
+
+.kodza-hero-avalanche__clear:not(#_) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.kodza-hero-avalanche__drop:focus-visible:not(#_),
+.kodza-hero-avalanche__clear:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-hero-avalanche-ink);
+  outline-offset: 3px;
+}
+
+.kodza-hero-avalanche.is-flat .kodza-hero-avalanche__drop:not(#_),
+.kodza-hero-avalanche.is-flat .kodza-hero-avalanche__clear:not(#_) {
+  display: none;
+}
+
+@container kodza-hero-avalanche (max-width: 640px) {
+  .kodza-hero-avalanche__lead:not(#_) {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-hero-avalanche *:not(#_),
+  .kodza-hero-avalanche *:not(#_)::before,
+  .kodza-hero-avalanche *:not(#_)::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
