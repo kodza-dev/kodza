@@ -12,7 +12,7 @@ A project list that switches between a grid and a list with a segmented control.
 | --- | ---: | --- |
 | [`kodza-view-switch.html`](kodza-view-switch.html) | 4.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-view-switch.css`](kodza-view-switch.css) | 19.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-view-switch.js`](kodza-view-switch.js) | 12.5 KB | The script. One copy per page runs every instance. |
+| [`kodza-view-switch.js`](kodza-view-switch.js) | 12.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 

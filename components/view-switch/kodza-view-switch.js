@@ -112,14 +112,20 @@
 
       root.dataset.view = view;
 
-      // After: each part starts from its old place and glides to its new one
+      // After: where everything lands, all of it read before the first glide starts. A read
+      // that follows an animate() makes the browser work every style out again, so reading and
+      // starting part by part freezes the click on a long list
       const radiusAfter = parseFloat(getComputedStyle(items[0].media).borderTopLeftRadius) || 0;
+      const after = items.map((part) => ({ media: rectOf(part.media), text: rectOf(part.text), year: rectOf(part.year) }));
+      const next = list.offsetHeight;
+
+      // Then each part starts from its old place and glides to its new one
       const duration = DURATION * pace;
       const stagger = STAGGER * pace;
       items.forEach((part, i) => {
         const was = before[i];
         const timing = { duration, delay: i * stagger, easing: EASE, fill: 'backwards' };
-        const media = rectOf(part.media);
+        const media = after[i].media;
         if (media?.width && was.media?.width) {
           const sx = was.media.width / media.width;
           const sy = was.media.height / media.height;
@@ -134,7 +140,7 @@
         // rise from below where they land, once the pictures are nearly there
         [part.text, part.year].forEach((el, j) => {
           const old = j ? was.year : was.text;
-          const now = rectOf(el);
+          const now = j ? after[i].year : after[i].text;
           if (!el || !now || !old) return;
           const dx = (old.left - now.left) / scale;
           const dy = (old.top - now.top) / scale;
@@ -151,7 +157,6 @@
         });
       });
       // The list's height follows, so what comes after it moves with the items instead of jumping
-      const next = list.offsetHeight;
       if (next !== height) {
         running.push(list.animate(
           [{ height: `${height}px` }, { height: `${next}px` }],
