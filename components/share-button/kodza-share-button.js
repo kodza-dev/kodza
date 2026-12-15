@@ -4,10 +4,16 @@
 // them), glides the tint and the label from option to option (pointer or arrows), fills each
 // link with the page's URL and title ({url} and {title} in its href; data-url and data-title on
 // the root to pick others), opens X and LinkedIn in a small window, and copies the link with a
-// check and "Link copied" (data-copied for other words). Every share fires "kodza:share" with
-// { network, url } on the root, for your analytics.
+// check and "Link copied". Every share fires "kodza:share" with { network, url } on the root, for
+// your analytics.
+// The words are below; each can be set per button with data-text-<name> (data-text-copied="…").
+// data-copied on the copy option still works.
 (() => {
   const SELECTOR = '.kodza-share';
+  const WORDS = {
+    copied: 'Link copied', // the copy option's label and what screen readers hear, once it is copied
+    failed: "Couldn't copy. Use the address bar", // and when it could not be
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -61,6 +67,7 @@
 
     const isOpen = () => root.classList.contains('is-open');
     const nameOf = (option) => option.getAttribute('aria-label') || option.textContent.trim();
+    const say = (key, old) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || old || WORDS[key];
     const timers = new Set();
     const later = (fn, ms) => {
       const id = setTimeout(() => {
@@ -144,7 +151,7 @@
       const { left, width } = measure(tipped);
       tip.style.setProperty('--kz-share-tip-x', `${left + width / 2}px`);
     };
-    const textOf = (option) => (option.classList.contains('is-copied') ? option.dataset.copied || 'Link copied' : nameOf(option));
+    const textOf = (option) => (option.classList.contains('is-copied') ? say('copied', option.dataset.copied) : nameOf(option));
     const tipOn = (option, text = textOf(option)) => {
       const wasOn = tip.classList.contains('is-on');
       write(text, !wasOn ? 0 : tipped === option ? 'up' : Math.sign(options.indexOf(option) - options.indexOf(tipped)));
@@ -309,7 +316,7 @@
           if (signal.aborted) return;
           clearTimeout(copiedTimer);
           option.classList.toggle('is-copied', ok);
-          const text = ok ? option.dataset.copied || 'Link copied' : "Couldn't copy. Use the address bar";
+          const text = ok ? say('copied', option.dataset.copied) : say('failed');
           if (status) status.textContent = text;
           if (pointer !== 'touch') tintOn(option);
           tipOn(option, text);

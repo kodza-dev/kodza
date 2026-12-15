@@ -3,9 +3,21 @@
 // Highlights the code in weight and light (js, css, html, shell; anything else stays plain),
 // splits it into numbered lines, marks the lines of data-highlight, folds the lines of
 // data-fold under a row that opens them, and copies it: the whole code, or a terminal's
-// commands only (no prompt, no output). Copy rolls to Copied.
+// commands only (no prompt, no output). Copy rolls to Copied. Folded line counts are written in
+// the page language (or data-locale on the block).
+// The words are below; each can be set per block with data-text-<name> (data-text-show="…"),
+// {n} is filled in. The Copy and Copied on the button are the ones in its markup.
 (() => {
   const SELECTOR = '.kodza-code';
+  const WORDS = {
+    show: 'Show', // the row of folded lines, shut
+    hide: 'Hide', // and open
+    line: '{n} line', // what the row counts: one line
+    lines: '{n} lines', // or several
+    copy: 'Copy the code', // the button, as a screen reader names it
+    copied: 'Copied', // and once the code is copied
+  };
+  const format = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -86,8 +98,10 @@
     const copy = root.querySelector('.kodza-code__copy');
     if (!code) return;
     const pace = paceOf(root);
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const source = code.textContent.replace(/\n$/, '');
     const lang = pre.dataset.lang || '';
+    const locale = root.dataset.locale || root.closest('[lang]')?.lang || 'en-US';
     const marked = new Set();
     (pre.dataset.highlight || '').split(',').forEach((part) => {
       const [a, b] = part.split('-').map(Number);
@@ -132,14 +146,17 @@
     let done = 0;
     folds.forEach(([a, b, name]) => {
       const size = b - a + 1;
-      const lineCount = `${size.toLocaleString('en-US')} ${size === 1 ? 'line' : 'lines'}`;
+      const lineCount = format(word(size === 1 ? 'line' : 'lines'), { n: size.toLocaleString(locale) });
       const count = name ? `${name} · ${lineCount}` : lineCount;
       const spoken = name ? `${name}, ${lineCount}` : lineCount;
       const row = document.createElement('button');
       const body = document.createElement('span');
       row.type = 'button';
       row.className = 'kodza-code__unfold';
-      row.innerHTML = '<span class="kodza-code__chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" /></svg></span><span class="kodza-code__words"><span>Show</span><span>Hide</span></span>';
+      row.innerHTML = '<span class="kodza-code__chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" /></svg></span><span class="kodza-code__words"><span></span><span></span></span>';
+      const [showWord, hideWord] = row.querySelectorAll('.kodza-code__words > span');
+      showWord.textContent = word('show');
+      hideWord.textContent = word('hide');
       row.append(` ${count}`);
       body.className = 'kodza-code__fold';
       body.append(...lines.slice(a - 1, b));
@@ -147,7 +164,7 @@
         const from = body.hidden ? 0 : Math.min(body.offsetHeight, innerHeight);
         body.getAnimations().forEach((animation) => animation.cancel());
         row.setAttribute('aria-expanded', open);
-        row.setAttribute('aria-label', `${open ? 'Hide' : 'Show'} ${spoken}`);
+        row.setAttribute('aria-label', `${word(open ? 'hide' : 'show')} ${spoken}`);
         const fold = () => {
           body.hidden = !open;
           row.style.counterIncrement = open ? 'none' : `kodza-code-line ${size}`;
@@ -184,7 +201,7 @@
       ? source.split('\n').filter((line) => line.startsWith('$ ')).map((line) => line.slice(2)).join('\n')
       : source;
     let timer = 0;
-    copy?.setAttribute('aria-label', 'Copy the code');
+    copy?.setAttribute('aria-label', word('copy'));
     copy?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(text);
@@ -197,11 +214,11 @@
         area.remove();
       }
       copy.classList.add('is-copied');
-      copy.setAttribute('aria-label', 'Copied');
+      copy.setAttribute('aria-label', word('copied'));
       clearTimeout(timer);
       timer = setTimeout(() => {
         copy.classList.remove('is-copied');
-        copy.setAttribute('aria-label', 'Copy the code');
+        copy.setAttribute('aria-label', word('copy'));
       }, 1800);
     }, { signal });
   }

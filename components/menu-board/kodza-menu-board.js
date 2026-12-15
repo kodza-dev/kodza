@@ -5,9 +5,15 @@
 // pinned on a frosted veil while its dishes scroll by. Without the script, the menu reads as is.
 // Settings: data-hours on a service ("12:00-14:30", several with commas, past midnight allowed),
 // data-timezone on the root (the place's, "Europe/Paris"), data-now="19:30" to fix the time (a
-// screenshot, a test), data-label (the name of the row of tabs), and TICK below.
+// screenshot, a test), and TICK below.
+// The two words a screen reader hears are below; each can be set per board with data-text-<name>
+// (data-text-now=", ouvert maintenant"). data-label is data-text-label under its first name.
 (() => {
   const SELECTOR = '[data-kodza-menu-board]';
+  const WORDS = {
+    label: 'Menu', // the name of the row of tabs
+    now: ', served now', // read after the name of the service that is on now: "Dinner, served now"
+  };
   const TICK = 60000; // how often the dot checks the hour (a clock, not motion: it is not paced)
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
@@ -43,6 +49,7 @@
   // 'abort' event), so kodza:destroy stops it all.
   function mount(root, signal) {
     const pace = paceOf(root);
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const still = reduceMotion || !pace; // the still path: no motion asked, by the visitor or the site
     const services = [...root.querySelectorAll(':scope > .kodza-menu-board__service')];
     if (!services.length) return;
@@ -71,7 +78,7 @@
     const list = document.createElement('div');
     list.className = 'kodza-menu-board__tabs';
     list.setAttribute('role', 'tablist');
-    list.setAttribute('aria-label', root.dataset.label || 'Menu');
+    list.setAttribute('aria-label', root.dataset.textLabel || root.dataset.label || WORDS.label);
     const indicator = document.createElement('span');
     indicator.className = 'kodza-menu-board__indicator';
     indicator.setAttribute('aria-hidden', 'true');
@@ -90,7 +97,7 @@
       now.className = 'kodza-menu-board__now';
       const said = document.createElement('span');
       said.className = 'kodza-menu-board__hidden';
-      said.textContent = ', served now';
+      said.textContent = word('now');
       now.append(said);
       tab.append(name, now);
       service.id = `${prefix}-panel-${i}`;

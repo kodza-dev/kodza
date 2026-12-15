@@ -12,13 +12,27 @@
 // posts them to its action without leaving the page (the label rolls to data-sending), and without
 // it the form is sent the usual way. Fires "kodza:step" with { step } (0-based; the number of
 // steps means sent).
-// Settings: the --kz-wizard-* variables in the CSS, the words in data-* on the form (data-next,
-// data-to-review, data-sending, data-edit, data-failed) and the distances below.
+// Settings: the --kz-wizard-* variables in the CSS, the distances and the words below. Each word
+// can be set per form with data-text-<name> (data-text-next="…"); {n}, {total} and {label} are
+// filled in. The older data-next, data-to-review, data-sending, data-edit and data-failed still work.
 (() => {
   const SELECTOR = '.kodza-wizard';
   const LEAVE = 20; // px the old step slides as it leaves
   const ENTER = 28; // px the new step slides in from
-  const FAILED = 'That did not go through. Try again.'; // a failed fetch, unless data-failed says otherwise
+  const WORDS = {
+    next: 'Next', // the button, on every step but the last
+    toReview: 'Back to review', // the button, once the review has been reached
+    send: 'Send', // the button on the last step (the markup's own wording stands unless this is set)
+    sending: 'Sending…', // the button, while the answers go
+    edit: 'Edit', // beside each answer of the review
+    failed: 'That did not go through. Try again.', // a failed fetch
+    step: 'Step {n}', // a step with no label of its own
+    dot: '{label}, step {n} of {total}', // each dot of the line, as a screen reader reads it
+    dotDone: '{label}, step {n} of {total}, done',
+    dotCurrent: '{label}, step {n} of {total}, current',
+  };
+  const OLD = ['next', 'toReview', 'sending', 'edit', 'failed']; // words once set by data-<name>, still read
+  const format = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -49,11 +63,12 @@
     const back = root.querySelector('.kodza-wizard__back');
     const status = root.querySelector('.kodza-wizard__status');
     const actions = root.querySelector('.kodza-wizard__actions');
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || (OLD.includes(key) && root.dataset[key]) || WORDS[key];
     const labels = {
-      next: root.dataset.next || 'Next',
-      back: root.dataset.toReview || 'Back to review',
-      send: next.textContent.trim() || 'Send',
-      sending: root.dataset.sending || 'Sending…',
+      next: word('next'),
+      back: word('toReview'),
+      send: root.dataset.textSend || next.textContent.trim() || WORDS.send,
+      sending: word('sending'),
     };
     root.noValidate = true; // each step is checked here, and says why in the form's own words
     root.style.setProperty('--kz-wizard-n', steps.length);
@@ -81,16 +96,16 @@
     };
 
     // The button label sits in a little window, and the button is as wide as its longest label
-    const word = document.createElement('span');
+    const shown = document.createElement('span');
     const window_ = document.createElement('span');
     window_.className = 'kodza-wizard__roll';
-    window_.append(word);
+    window_.append(shown);
     next.replaceChildren(window_);
     next.style.minWidth = `${Math.max(...Object.values(labels).map((text) => {
-      word.textContent = text;
+      shown.textContent = text;
       return next.offsetWidth;
     }))}px`;
-    word.textContent = labels.next;
+    shown.textContent = labels.next;
 
     // Every answer (a field, or a group of radios) with its note: the hint and the error are wired
     // to it, in the order of the steps
@@ -167,7 +182,7 @@
           const edit = document.createElement('button');
           edit.type = 'button';
           edit.className = 'kodza-wizard__edit';
-          edit.textContent = root.dataset.edit || 'Edit';
+          edit.textContent = word('edit');
           edit.setAttribute('aria-label', `${edit.textContent} ${field.name.toLowerCase()}`);
           edit.addEventListener('click', () => {
             editing = field;
@@ -243,10 +258,10 @@
         step.classList.toggle('is-done', finished);
         step.classList.toggle('is-current', i === target);
         const dot = step.querySelector('.kodza-wizard__dot');
-        const label = step.querySelector('.kodza-wizard__step-label')?.textContent.trim() || `Step ${i + 1}`;
+        const label = step.querySelector('.kodza-wizard__step-label')?.textContent.trim() || format(word('step'), { n: i + 1 });
         if (!dot) return;
         dot.disabled = sent || i === target || i > reached;
-        dot.setAttribute('aria-label', `${label}, step ${i + 1} of ${steps.length}${finished ? ', done' : i === target ? ', current' : ''}`);
+        dot.setAttribute('aria-label', format(word(finished ? 'dotDone' : i === target ? 'dotCurrent' : 'dot'), { label, n: i + 1, total: steps.length }));
         if (i === target) step.setAttribute('aria-current', 'step');
         else step.removeAttribute('aria-current');
       });
@@ -295,7 +310,7 @@
       } catch (error) {
         if (signal.aborted) return;
         sending = false;
-        if (status) status.textContent = root.dataset.failed || FAILED;
+        if (status) status.textContent = word('failed');
         roll(window_, labels.send);
       }
       next.removeAttribute('aria-busy');

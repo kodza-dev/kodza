@@ -7,8 +7,17 @@
 // fallback for a browser that ignores the fragment.
 // An empty root works on the article around or beside it (data-target), like a Custom HTML block
 // in WordPress.
+// The words are below; each can be set per instance with data-text-<name> (data-text-copied="…"),
+// {failed} is filled in. data-label, data-copied and data-failed on the root still work.
 (() => {
   const SELECTOR = '[data-kodza-quote-link]';
+  const WORDS = {
+    label: 'Copy link to quote', // on the pill
+    copied: 'Link copied', // on the pill once the link is copied, and said to screen readers
+    failed: "Couldn't copy", // on the pill when it could not be
+    failedStatus: '{failed}. Copy the address from the bar.', // and said to screen readers
+  };
+  const format = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const RESET_AFTER = 1500;
   const GAP = 10;
   const GAP_TOUCH = 28; // clear of the selection handles
@@ -171,9 +180,10 @@
       if (!scope) return;
     }
 
-    const label = root.dataset.label || 'Copy link to quote';
-    const copied = root.dataset.copied || 'Link copied';
-    const failed = root.dataset.failed || "Couldn't copy";
+    const say = (key, old) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || old || WORDS[key];
+    const label = say('label', root.dataset.label);
+    const copied = say('copied', root.dataset.copied);
+    const failed = say('failed', root.dataset.failed);
     const float = MARK.content.firstElementChild.cloneNode(true);
     const pill = float.querySelector('.kodza-quote-link__pill');
     const text = float.querySelector('.kodza-quote-link__label');
@@ -305,7 +315,7 @@
       copying = false;
       if (signal.aborted || !shown) return;
       roll(ok ? copied : failed);
-      status.textContent = ok ? copied : `${failed}. Copy the address from the bar.`;
+      status.textContent = ok ? copied : format(say('failedStatus'), { failed });
       later('leave', hide, RESET_AFTER);
     };
 

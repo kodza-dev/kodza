@@ -4,8 +4,19 @@
 // neighbours of the current page, gaps as "…"), five when the row is too narrow for seven (a
 // phone: 1 … 3 … 12). On a change, the pill slides and only the slots whose number changes
 // roll. Fires "kodza:page" with { page } on the nav.
+// The words are below; each can be set per nav with data-text-<name> (data-text-previous="…"),
+// {n} and {total} are filled in.
 (() => {
   const SELECTOR = '.kodza-pagination';
+  const WORDS = {
+    previous: 'Previous page', // the arrows
+    next: 'Next page',
+    page: 'Page {n}', // each number, as a screen reader reads it
+    label: 'Page {n} of {total}', // read out when the page changes
+    pageOf: 'Page', // the compact form: "Page" 3 "of 12"
+    of: 'of {total}',
+  };
+  const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -53,6 +64,7 @@
     const ease = style.getPropertyValue('--kz-pages-ease').trim() || 'ease';
     let current = Math.min(pages, Math.max(1, parseInt(root.dataset.current, 10) || 1));
 
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const makeArrow = (label, d) => {
       const el = document.createElement(href ? 'a' : 'button');
       el.className = 'kodza-pagination__arrow';
@@ -61,8 +73,8 @@
       if (!href) el.type = 'button';
       return el;
     };
-    const prev = makeArrow('Previous page', 'M10 3.5 5.5 8l4.5 4.5');
-    const next = makeArrow('Next page', 'M6 3.5 10.5 8 6 12.5');
+    const prev = makeArrow(word('previous'), 'M10 3.5 5.5 8l4.5 4.5');
+    const next = makeArrow(word('next'), 'M6 3.5 10.5 8 6 12.5');
 
     // Slots (numbers) or a label (compact), between the two arrows
     const slotList = document.createElement(compact ? 'p' : 'ol');
@@ -75,7 +87,7 @@
     if (compact) {
       slotList.className = 'kodza-pagination__label';
       number = document.createElement('b');
-      slotList.append('Page', number, `of ${pages}`);
+      slotList.append(word('pageOf'), number, fill(word('of'), { total: pages }));
     } else {
       slotList.className = 'kodza-pagination__slots';
       indicator = document.createElement('li');
@@ -115,7 +127,7 @@
       el.className = 'kodza-pagination__page';
       el.textContent = n;
       el.dataset.page = n;
-      el.setAttribute('aria-label', `Page ${n}`);
+      el.setAttribute('aria-label', fill(word('page'), { n }));
       if (href) el.href = href.replace('{n}', n);
       else el.type = 'button';
       if (n === current) el.setAttribute('aria-current', 'page');
@@ -153,7 +165,7 @@
           el.disabled = off;
         }
       });
-      live.textContent = `Page ${current} of ${pages}`;
+      live.textContent = fill(word('label'), { n: current, total: pages });
     };
 
     const go = (n) => {

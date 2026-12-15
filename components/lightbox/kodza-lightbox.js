@@ -4,8 +4,18 @@
 // grows from its own place to fit the screen (the sharper data-full swaps in once loaded).
 // Arrows, buttons or a swipe move to the next one; Escape, a click, a scroll or a swipe down
 // send it back to its place. Screen readers hear the caption and "2 of 3".
+// The words are below; each can be set per lightbox with data-text-<name> (data-text-close="Fermer"),
+// {alt} is filled in.
 (() => {
   const SELECTOR = '.kodza-lightbox';
+  const WORDS = {
+    enlarge: 'Enlarge: {alt}', // on each picture, read out by a screen reader
+    picture: 'picture', // {alt} of a picture that has none
+    viewer: 'Picture viewer', // the name of the open viewer
+    prev: 'Previous picture',
+    next: 'Next picture',
+    close: 'Close',
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -15,10 +25,12 @@
   };
   const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const icon = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+  const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
 
   // One instance. Everything it starts is tied to `signal`, so kodza:destroy stops it all
   function mount(root, signal) {
     const pace = paceOf(root);
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const still = reduceMotion || !pace; // the still path: no motion asked, by the visitor or the site
     const triggers = [...root.querySelectorAll('img')]
       .filter((img) => !img.closest('a, button') && !img.hasAttribute('data-no-lightbox'))
@@ -26,7 +38,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'kodza-lightbox__trigger';
-        button.setAttribute('aria-label', `Enlarge: ${img.alt || 'picture'}`);
+        button.setAttribute('aria-label', fill(word('enlarge'), { alt: img.alt || word('picture') }));
         img.replaceWith(button);
         button.append(img);
         return button;
@@ -36,22 +48,26 @@
     // The viewer
     const viewer = document.createElement('dialog');
     viewer.className = 'kodza-lightbox__viewer';
-    viewer.setAttribute('aria-label', 'Picture viewer');
+    viewer.setAttribute('aria-label', word('viewer'));
     viewer.innerHTML = `<div class="kodza-lightbox__shade"></div>
       <div class="kodza-lightbox__bar">
         <p class="kodza-lightbox__caption" aria-live="polite"><span></span></p>
         <div class="kodza-lightbox__nav">
           <span class="kodza-lightbox__count" aria-hidden="true"><span></span></span>
-          <button class="kodza-lightbox__button" type="button" data-step="-1" aria-label="Previous picture">${icon('M10 3.5 5.5 8l4.5 4.5')}</button>
-          <button class="kodza-lightbox__button" type="button" data-step="1" aria-label="Next picture">${icon('M6 3.5 10.5 8 6 12.5')}</button>
+          <button class="kodza-lightbox__button" type="button" data-step="-1">${icon('M10 3.5 5.5 8l4.5 4.5')}</button>
+          <button class="kodza-lightbox__button" type="button" data-step="1">${icon('M6 3.5 10.5 8 6 12.5')}</button>
         </div>
       </div>
-      <button class="kodza-lightbox__button kodza-lightbox__close" type="button" aria-label="Close">${icon('M4 4l8 8M12 4l-8 8')}</button>`;
+      <button class="kodza-lightbox__button kodza-lightbox__close" type="button">${icon('M4 4l8 8M12 4l-8 8')}</button>`;
     root.append(viewer);
     viewer.classList.toggle('is-single', triggers.length < 2);
     const shade = viewer.querySelector('.kodza-lightbox__shade');
     const bar = viewer.querySelector('.kodza-lightbox__bar');
     const close = viewer.querySelector('.kodza-lightbox__close');
+    // The words go in as text, so a word with a quote or a bracket cannot break the markup
+    viewer.querySelector('[data-step="-1"]').setAttribute('aria-label', word('prev'));
+    viewer.querySelector('[data-step="1"]').setAttribute('aria-label', word('next'));
+    close.setAttribute('aria-label', word('close'));
     const caption = viewer.querySelector('.kodza-lightbox__caption');
     const count = viewer.querySelector('.kodza-lightbox__count');
     let index = 0;

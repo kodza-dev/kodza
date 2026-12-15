@@ -11,8 +11,8 @@ A showreel hero: a muted loop under the title and a Play reel pill that follows 
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-hero-showreel.html`](kodza-hero-showreel.html) | 1.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-hero-showreel.css`](kodza-hero-showreel.css) | 32.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-hero-showreel.js`](kodza-hero-showreel.js) | 20.2 KB | The script. One copy per page runs every instance. |
+| [`kodza-hero-showreel.css`](kodza-hero-showreel.css) | 32.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-hero-showreel.js`](kodza-hero-showreel.js) | 20.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -54,7 +54,7 @@ CSS variables, set on `.kodza-hero-showreel` itself:
 | `--kz-hero-showreel-faint` | `color-mix(in srgb, var(--kz-hero-showreel-light) clamp(0%, var(--kz-text-muted, 62%) + 8%, 100%), transparent)` |  |
 | `--kz-hero-showreel-glass` | `color-mix(in srgb, var(--kz-hero-showreel-light) 14%, transparent)` |  |
 | `--kz-hero-showreel-shade` | `rgba(10, 10, 10, 0.8)` |  |
-| `--kz-hero-showreel-base` | `#1c1c1c` |  |
+| `--kz-hero-showreel-base` | `transparent` |  |
 | `--kz-hero-showreel-curtain` | `color-mix(in srgb, var(--kz-hero-showreel-ink) 90%, transparent)` |  |
 | `--kz-hero-showreel-bg` | `transparent` |  |
 | `--kz-hero-showreel-height` | `clamp(560px, 54vw, 800px)` |  |
@@ -67,7 +67,7 @@ CSS variables, set on `.kodza-hero-showreel` itself:
 | `--kz-hero-showreel-glide` | `cubic-bezier(0.6, 0, 0.1, 1)` |  |
 | `--kz-hero-showreel-soft-ease` | `cubic-bezier(0.25, 1, 0.5, 1)` |  |
 
-- Attributes: `data-poster` (e.g. `https://kodza.dev/media/kz-reel-poster.webp`)
+- Attributes: `data-poster` (e.g. `https://kodza.dev/media/kz-reel-poster.webp`), `data-word`
 
 ## Dark mode
 

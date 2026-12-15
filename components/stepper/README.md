@@ -12,7 +12,7 @@ A flow in four steps: the line fills, a check draws itself on each finished step
 | --- | ---: | --- |
 | [`kodza-stepper.html`](kodza-stepper.html) | 2.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-stepper.css`](kodza-stepper.css) | 18.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-stepper.js`](kodza-stepper.js) | 9.5 KB | The script. One copy per page runs every instance. |
+| [`kodza-stepper.js`](kodza-stepper.js) | 10.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -57,7 +57,7 @@ CSS variables, set on `.kodza-stepper` itself:
 | `--kz-stepper-duration` | `0.6s` |  |
 | `--kz-stepper-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 
-- Attributes: `data-again` (e.g. `Start over`), `data-last` (e.g. `Ship it`)
+- Attributes: `data-again` (e.g. `Start over`), `data-last` (e.g. `Ship it`), `data-text-again`, `data-text-last`
 - Events: `kodza:step`, bubbling from the root
 
 ## Dark mode

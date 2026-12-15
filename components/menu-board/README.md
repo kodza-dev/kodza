@@ -12,7 +12,7 @@ A restaurant menu by service: dish, original name, a tabular price on a dotted l
 | --- | ---: | --- |
 | [`kodza-menu-board.html`](kodza-menu-board.html) | 8.8 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-menu-board.css`](kodza-menu-board.css) | 23.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-menu-board.js`](kodza-menu-board.js) | 13.5 KB | The script. One copy per page runs every instance. |
+| [`kodza-menu-board.js`](kodza-menu-board.js) | 14.0 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -59,7 +59,7 @@ CSS variables, set on `[data-kodza-menu-board]` itself:
 | `--kz-menu-board-duration` | `0.5s` |  |
 | `--kz-menu-board-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 
-- Attributes: `data-hours` (e.g. `12:00-14:30`, `19:00-22:30`), `data-kodza-menu-board`, `data-label` (e.g. `Menu`), `data-layout`, `data-mark` (e.g. `veg`, `vegan`, `spicy`, `allergens`, `out`), `data-now`, `data-timezone` (e.g. `Europe/Paris`)
+- Attributes: `data-hours` (e.g. `12:00-14:30`, `19:00-22:30`), `data-kodza-menu-board`, `data-label`, `data-layout`, `data-mark` (e.g. `veg`, `vegan`, `spicy`, `allergens`, `out`), `data-now`, `data-text-label` (e.g. `Menu`), `data-timezone` (e.g. `Europe/Paris`)
 
 ## Dark mode
 

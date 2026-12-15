@@ -5,8 +5,18 @@
 // come from data-locale (or the page language). The calendar is a grid of buttons with one
 // focusable day: arrows move by day and week, Page Up / Down by month, Home / End to the
 // start and end of the week, Enter picks, Escape closes and gives the focus back.
+// The words are below; each can be set per field with data-text-<name> (data-text-today="Aujourd'hui"),
+// {label} is filled in.
 (() => {
   const SELECTOR = '.kodza-date';
+  const WORDS = {
+    placeholder: 'Pick a date', // the field, while no date is chosen
+    choose: 'Choose a date', // the name of the calendar, for a screen reader
+    chooseNamed: '{label}: choose a date', // the same, when the field has a label
+    prev: 'Previous month',
+    next: 'Next month',
+    today: 'Today',
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -24,6 +34,7 @@
   const same = (a, b) => a && b && iso(a) === iso(b);
   const icon = '<svg class="kodza-date__icon" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="12" rx="2.5"/><path d="M2.5 7.5h13M6 2v3M12 2v3"/></svg>';
   const arrow = (d) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+  const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   let uid = 0;
 
   // A word or a month name rolls to its new value (up going forward, down going back), at the
@@ -50,6 +61,7 @@
     const label = root.querySelector('.kodza-date__label');
     if (!native) return;
     const id = `kodza-date-${++uid}`;
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const locale = root.dataset.locale || document.documentElement.lang || undefined;
     const weekStart = root.dataset.weekStart === '0' ? 0 : 1;
     const long = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -78,18 +90,22 @@
     const pop = document.createElement('div');
     pop.className = 'kodza-date__pop';
     pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', label ? `${label.textContent}: choose a date` : 'Choose a date');
+    pop.setAttribute('aria-label', label ? fill(word('chooseNamed'), { label: label.textContent }) : word('choose'));
     pop.innerHTML = `
       <div class="kodza-date__head">
         <span class="kodza-date__month" aria-live="polite"></span>
         <span class="kodza-date__nav">
-          <button type="button" data-step="-1" aria-label="Previous month">${arrow('M10 3.5 5.5 8l4.5 4.5')}</button>
-          <button type="button" data-step="1" aria-label="Next month">${arrow('M6 3.5 10.5 8 6 12.5')}</button>
+          <button type="button" data-step="-1">${arrow('M10 3.5 5.5 8l4.5 4.5')}</button>
+          <button type="button" data-step="1">${arrow('M6 3.5 10.5 8 6 12.5')}</button>
         </span>
       </div>
       <div class="kodza-date__weekdays" aria-hidden="true"></div>
       <div class="kodza-date__stage"></div>
-      <div class="kodza-date__foot"><button class="kodza-date__today" type="button">Today</button></div>`;
+      <div class="kodza-date__foot"><button class="kodza-date__today" type="button"></button></div>`;
+    // The words go in as text, so a word with a quote or a bracket cannot break the markup
+    pop.querySelector('[data-step="-1"]').setAttribute('aria-label', word('prev'));
+    pop.querySelector('[data-step="1"]').setAttribute('aria-label', word('next'));
+    pop.querySelector('.kodza-date__today').textContent = word('today');
     native.after(trigger, pop);
     native.tabIndex = -1;
     native.setAttribute('aria-hidden', 'true');
@@ -177,7 +193,7 @@
     };
 
     const showValue = (animate) => {
-      const text = selected ? long.format(selected) : 'Pick a date';
+      const text = selected ? long.format(selected) : word('placeholder');
       if (!animate) value.replaceChildren();
       roll(value, text, 1, pace);
       value.lastElementChild.classList.toggle('is-empty', !selected);

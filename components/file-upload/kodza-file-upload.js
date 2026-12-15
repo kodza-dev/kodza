@@ -5,8 +5,24 @@
 // refused with a reason. If root.kodzaUpload = (file, onProgress) => Promise is set, each file
 // is uploaded through it; otherwise the files stay attached to the input for the form.
 // root.kodzaAdd(files) adds files from a script. Fires "kodza:files" with { files }.
+// The words are below; each can be set per field with data-text-<name> (data-text-toobig="…"),
+// {name}, {limit} and {n} are filled in. Sizes are written in the page language (or data-locale
+// on the field).
 (() => {
   const SELECTOR = '.kodza-upload';
+  const WORDS = {
+    over: 'Let go. We have got it.', // the zone, while files are held over it
+    remove: 'Remove {name}', // the label of a row's remove button
+    toobig: 'Too big. The limit is {limit}.', // a file over data-max-mb
+    ready: 'Ready', // a file kept for the form, not uploaded
+    done: 'Done', // an upload that finished
+    failed: 'Upload failed. Try again.', // an upload that failed without a message of its own
+    bytes: '{n} B', // the units of a size, {n} written in the page language
+    kilobytes: '{n} KB',
+    megabytes: '{n} MB',
+  };
+  // A word with its {values} filled in
+  const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -15,7 +31,6 @@
     return pace >= 0 ? pace : 1;
   };
   const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
-  const size = (bytes) => (bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(0)} KB` : `${Number((bytes / 1048576).toFixed(1))} MB`);
   const tick = '<svg class="kodza-upload__tick" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3 6.8-7.5" pathLength="1"/></svg>';
   const cross = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg>';
 
@@ -43,6 +58,13 @@
     const list = root.querySelector('.kodza-upload__list');
     const words = root.querySelector('.kodza-upload__words');
     if (!input || !zone || !list) return;
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
+    const locale = root.dataset.locale || root.closest('[lang]')?.lang || 'en-US';
+    // A size in bytes, written in the page language
+    const size = (bytes) => {
+      const [key, n] = bytes < 1024 ? ['bytes', bytes] : bytes < 1048576 ? ['kilobytes', Number((bytes / 1024).toFixed(0))] : ['megabytes', Number((bytes / 1048576).toFixed(1))];
+      return fill(word(key), { n: n.toLocaleString(locale) });
+    };
 
     // Files dragged anywhere over the page: the zone wakes up
     let depth = 0;
@@ -69,7 +91,7 @@
       if (!words) return;
       const prev = words.lastElementChild;
       if (over === prev.classList.contains('is-over')) return;
-      const span = over ? Object.assign(document.createElement('span'), { textContent: 'Let go. We have got it.', className: 'is-over' }) : idle.cloneNode(true);
+      const span = over ? Object.assign(document.createElement('span'), { textContent: word('over'), className: 'is-over' }) : idle.cloneNode(true);
       words.append(span);
       if (still) return prev.remove();
       const timing = { duration: 380 * pace, easing: ease };
@@ -86,13 +108,14 @@
           <span class="kodza-upload__thumb" aria-hidden="true"></span>
           <span class="kodza-upload__info">
             <span class="kodza-upload__name"></span>
-            <span class="kodza-upload__meta"><span>${size(file.size)}</span><span class="kodza-upload__status"></span></span>
+            <span class="kodza-upload__meta"><span></span><span class="kodza-upload__status"></span></span>
             <span class="kodza-upload__bar"><span></span></span>
           </span>
           <span class="kodza-upload__end">${tick}<button class="kodza-upload__remove" type="button">${cross}</button></span>
         </div>`;
       item.querySelector('.kodza-upload__name').textContent = file.name;
-      item.querySelector('.kodza-upload__remove').setAttribute('aria-label', `Remove ${file.name}`);
+      item.querySelector('.kodza-upload__meta span').textContent = size(file.size);
+      item.querySelector('.kodza-upload__remove').setAttribute('aria-label', fill(word('remove'), { name: file.name }));
       const thumb = item.querySelector('.kodza-upload__thumb');
       if (file.type.startsWith('image/')) {
         const img = document.createElement('img');
@@ -131,7 +154,7 @@
 
         if (maxBytes && file.size > maxBytes) {
           item.classList.add('is-error');
-          roll(status, `Too big. The limit is ${size(maxBytes)}.`, pace);
+          roll(status, fill(word('toobig'), { limit: size(maxBytes) }), pace);
           return;
         }
         attached.items.add(file);
@@ -139,7 +162,7 @@
         const upload = root.kodzaUpload;
         if (typeof upload !== 'function') {
           item.classList.add('is-ready');
-          roll(status, 'Ready', pace);
+          roll(status, word('ready'), pace);
           return;
         }
         let cancelled = false;
@@ -154,11 +177,11 @@
           if (cancelled) return;
           bar.style.setProperty('--kz-progress', 1);
           item.classList.add('is-done');
-          roll(status, 'Done', pace);
+          roll(status, word('done'), pace);
         }).catch((error) => {
           if (cancelled) return;
           item.classList.add('is-error');
-          roll(status, error?.message || 'Upload failed. Try again.', pace);
+          roll(status, error?.message || word('failed'), pace);
         });
       });
       root.dispatchEvent(new CustomEvent('kodza:files', { detail: { files: added }, bubbles: true }));

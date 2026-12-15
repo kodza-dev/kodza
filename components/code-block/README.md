@@ -12,7 +12,7 @@ Code to read and copy: file name, line numbers, highlighted and folded lines, a 
 | --- | ---: | --- |
 | [`kodza-code-block.html`](kodza-code-block.html) | 2.0 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-code-block.css`](kodza-code-block.css) | 16.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-code-block.js`](kodza-code-block.js) | 12.8 KB | The script. One copy per page runs every instance. |
+| [`kodza-code-block.js`](kodza-code-block.js) | 13.8 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -56,7 +56,7 @@ CSS variables, set on `.kodza-code` itself:
 | `--kz-code-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 
 - Modifiers: `.kodza-code--terminal`
-- Attributes: `data-fold` (e.g. `8-20`), `data-fold-label` (e.g. `theme guard`), `data-highlight` (e.g. `4-6`), `data-lang` (e.g. `js`, `shell`, `css`)
+- Attributes: `data-fold` (e.g. `8-20`), `data-fold-label` (e.g. `theme guard`), `data-highlight` (e.g. `4-6`), `data-lang` (e.g. `js`, `shell`, `css`), `data-locale`
 
 ## Dark mode
 

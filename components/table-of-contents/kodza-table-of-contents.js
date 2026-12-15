@@ -4,8 +4,15 @@
 // article / main / .entry-content), gives them ids if they have none, and follows the reading:
 // current section, progress ring and percentage, time left, "Back to top". The head folds the
 // list away (folded from the start on small screens, where the head names the current section).
+// The words are below; each can be set per list with data-text-<name> (data-text-left="…"),
+// {n} is filled in.
 (() => {
   const SELECTOR = '.kodza-toc';
+  const WORDS = {
+    done: 'All read', // next to the ring, once the article is read
+    left: '{n} min left', // and while it is not
+  };
+  const format = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -25,6 +32,8 @@
     const percent = root.querySelector('.kodza-toc__percent');
     const left = root.querySelector('.kodza-toc__left');
     const top = root.querySelector('.kodza-toc__top');
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
+    const words = { done: word('done'), left: word('left') };
     const selector = root.dataset.target || 'article, main, .entry-content';
     // The closest article around (or beside) the summary
     let scope = root.parentElement;
@@ -103,7 +112,7 @@
       const read = Math.min(1, Math.max(0, (third - box.top) / Math.max(1, box.height - innerHeight * 0.5)));
       root.style.setProperty('--kz-toc-read', read.toFixed(4));
       if (percent) percent.textContent = `${Math.round(read * 100)}%`;
-      if (left) left.textContent = read > 0.98 ? 'All read' : `${Math.max(1, Math.ceil(minutes * (1 - read)))} min left`;
+      if (left) left.textContent = read > 0.98 ? words.done : format(words.left, { n: Math.max(1, Math.ceil(minutes * (1 - read))) });
       root.classList.toggle('is-in', read > 0.08);
       if (index === active) return;
       active = index;

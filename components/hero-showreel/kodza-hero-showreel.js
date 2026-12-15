@@ -6,6 +6,7 @@
 // link itself, opens the reel with sound in a dialog. The pill grows into the player, and the
 // player goes back into the pill on close (Escape, the shade, the close button). In the player:
 // Pause, Mute, a track to seek, the time, and the arrow keys for 5 s back or ahead.
+// The words are below; each can be set per reel with data-text-<name> (data-text-pause="Pause").
 (() => {
   const SELECTOR = '.kodza-hero-showreel';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,20 +19,29 @@
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const grow = 'cubic-bezier(0.65, 0, 0.35, 1)';
-  const WORDS = { pause: 'Pause', play: 'Play', replay: 'Replay', mute: 'Mute', unmute: 'Unmute', close: 'Close', label: 'Showreel' };
+  const WORDS = {
+    pause: 'Pause',
+    play: 'Play',
+    replay: 'Replay',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    close: 'Close', // the close button, for a screen reader
+    label: 'Showreel', // the name of the open player
+  };
   const STEP = 5; // seconds, for the arrow keys
 
   const time = (s) => {
     const t = Math.max(0, Math.floor(s || 0));
     return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   };
-  const words = (...keys) => keys.map((key) => `<span data-word="${key}">${WORDS[key]}</span>`).join('');
+  const words = (...keys) => keys.map((key) => `<span data-word="${key}"></span>`).join('');
 
   // One instance, with its own state: two copies on a page never interfere. Everything it
   // starts is tied to `signal` (listeners get { signal }, observers, loops and the dialog stop
   // on its 'abort' event), so kodza:destroy stops it all.
   function mount(root, signal) {
     const pace = paceOf(root);
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const still = reduceMotion || !pace; // the still path: no motion asked, by the visitor or the site
     const frame = root.querySelector('.kodza-hero-showreel__frame');
     const pill = root.querySelector('.kodza-hero-showreel__play');
@@ -40,7 +50,7 @@
 
     const viewer = document.createElement('dialog');
     viewer.className = 'kodza-hero-showreel__viewer';
-    viewer.setAttribute('aria-label', WORDS.label);
+    viewer.setAttribute('aria-label', word('label'));
     viewer.innerHTML = `<div class="kodza-hero-showreel__shade"></div>
       <div class="kodza-hero-showreel__player"><video class="kodza-hero-showreel__video" playsinline preload="none"></video><div class="kodza-hero-showreel__cover"><span class="kodza-hero-showreel__ghost"></span></div></div>
       <div class="kodza-hero-showreel__bar">
@@ -49,7 +59,10 @@
         <div class="kodza-hero-showreel__track" aria-hidden="true"><span class="kodza-hero-showreel__fill"></span></div>
         <span class="kodza-hero-showreel__clock"><span class="kodza-hero-showreel__now">0:00</span> / <span class="kodza-hero-showreel__total"></span></span>
       </div>
-      <button class="kodza-hero-showreel__close" type="button" aria-label="${WORDS.close}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>`;
+      <button class="kodza-hero-showreel__close" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>`;
+    // The words go in as text, so a word with a quote or a bracket cannot break the markup
+    viewer.querySelectorAll('[data-word]').forEach((span) => (span.textContent = word(span.dataset.word)));
+    viewer.querySelector('.kodza-hero-showreel__close').setAttribute('aria-label', word('close'));
     root.append(viewer);
     const shade = viewer.querySelector('.kodza-hero-showreel__shade');
     const player = viewer.querySelector('.kodza-hero-showreel__player');

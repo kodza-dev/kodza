@@ -5,6 +5,8 @@
 // from as the new ones come in from the other, and a soft pill glides along the bar. Below
 // 900 px the links make way for a Menu button and a drawer with levels (Multi-Level Menu),
 // written from the same links unless you write its list yourself.
+// The words are below; each can be set per menu with data-text-<name> (data-text-back="…"), {title}
+// and {parent} are filled in. data-all still names the link to a level's own page.
 (() => {
   // The two lines that change from one menu of the family to the next
   const NAME = 'header-mega';
@@ -874,6 +876,14 @@
     }, { once: true });
   };
 
+  // The words this menu writes (the rest is yours: the links, the headings)
+  const WORDS = {
+    back: '{title}, back to {parent}', // the way back on top of each level, from the second level on
+    menu: 'Menu', // the name of the first level, when the markup gives it neither a heading nor a label
+  };
+  const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
+  const wordOf = (root, key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
+
   // A menu written the WordPress way (li > a, with a ul.sub-menu under a row that has children)
   // becomes levels: each sub-menu is taken out of its row and stacked in the nav, and its row
   // becomes a button that opens it. The list as written comes back on kodza:destroy
@@ -883,7 +893,7 @@
     if (!top) return null;
     const c = (part) => `kodza-${NAME}__${part}`;
     const heading = root.querySelector(`.${c('heading')}`);
-    const levels = new Map([[top, { title: heading?.textContent.trim() || nav.getAttribute('aria-label') || 'Menu', branch: null, parent: null }]]);
+    const levels = new Map([[top, { title: heading?.textContent.trim() || nav.getAttribute('aria-label') || wordOf(root, 'menu'), branch: null, parent: null }]]);
     // A row that is a page of its own stays reachable, first in its level: "All Keyboards"
     const prefix = root.dataset.all ?? 'All';
     // The current page has aria-current="page" (wp_nav_menu() writes it), and every row on the
@@ -1076,7 +1086,7 @@
           back.classList.toggle('is-deep', !!parent);
           if (parent) {
             back.removeAttribute('aria-hidden');
-            back.setAttribute('aria-label', `${title}, back to ${levels.get(parent).title}`);
+            back.setAttribute('aria-label', fill(wordOf(root, 'back'), { title, parent: levels.get(parent).title }));
           } else {
             back.setAttribute('aria-hidden', 'true');
             back.removeAttribute('aria-label');

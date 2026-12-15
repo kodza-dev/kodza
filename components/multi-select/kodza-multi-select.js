@@ -4,8 +4,19 @@
 // step (firing "change" on the real one). In the filter input: arrows move, Enter toggles,
 // Escape closes, Backspace on an empty input removes the last tag. Removals are animated: the
 // tag shrinks away, the others glide into place, the field eases to its new height.
+// The words are below; each can be set per field with data-text-<name> (data-text-empty="…"),
+// {name} is filled in. data-placeholder still sets the placeholder.
 (() => {
   const SELECTOR = '.kodza-multi';
+  const WORDS = {
+    placeholder: 'Add…', // in the filter input
+    empty: 'Nothing matches. Yet.', // the list, when the filter finds nothing
+    remove: 'Remove {name}', // the label of a tag's remove button
+    added: '{name} added', // said to screen readers
+    removed: '{name} removed',
+  };
+  // A word with its {values} filled in
+  const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -25,6 +36,7 @@
     const native = root.querySelector('.kodza-multi__native');
     const label = root.querySelector('.kodza-multi__label');
     if (!native) return;
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const id = `kodza-multi-${++uid}`;
     if (label) label.id = `${id}-label`;
 
@@ -35,7 +47,7 @@
     input.type = 'text';
     input.autocomplete = 'off';
     input.spellcheck = false;
-    input.placeholder = root.dataset.placeholder || 'Add…';
+    input.placeholder = root.dataset.textPlaceholder || root.dataset.placeholder || WORDS.placeholder;
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-expanded', 'false');
     input.setAttribute('aria-controls', `${id}-list`);
@@ -52,7 +64,7 @@
     if (label) list.setAttribute('aria-labelledby', `${id}-label`);
     const highlight = Object.assign(document.createElement('li'), { className: 'kodza-multi__highlight' });
     highlight.setAttribute('role', 'presentation');
-    const empty = Object.assign(document.createElement('li'), { className: 'kodza-multi__empty', textContent: 'Nothing matches. Yet.', hidden: true });
+    const empty = Object.assign(document.createElement('li'), { className: 'kodza-multi__empty', textContent: word('empty'), hidden: true });
     empty.setAttribute('role', 'presentation');
     list.append(highlight);
     const entries = [...native.options].map((option, i) => {
@@ -129,7 +141,7 @@
       remove.type = 'button';
       remove.className = 'kodza-multi__remove';
       remove.tabIndex = -1;
-      remove.setAttribute('aria-label', `Remove ${entry.text}`);
+      remove.setAttribute('aria-label', fill(word('remove'), { name: entry.text }));
       remove.innerHTML = cross;
       remove.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -155,7 +167,7 @@
         if (still) out();
         else tag.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.6)' }], { duration: 160 * pace, easing: 'ease-in', fill: 'forwards' }).finished.then(out);
       }
-      live.textContent = `${entry.text} ${on ? 'added' : 'removed'}`;
+      live.textContent = fill(word(on ? 'added' : 'removed'), { name: entry.text });
       native.dispatchEvent(new Event('change', { bubbles: true }));
     };
 

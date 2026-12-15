@@ -2,7 +2,8 @@
 // Kodza — Range Slider
 // Draws the fill between the handles (or from the start), writes the value in the output and in
 // a bubble over the moving handle, darkens the ticks, and keeps two handles from crossing: the
-// one you move pushes the other along when they meet.
+// one you move pushes the other along when they meet. Figures are written in the page language
+// (or data-locale on the slider: "fr-FR" gives 12 400).
 (() => {
   const SELECTOR = '.kodza-range';
   // One instance. Everything it starts is tied to `signal`, so kodza:destroy stops it all
@@ -15,7 +16,8 @@
     if (dual) root.setAttribute('data-dual', '');
     const prefix = root.dataset.prefix || '';
     const suffix = root.dataset.suffix || '';
-    const format = (value) => `${prefix}${Number(value).toLocaleString()}${suffix}`;
+    const locale = root.dataset.locale || root.closest('[lang]')?.lang || undefined;
+    const format = (value) => `${prefix}${Number(value).toLocaleString(locale)}${suffix}`;
     const min = Number(inputs[0].min) || 0;
     const max = Number(inputs[0].max) || 100;
     const step = Number(inputs[0].step) || 1;

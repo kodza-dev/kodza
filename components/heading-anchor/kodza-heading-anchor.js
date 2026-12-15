@@ -5,8 +5,17 @@
 // With a mouse, a click on the heading does the same.
 // Headings without an id get one, removed again when the script stops. An empty root works on the
 // headings of the article around or beside it (data-target), like a Custom HTML block in WordPress.
+// The words are below; each can be set per instance with data-text-<name> (data-text-copied="…"),
+// {failed} is filled in. data-label, data-copied and data-failed on the root still work.
 (() => {
   const SELECTOR = '[data-kodza-heading-anchor]';
+  const WORDS = {
+    label: 'Copy link', // the mark, as a screen reader names it and as the tag says it
+    copied: 'Link copied', // beside the mark once the link is copied, and said to screen readers
+    failed: 'In the address bar', // beside the mark when it could not be
+    failedStatus: "Couldn't copy. The link is {failed}.", // and said to screen readers
+  };
+  const format = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const RESET_AFTER = 1800;
   const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
@@ -74,9 +83,10 @@
     });
     if (!headings.length) return;
 
-    const label = root.dataset.label || 'Copy link';
-    const copied = root.dataset.copied || 'Link copied';
-    const failed = root.dataset.failed || 'In the address bar';
+    const say = (key, old) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || old || WORDS[key];
+    const label = say('label', root.dataset.label);
+    const copied = say('copied', root.dataset.copied);
+    const failed = say('failed', root.dataset.failed);
     const status = document.createElement('span');
     status.className = 'kodza-heading-anchor__status';
     status.setAttribute('role', 'status');
@@ -164,7 +174,7 @@
       link.classList.toggle('is-above', !fits);
       text.getAnimations({ subtree: true }).forEach((animation) => animation.finish()); // it changes side without sliding
       link.classList.add('is-copied');
-      status.textContent = ok ? copied : `Couldn't copy. The link is ${failed.toLowerCase()}.`;
+      status.textContent = ok ? copied : format(say('failedStatus'), { failed: failed.toLowerCase() });
       item.timer = setTimeout(() => {
         link.classList.remove('is-copied');
         status.textContent = '';

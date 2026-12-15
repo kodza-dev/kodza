@@ -12,7 +12,7 @@ One real form cut into steps: Next checks the step first, the steps slide while 
 | --- | ---: | --- |
 | [`kodza-form-wizard.html`](kodza-form-wizard.html) | 6.8 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-form-wizard.css`](kodza-form-wizard.css) | 40.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-form-wizard.js`](kodza-form-wizard.js) | 21.3 KB | The script. One copy per page runs every instance. |
+| [`kodza-form-wizard.js`](kodza-form-wizard.js) | 22.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -63,7 +63,7 @@ CSS variables, set on `.kodza-wizard` itself:
 | `--kz-wizard-duration` | `0.6s` | a step change; the field states take 2/3 of it |
 | `--kz-wizard-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 
-- Attributes: `data-edit`, `data-error` (e.g. `Pick one. Any one.`, `A full address, with https://.`, `A ballpark is fine. Nobody holds you to it.`, `Pick one. No rush is an answer too.`, `We need something to call you.`, `That does not look like an email.`), `data-failed`, `data-next` (e.g. `Next`), `data-send`, `data-sending` (e.g. `Sending…`), `data-to-review` (e.g. `Back to review`)
+- Attributes: `data-error` (e.g. `Pick one. Any one.`, `A full address, with https://.`, `A ballpark is fine. Nobody holds you to it.`, `Pick one. No rush is an answer too.`, `We need something to call you.`, `That does not look like an email.`), `data-next` (e.g. `Next`), `data-send`, `data-sending` (e.g. `Sending…`), `data-text-send`, `data-to-review` (e.g. `Back to review`)
 - Events: `kodza:step`, `kodza:submit`, bubbling from the root
 
 ## Dark mode

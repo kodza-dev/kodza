@@ -6,8 +6,13 @@
 // links no longer fit on the bar ("is-folded"), they wait in the pill's menu (with the actions'
 // links, copied as plain links) and the two-line button opens it. While the links are on the bar,
 // it measures the width they need into --kz-header-content, for a pill that hugs them.
+// The words are below; each can be set per header with data-text-<name> (data-text-menu="…").
 (() => {
   const SELECTOR = '.kodza-scroll-header';
+  const WORDS = {
+    menu: 'Menu', // the label of the button, while the menu is closed (the markup's own label stands unless this is set)
+    close: 'Close the menu', // and while it is open
+  };
   let uid = 0;
 
   // The tone of the section right under the header. Hidden, it is read where the header will
@@ -74,6 +79,10 @@
         return link;
       }));
       panel.id = `kodza-scroll-header-${++uid}`;
+      const setWord = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`];
+      const menu = setWord('menu') || burger.getAttribute('aria-label') || WORDS.menu;
+      const close = setWord('close') || WORDS.close;
+      burger.setAttribute('aria-label', menu);
       burger.setAttribute('aria-controls', panel.id);
       // The height the open menu takes over the page, given back by the margin under the pill
       room = () => root.style.setProperty('--kz-header-panel', `${panel.scrollHeight}px`);
@@ -81,7 +90,7 @@
         if (open) room();
         root.classList.toggle('is-open', open);
         burger.setAttribute('aria-expanded', String(open));
-        burger.setAttribute('aria-label', open ? 'Close the menu' : 'Menu');
+        burger.setAttribute('aria-label', open ? close : menu);
       };
       burger.addEventListener('click', () => set(!root.classList.contains('is-open')), { signal });
       panel.addEventListener('click', (event) => event.target.closest('a') && set(false), { signal });

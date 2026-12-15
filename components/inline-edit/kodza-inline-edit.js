@@ -3,8 +3,15 @@
 // Turns the real input or textarea into text you click to edit: a mirror of the value sizes the
 // box, a click puts the caret under the pointer, Enter saves (a check draws itself), Escape rolls
 // the old text back in. Tab and clicking away save too. The timings are the constants below.
+// The words are below; each can be set per field with data-text-<name> (data-text-empty="…"),
+// {name} and {value} are filled in. data-error on the field still sets the message for a wrong value.
 (() => {
   const SELECTOR = '.kodza-inline-edit';
+  const WORDS = {
+    edit: 'Edit {name}, {value}', // the label a screen reader gives the text button
+    empty: 'empty', // the {value} of an empty field
+    text: 'text', // the {name} of a field nothing names
+  };
   const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const DRAW = 450; // ms, the outline drawing itself around the field once you are in
   const ERASE = 350; // ms, and wiping off to the right when you leave
@@ -26,6 +33,7 @@
     return pace >= 0 ? pace : 1;
   };
   let uid = 0;
+  const format = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
 
   // One instance, with its own state: two copies on a page never interfere. Everything it
   // starts is tied to `signal` (listeners get { signal }, observers and timers stop on its
@@ -35,6 +43,7 @@
     const still = reduceMotion || !pace; // the still path: no motion asked, by the visitor or the site
     const field = root.querySelector('.kodza-inline-edit__native');
     if (!field) return;
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const label = root.querySelector('.kodza-inline-edit__label');
     const prefix = root.querySelector('.kodza-inline-edit__prefix');
     const note = root.querySelector('.kodza-inline-edit__note');
@@ -92,7 +101,7 @@
       || (field.getAttribute('aria-labelledby') && document.getElementById(field.getAttribute('aria-labelledby'))?.textContent.trim())
       || field.labels?.[0]?.textContent.trim()
       || field.name
-      || 'text';
+      || word('text');
 
     // The mirror: the value (or the placeholder) as plain text, which gives the box its size
     const sync = () => {
@@ -101,7 +110,7 @@
       // A last empty line still counts in a textarea
       text.textContent = multiline && value.endsWith('\n') ? `${shown}​` : shown;
       root.classList.toggle('is-empty', !value);
-      view.setAttribute('aria-label', `Edit ${name()}, ${value || 'empty'}`);
+      view.setAttribute('aria-label', format(word('edit'), { name: name(), value: value || word('empty') }));
       const off = field.disabled || field.readOnly;
       view.disabled = off;
       root.classList.toggle('is-disabled', off);

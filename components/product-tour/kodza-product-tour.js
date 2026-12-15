@@ -5,8 +5,15 @@
 // (below, above, or to the side, kept on screen) and slides the words the way you go.
 // Next / Back / Skip, the arrow keys and Escape. Fires "kodza:tour" with { step } and
 // "kodza:tour-end" with { completed }. root.kodzaTour(index) starts it from code.
+// The words are below; each can be set per tour with data-text-<name> (data-text-skip="Passer").
 (() => {
   const SELECTOR = '.kodza-tour';
+  const WORDS = {
+    back: 'Back',
+    next: 'Next',
+    done: 'Done', // Next, on the last step
+    skip: 'Skip',
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -21,6 +28,7 @@
   // One instance. Everything it starts is tied to `signal`, so kodza:destroy stops it all
   function mount(root, signal) {
     const pace = paceOf(root);
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const still = reduceMotion || !pace; // the still path: no motion asked, by the visitor or the site
     const start = root.querySelector('.kodza-tour__start');
     const steps = [...root.querySelectorAll('.kodza-tour__steps > li')].map((li) => ({ target: li.dataset.target, title: li.dataset.title || '', text: li.textContent.trim() }));
@@ -41,16 +49,18 @@
       <div class="kodza-tour__words" aria-live="polite"></div>
       <div class="kodza-tour__foot">
         <span class="kodza-tour__dots" aria-hidden="true">${steps.map(() => '<span></span>').join('')}</span>
-        <button class="kodza-tour__back" type="button">Back</button>
-        <button class="kodza-tour__next" type="button">Next</button>
+        <button class="kodza-tour__back" type="button"></button>
+        <button class="kodza-tour__next" type="button"></button>
       </div>
-      <button class="kodza-tour__skip" type="button">Skip</button>`;
+      <button class="kodza-tour__skip" type="button"></button>`;
     root.append(blocker, spot, card);
     const count = card.querySelector('.kodza-tour__count');
     const words = card.querySelector('.kodza-tour__words');
     const dots = [...card.querySelectorAll('.kodza-tour__dots span')];
     const back = card.querySelector('.kodza-tour__back');
     const next = card.querySelector('.kodza-tour__next');
+    back.textContent = word('back');
+    card.querySelector('.kodza-tour__skip').textContent = word('skip');
 
     let current = -1;
     let from = null;
@@ -124,7 +134,7 @@
       count.textContent = `${pad2(index + 1)} / ${pad2(steps.length)}`;
       dots.forEach((dot, i) => dot.classList.toggle('is-on', i === index));
       back.hidden = index === 0;
-      next.textContent = index === steps.length - 1 ? 'Done' : 'Next';
+      next.textContent = word(index === steps.length - 1 ? 'done' : 'next');
       // The tour shows once the first step is written and in place, never empty or elsewhere
       place(target, true);
       root.classList.add('is-on');

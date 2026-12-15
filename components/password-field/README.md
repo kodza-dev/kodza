@@ -12,7 +12,7 @@ A password field with an eye that crosses itself out, a meter that fills as it g
 | --- | ---: | --- |
 | [`kodza-password-field.html`](kodza-password-field.html) | 1.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-password-field.css`](kodza-password-field.css) | 16.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-password-field.js`](kodza-password-field.js) | 8.4 KB | The script. One copy per page runs every instance. |
+| [`kodza-password-field.js`](kodza-password-field.js) | 9.4 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -58,7 +58,7 @@ CSS variables, set on `.kodza-password` itself:
 | `--kz-pass-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 | `--kz-pass-width` | `var(--kz-field-width, 420px)` |  |
 
-- Attributes: `data-rule` (e.g. `length`, `digit`, `symbol`)
+- Attributes: `data-rule` (e.g. `length`, `digit`, `symbol`), `data-text-empty`, `data-text-show`
 - Events: `kodza:strength`, bubbling from the root
 
 ## Dark mode

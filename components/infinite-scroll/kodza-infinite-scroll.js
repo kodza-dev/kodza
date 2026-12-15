@@ -4,8 +4,13 @@
 // or from root.kodzaLoad, an async function returning <li> elements, empty when there is no
 // more). After data-auto automatic loads, the "Load more" button takes over. The count rolls,
 // and the end of the list says so. Fires "kodza:loaded" with { shown } on the section.
+// The words are below; each can be set per list with data-text-<name> (data-text-loading="…").
+// The button's own words ("Load more") are the ones in its markup.
 (() => {
   const SELECTOR = '.kodza-feed';
+  const WORDS = {
+    loading: 'Loading', // the button while the next posts come
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -45,6 +50,8 @@
     const total = root.querySelector('.kodza-feed__total');
     if (!list) return;
     const pace = paceOf(root);
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
+    const loadingWord = word('loading');
     const batch = Number(root.dataset.batch) || 3;
     const delay = Number(root.dataset.delay) || 0;
     let autoLeft = root.dataset.auto !== undefined ? Number(root.dataset.auto) : 2;
@@ -77,7 +84,7 @@
       root.setAttribute('aria-busy', 'true');
       if (button) {
         button.disabled = true;
-        roll(label, 'Loading', pace);
+        roll(label, loadingWord, pace);
       }
       const ghosts = Array.from({ length: root.kodzaLoad ? batch : Math.min(batch, pending.length) }, ghost);
       list.append(...ghosts);

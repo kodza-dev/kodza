@@ -12,7 +12,7 @@ Real range inputs on a drawn track: a value bubble pops out of the handle, ticks
 | --- | ---: | --- |
 | [`kodza-range-slider.html`](kodza-range-slider.html) | 0.9 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-range-slider.css`](kodza-range-slider.css) | 12.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-range-slider.js`](kodza-range-slider.js) | 7.9 KB | The script. One copy per page runs every instance. |
+| [`kodza-range-slider.js`](kodza-range-slider.js) | 8.0 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -57,7 +57,7 @@ CSS variables, set on `.kodza-range` itself:
 | `--kz-range-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 | `--kz-range-width` | `var(--kz-field-width, 420px)` |  |
 
-- Attributes: `data-prefix` (e.g. `€`), `data-suffix`, `data-ticks`
+- Attributes: `data-locale`, `data-prefix` (e.g. `€`), `data-suffix`, `data-ticks`
 
 ## Dark mode
 

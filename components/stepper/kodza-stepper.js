@@ -5,8 +5,19 @@
 // you are heading to. After the last step, Next shows the .kodza-stepper__done panel and
 // becomes "Start over", its label rolling to the new word. Fires "kodza:step" with { step }
 // (0-based; steps.length means done).
+// The words are below; each can be set per stepper with data-text-<name> (data-text-last="…"),
+// {n}, {total} and {label} are filled in. data-last and data-again on the button still work.
 (() => {
   const SELECTOR = '.kodza-stepper';
+  const WORDS = {
+    last: 'Finish', // the button, on the last step
+    again: 'Start over', // the button, once everything is done
+    step: 'Step {n}', // a step with no label of its own
+    dot: '{label}, step {n} of {total}', // each dot of the line, as a screen reader reads it
+    dotDone: '{label}, step {n} of {total}, done',
+    dotCurrent: '{label}, step {n} of {total}, current',
+  };
+  const format = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -26,7 +37,12 @@
     const next = root.querySelector('.kodza-stepper__next');
     if (!steps.length || !next) return;
     const all = [...panels, done].filter(Boolean);
-    const labels = { next: next.textContent.trim(), last: next.dataset.last || 'Finish', again: next.dataset.again || 'Start over' };
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
+    const labels = {
+      next: next.textContent.trim(),
+      last: root.dataset.textLast || next.dataset.last || WORDS.last,
+      again: root.dataset.textAgain || next.dataset.again || WORDS.again,
+    };
     const style = getComputedStyle(root);
     const duration = (parseFloat(style.getPropertyValue('--kz-stepper-duration')) * 1000 || 600) * pace;
     const ease = style.getPropertyValue('--kz-stepper-ease').trim() || 'ease';
@@ -35,15 +51,15 @@
     // The label sits in a little window, and the button is as wide as its longest label
     const roll = document.createElement('span');
     roll.className = 'kodza-stepper__roll';
-    const word = document.createElement('span');
-    word.textContent = labels.next;
-    roll.append(word);
+    const shown = document.createElement('span');
+    shown.textContent = labels.next;
+    roll.append(shown);
     next.replaceChildren(roll);
     next.style.minWidth = `${Math.max(...[labels.next, labels.last, labels.again].map((text) => {
-      word.textContent = text;
+      shown.textContent = text;
       return next.offsetWidth;
     }))}px`;
-    word.textContent = labels.next;
+    shown.textContent = labels.next;
 
     const setLabel = (text) => {
       const prev = roll.lastElementChild;
@@ -67,9 +83,9 @@
         step.classList.toggle('is-done', i < target);
         step.classList.toggle('is-current', i === target);
         const dot = step.querySelector('.kodza-stepper__dot');
-        const label = step.querySelector('.kodza-stepper__label')?.textContent.trim() || `Step ${i + 1}`;
+        const label = step.querySelector('.kodza-stepper__label')?.textContent.trim() || format(word('step'), { n: i + 1 });
         dot.disabled = i >= target;
-        dot.setAttribute('aria-label', `${label}, step ${i + 1} of ${steps.length}${i < target ? ', done' : i === target ? ', current' : ''}`);
+        dot.setAttribute('aria-label', format(word(i < target ? 'dotDone' : i === target ? 'dotCurrent' : 'dot'), { label, n: i + 1, total: steps.length }));
         if (i === target) step.setAttribute('aria-current', 'step');
         else step.removeAttribute('aria-current');
       });

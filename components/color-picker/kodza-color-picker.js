@@ -4,8 +4,21 @@
 // "input" while you drag and "change" when you let go). The square sets saturation and
 // brightness (drag, or arrows: Shift for bigger steps), the slider sets the hue, the hex field
 // takes any #rgb or #rrggbb. Presets come from data-presets (comma-separated hex codes).
+// The words are below; each can be set per field with data-text-<name> (data-text-hue="…"),
+// {label}, {s} and {b} are filled in.
 (() => {
   const SELECTOR = '.kodza-color';
+  const WORDS = {
+    pick: 'Pick a colour', // the name of the panel
+    pickNamed: '{label}: pick a colour', // and of the panel of a field that has a label
+    area: 'Saturation and brightness', // the square
+    value: 'Saturation {s}%, brightness {b}%', // what the square reads out
+    hue: 'Hue', // the slider
+    hex: 'Hex code', // the field you type a code in
+    eyedropper: 'Pick a colour from the screen',
+    copy: 'Copy the hex code',
+    copied: 'Copied', // the label of the copy button for a moment after it worked
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -41,6 +54,7 @@
   const copy = '<svg class="kodza-color__idle" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.8c0-.7-.6-1.3-1.3-1.3H3.8c-.7 0-1.3.6-1.3 1.3v5.4c0 .7.6 1.3 1.3 1.3h1.7"/></svg><svg class="kodza-color__done" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
   const dropper = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3-1.5 1.5-3-3zM9 4l3 3-6 6H3v-3z"/></svg>';
   let uid = 0;
+  const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
 
   // One instance. Everything it starts is tied to `signal`, so kodza:destroy stops it all
   function mount(root, signal) {
@@ -48,6 +62,7 @@
     const native = root.querySelector('.kodza-color__native');
     const label = root.querySelector('.kodza-color__label');
     if (!native) return;
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const id = `kodza-color-${++uid}`;
     const presets = (root.dataset.presets || '').split(',').map((s) => s.trim()).filter((s) => hexToRgb(s));
 
@@ -65,14 +80,15 @@
     const pop = document.createElement('div');
     pop.className = 'kodza-color__pop';
     pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', label ? `${label.textContent}: pick a colour` : 'Pick a colour');
+    pop.setAttribute('aria-label', label ? fill(word('pickNamed'), { label: label.textContent }) : word('pick'));
+    // The words go in through the DOM below, never into the markup
     pop.innerHTML = `
-      <div class="kodza-color__area" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Saturation and brightness"><span class="kodza-color__handle"></span></div>
-      <input class="kodza-color__hue" type="range" min="0" max="359" step="1" aria-label="Hue">
+      <div class="kodza-color__area" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100"><span class="kodza-color__handle"></span></div>
+      <input class="kodza-color__hue" type="range" min="0" max="359" step="1">
       <div class="kodza-color__row">
-        <input class="kodza-color__input" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex code">
-        ${'EyeDropper' in window ? `<button class="kodza-color__tool" type="button" data-tool="drop" aria-label="Pick a colour from the screen">${dropper}</button>` : ''}
-        <button class="kodza-color__tool" type="button" data-tool="copy" aria-label="Copy the hex code">${copy}</button>
+        <input class="kodza-color__input" type="text" maxlength="7" spellcheck="false" autocomplete="off">
+        ${'EyeDropper' in window ? `<button class="kodza-color__tool" type="button" data-tool="drop">${dropper}</button>` : ''}
+        <button class="kodza-color__tool" type="button" data-tool="copy">${copy}</button>
       </div>
       <div class="kodza-color__presets"></div>`;
     native.after(trigger, pop);
@@ -82,6 +98,11 @@
     const handle = pop.querySelector('.kodza-color__handle');
     const hue = pop.querySelector('.kodza-color__hue');
     const input = pop.querySelector('.kodza-color__input');
+    area.setAttribute('aria-label', word('area'));
+    hue.setAttribute('aria-label', word('hue'));
+    input.setAttribute('aria-label', word('hex'));
+    pop.querySelector('[data-tool="drop"]')?.setAttribute('aria-label', word('eyedropper'));
+    pop.querySelector('[data-tool="copy"]').setAttribute('aria-label', word('copy'));
     const hexText = trigger.querySelector('.kodza-color__hex');
     const presetBox = pop.querySelector('.kodza-color__presets');
     const presetButtons = (presets.length ? presets : PRESETS).map((hex) => {
@@ -108,7 +129,7 @@
       hexText.textContent = hex;
       if (!fromInput) input.value = hex;
       area.setAttribute('aria-valuenow', Math.round(hsv[2] * 100));
-      area.setAttribute('aria-valuetext', `Saturation ${Math.round(hsv[1] * 100)}%, brightness ${Math.round(hsv[2] * 100)}%`);
+      area.setAttribute('aria-valuetext', fill(word('value'), { s: Math.round(hsv[1] * 100), b: Math.round(hsv[2] * 100) }));
       presetButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.hex === hex)));
       return hex;
     };
@@ -208,10 +229,10 @@
       try {
         await navigator.clipboard.writeText(rgbToHex(hsvToRgb(hsv)));
         button.classList.add('is-done');
-        button.setAttribute('aria-label', 'Copied');
+        button.setAttribute('aria-label', word('copied'));
         setTimeout(() => {
           button.classList.remove('is-done');
-          button.setAttribute('aria-label', 'Copy the hex code');
+          button.setAttribute('aria-label', word('copy'));
         }, 1400);
       } catch {
         input.select();

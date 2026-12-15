@@ -6,8 +6,15 @@
 // (__end), "Live now" makes way for the replay link and the ticket button folds away. Change a
 // datetime and it follows. The entrance is Hero Split's, played once the section is in view, its
 // picture decoded and the fonts in; "kodza:replay" plays it again.
+// The words are below; each can be set per section with data-text-<name> (data-text-left="…"),
+// {days}, {hours} and {minutes} are filled in.
 (() => {
   const SELECTOR = '.kodza-hero-event';
+  const WORDS = {
+    left: '{days} days, {hours} hours, {minutes} minutes left', // what a screen reader hears
+    lessThanMinute: 'Less than a minute left', // and in the last minute
+  };
+  const format = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -31,6 +38,7 @@
     const pace = paceOf(root);
     const still = reduceMotion || !pace; // the count keeps real time: only the motion follows the pace
     const q = (s) => root.querySelector(s);
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const start = q('.kodza-hero-event__start');
     const end = q('.kodza-hero-event__end');
     const status = q('.kodza-hero-event__status');
@@ -177,8 +185,8 @@
       if (begins > Date.now()) {
         turn('count', moving);
         const sentence = parts.days + parts.hours + parts.minutes
-          ? `${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes left`
-          : 'Less than a minute left';
+          ? format(word('left'), parts)
+          : word('lessThanMinute');
         if (sentence !== said) sr.textContent = said = sentence;
         return schedule();
       }

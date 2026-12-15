@@ -5,8 +5,13 @@
 // root.kodzaToast({ text, type: "success" | "error" | "info" | "loading", action, onAction,
 // duration, then, promise }) returns a function that closes it. data-toast on a button does the
 // same, with data-type, data-action and data-then (a loading toast's text once done).
+// The words are below; each can be set per deck with data-text-<name> (data-text-dismiss="…").
 (() => {
   const SELECTOR = '.kodza-toast';
+  const WORDS = {
+    dismiss: 'Dismiss', // what a screen reader calls the close button
+    failed: 'That did not work.', // a loading toast that fails without saying why
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -28,6 +33,7 @@
   function mount(root, signal) {
     const pace = paceOf(root);
     const still = reduceMotion || !pace; // the still path: no motion asked, by the visitor or the site
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const stack = root.querySelector('.kodza-toast__stack');
     if (!stack) return;
     stack.setAttribute('aria-live', 'polite');
@@ -114,7 +120,7 @@
         end.append(button);
       }
       const close = Object.assign(document.createElement('button'), { type: 'button', className: 'kodza-toast__close', innerHTML: cross });
-      close.setAttribute('aria-label', 'Dismiss');
+      close.setAttribute('aria-label', word('dismiss'));
       close.addEventListener('click', () => dismiss(item), { signal });
       end.append(close);
 
@@ -140,7 +146,7 @@
       };
       if (type === 'loading') {
         const work = promise || new Promise((resolve) => setTimeout(resolve, 1800));
-        Promise.resolve(work).then(() => finish(true, then), (error) => finish(false, error?.message || 'That did not work.'));
+        Promise.resolve(work).then(() => finish(true, then), (error) => finish(false, error?.message || word('failed')));
       }
 
       // Swipe to the right to dismiss

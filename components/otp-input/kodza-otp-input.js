@@ -4,8 +4,15 @@
 // cell (the new one rising), marks the cell waiting for the next one, and plays the "done"
 // state once the code is complete. Fires "kodza:complete" with { code }. The resend button
 // counts down from data-resend seconds (30) before it can be used, and fires "kodza:resend".
+// The words are below; each can be set per field with data-text-<name> (data-text-resend="…"),
+// {n} is the seconds left. data-done still sets the line under the cells.
 (() => {
   const SELECTOR = '.kodza-otp';
+  const WORDS = {
+    done: 'Code accepted. Welcome back.', // under the cells, once the code is complete
+    resend: 'Resend code', // the resend button, once it can be used
+    wait: 'Resend in {n}s', // the resend button, while it counts down
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -24,7 +31,8 @@
     const resend = root.querySelector('.kodza-otp__resend');
     const count = root.querySelector('.kodza-otp__count');
     if (!input || !box) return;
-    const length = Number(root.dataset.length) || Number(input.maxLength) || 6;
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
+    const length =Number(root.dataset.length) || Number(input.maxLength) || 6;
     input.maxLength = length;
 
     const cells = Array.from({ length }, (_, i) => {
@@ -54,7 +62,7 @@
       const complete = value.length === length;
       if (complete && !root.classList.contains('is-done')) {
         root.classList.add('is-done');
-        if (done) done.textContent = root.dataset.done || 'Code accepted. Welcome back.';
+        if (done) done.textContent = root.dataset.textDone || root.dataset.done || WORDS.done;
         root.dispatchEvent(new CustomEvent('kodza:complete', { detail: { code: value }, bubbles: true }));
       } else if (!complete) {
         root.classList.remove('is-done');
@@ -89,7 +97,7 @@
       if (left <= 0) {
         clearInterval(timer);
         resend.disabled = false;
-        resend.replaceChildren('Resend code');
+        resend.replaceChildren(word('resend'));
         return;
       }
       roll(left);
@@ -101,7 +109,9 @@
       if (count) {
         count.replaceChildren();
         roll(left);
-        resend.replaceChildren('Resend in ', count, 's');
+        // The seconds roll inside the sentence: the words before and after {n} stay as text
+        const [before, after = ''] = word('wait').split('{n}');
+        resend.replaceChildren(before, count, after);
       }
       clearInterval(timer);
       timer = setInterval(tick, 1000);

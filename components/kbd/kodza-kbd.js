@@ -3,8 +3,14 @@
 // Shows Mod as ⌘ on a Mac and Ctrl elsewhere, sinks the keys the user is really pressing, and
 // lights up a shortcut line when its whole combo is down. It only watches: nothing is
 // prevented, the page keeps its own shortcuts.
+// The words are below; each can be set per key with data-text-<name> (data-text-control="…").
 (() => {
   const SELECTOR = '.kodza-kbd';
+  const WORDS = {
+    command: 'Command', // what a screen reader calls the Mod key on a Mac
+    control: 'Control', // and elsewhere
+    ctrl: 'Ctrl', // what the Mod key shows elsewhere
+  };
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   // What a key event means for data-key ("Mod" is Command on a Mac, Control elsewhere)
@@ -54,9 +60,10 @@
 
   // One instance. Everything it starts is tied to `signal`, so kodza:destroy stops it all
   function mount(key, signal) {
+    const word = (name) => key.dataset[`text${name[0].toUpperCase()}${name.slice(1)}`] || WORDS[name];
     if (key.dataset.key === 'Mod') {
-      key.textContent = mac ? '⌘' : 'Ctrl';
-      key.setAttribute('aria-label', mac ? 'Command' : 'Control');
+      key.textContent = mac ? '⌘' : word('ctrl');
+      key.setAttribute('aria-label', word(mac ? 'command' : 'control'));
     }
     keys.add(key);
     if (!watch) start();

@@ -2,8 +2,15 @@
 // Kodza — Image Gallery
 // Each [data-kodza-gallery] gets its own viewer. Open: the thumbnail grows into place.
 // Navigate: a curtain wipe. Close: the image flies back to its thumbnail.
+// The words are below; each can be set per gallery with data-text-<name> (data-text-close="Fermer").
 (() => {
   const SELECTOR = '[data-kodza-gallery]';
+  const WORDS = {
+    viewer: 'Image viewer', // the name of the open viewer, for a screen reader
+    close: 'Close',
+    prev: 'Previous image',
+    next: 'Next image',
+  };
   // The page behind stays put while it is open: a wheel or a swipe only scrolls what can
   // scroll inside, under the pointer. Listening only while open costs nothing the rest of the time.
   const holdPage = (layer, signal) => {
@@ -57,6 +64,7 @@
   // One instance. Everything it starts is tied to `signal`, so kodza:destroy stops it all
   function mount(root, signal) {
     const pace = paceOf(root);
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const items = [...root.querySelectorAll('.kodza-gallery__item')].map((figure) => {
       const img = figure.querySelector('.kodza-gallery__img');
       return {
@@ -73,22 +81,26 @@
     const viewer = document.createElement('dialog');
     viewer.className = 'kodza-gallery__viewer';
     holdPage(viewer, signal);
-    viewer.setAttribute('aria-label', 'Image viewer');
+    viewer.setAttribute('aria-label', word('viewer'));
     viewer.innerHTML = `
       <div class="kodza-gallery__backdrop"></div>
       <div class="kodza-gallery__stage"></div>
       <div class="kodza-gallery__bar">
         <span class="kodza-gallery__count"><b>01</b> / ${pad(items.length)}</span>
-        <button class="kodza-gallery__close" type="button">Close ${ICONS.close}</button>
+        <button class="kodza-gallery__close" type="button">${ICONS.close}</button>
       </div>
       <div class="kodza-gallery__info" aria-live="polite">
         <p class="kodza-gallery__info-title kodza-gallery__line"><span></span></p>
         <p class="kodza-gallery__info-meta kodza-gallery__line"><span></span></p>
       </div>
       <div class="kodza-gallery__nav">
-        <button type="button" data-dir="-1" aria-label="Previous image">${ICONS.prev}</button>
-        <button type="button" data-dir="1" aria-label="Next image">${ICONS.next}</button>
+        <button type="button" data-dir="-1">${ICONS.prev}</button>
+        <button type="button" data-dir="1">${ICONS.next}</button>
       </div>`;
+    // The words go in as text, so a word with a quote or a bracket cannot break the markup
+    viewer.querySelector('.kodza-gallery__close').prepend(word('close'));
+    viewer.querySelector('[data-dir="-1"]').setAttribute('aria-label', word('prev'));
+    viewer.querySelector('[data-dir="1"]').setAttribute('aria-label', word('next'));
     root.append(viewer);
 
     const $ = (sel) => viewer.querySelector(sel);

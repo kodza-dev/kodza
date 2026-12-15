@@ -4,8 +4,20 @@
 // root.kodzaSearch(query), an async function returning [{ label, meta }]), filters them by
 // letters in order, underlines the matches, groups them by meta, and lets the arrows, Enter and
 // Escape drive. "/" focuses the first search of the page. Fires "kodza:search" with { value }.
+// The words are below; each can be set per field with data-text-<name> (data-text-empty="…"),
+// {count} is filled in.
 (() => {
   const SELECTOR = '.kodza-search';
+  const WORDS = {
+    clear: 'Clear the search', // the label of the clear button
+    suggestions: 'Suggestions', // the label of the list
+    empty: 'Nothing found. Not even a bug.', // the list, when nothing matches
+    one: '{count} suggestion', // said to screen readers, for one result
+    many: '{count} suggestions', // and for more
+    none: 'No suggestions',
+  };
+  // A word with its {values} filled in
+  const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -37,6 +49,7 @@
     const box = root.querySelector('.kodza-search__box');
     const datalist = root.querySelector('.kodza-search__options');
     if (!input || !box) return;
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     const id = `kodza-search-${++uid}`;
     const local = datalist ? [...datalist.options].map((option) => ({ label: option.value, meta: option.label || '' })) : [];
     // The custom list replaces the browser's own
@@ -46,7 +59,7 @@
     clear.type = 'button';
     clear.className = 'kodza-search__clear';
     clear.tabIndex = -1;
-    clear.setAttribute('aria-label', 'Clear the search');
+    clear.setAttribute('aria-label', word('clear'));
     clear.innerHTML = cross;
     box.append(clear);
 
@@ -56,7 +69,7 @@
     list.className = 'kodza-search__list';
     list.id = `${id}-list`;
     list.setAttribute('role', 'listbox');
-    list.setAttribute('aria-label', 'Suggestions');
+    list.setAttribute('aria-label', word('suggestions'));
     // A list that scrolls is reachable with Tab in Chrome: here the arrows drive it, from the field
     list.tabIndex = -1;
     panel.append(list);
@@ -139,11 +152,11 @@
         });
       });
       if (!results.length) {
-        const empty = Object.assign(document.createElement('li'), { className: 'kodza-search__empty', textContent: 'Nothing found. Not even a bug.' });
+        const empty = Object.assign(document.createElement('li'), { className: 'kodza-search__empty', textContent: word('empty') });
         empty.setAttribute('role', 'presentation');
         list.append(empty);
       }
-      live.textContent = results.length ? `${results.length} suggestion${results.length > 1 ? 's' : ''}` : 'No suggestions';
+      live.textContent = results.length ? fill(word(results.length > 1 ? 'many' : 'one'), { count: results.length }) : word('none');
       light(query ? items[0] || null : null, false);
       if (!reduceMotion && pace && root.classList.contains('is-open')) {
         resize?.cancel();

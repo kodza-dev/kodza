@@ -3,9 +3,14 @@
 // Copies the command (or the text in data-kodza-copy="…"), confirms it on screen and
 // to screen readers, then resets. Falls back to a hidden textarea where the
 // Clipboard API is not available (older browsers, pages served over http).
+// The words are below; each can be set per button with data-text-<name> (data-text-copied="…").
 (() => {
   const SELECTOR = '[data-kodza-copy]';
   const RESET_AFTER = 1800;
+  const WORDS = {
+    copied: 'Copied to clipboard', // said to screen readers once the text is copied
+    failed: 'Copy failed, select the text instead', // and when it could not be
+  };
 
   async function writeText(text) {
     try {
@@ -30,6 +35,7 @@
     const button = root.querySelector('.kodza-copy__button');
     const status = root.querySelector('.kodza-copy__status');
     if (!button) return;
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     let timer;
 
     button.addEventListener('click', async () => {
@@ -38,7 +44,7 @@
       if (signal.aborted) return;
       clearTimeout(timer);
       root.classList.toggle('is-copied', ok);
-      if (status) status.textContent = ok ? 'Copied to clipboard' : 'Copy failed, select the text instead';
+      if (status) status.textContent = word(ok ? 'copied' : 'failed');
       timer = setTimeout(() => {
         root.classList.remove('is-copied');
         if (status) status.textContent = '';

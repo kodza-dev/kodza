@@ -2,7 +2,8 @@
 // Kodza — Stat Card
 // Draws the curve from data-points at the chart's real size (and again when it resizes),
 // rolls the figure and draws the curve when the card comes into view, and moves a guide with
-// the value of the nearest day under the pointer. "kodza:replay" plays it again.
+// the value of the nearest day under the pointer. "kodza:replay" plays it again. Figures are
+// written in the page language (or data-locale on the card: "fr-FR" gives 12 400).
 (() => {
   const SELECTOR = '.kodza-stat';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,7 +36,8 @@
     const value = root.querySelector('.kodza-stat__value');
     const data = (root.dataset.points || '').split(',').map(Number).filter((n) => !Number.isNaN(n));
     const labels = (root.dataset.labels || '').split(',');
-    const format = (n) => n.toLocaleString('en-US');
+    const locale = root.dataset.locale || root.closest('[lang]')?.lang || 'en-US';
+    const format = (n) => n.toLocaleString(locale);
     if (!svg || data.length < 2) return;
     const pace = paceOf(root);
     const still = reduceMotion || !pace; // the still path: no motion asked, by the visitor or the site

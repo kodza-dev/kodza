@@ -4,8 +4,13 @@
 // on "Choose" (then the same button saves them), keeps the choice, fires "kodza:consent" with
 // { necessary, analytics, … } on the card and slides it away. Elements with data-kodza-cookies
 // (or data-kodza-cookies="<key>") bring it back with the stored choices ticked.
+// The words are below; each can be set per card with data-text-<name> (data-text-choose="…").
 (() => {
   const SELECTOR = '.kodza-cookies';
+  const WORDS = {
+    choose: 'Choose', // the button that unfolds the categories
+    save: 'Save', // the same button once they are unfolded
+  };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -36,6 +41,9 @@
     const switches = [...root.querySelectorAll('.kodza-cookies__switch')];
     const more = root.querySelector('.kodza-cookies__more');
     const words = root.querySelector('.kodza-cookies__more-words');
+    const word = (name) => root.dataset[`text${name[0].toUpperCase()}${name.slice(1)}`] || WORDS[name];
+    // The button starts on its word, set before the card is ever shown
+    if (words?.lastElementChild) words.lastElementChild.textContent = word('choose');
     root.querySelectorAll('.kodza-cookies__row').forEach((row, i) => row.style.setProperty('--i', i));
 
     const roll = (text) => {
@@ -57,7 +65,7 @@
       root.hidden = false;
       root.classList.remove('is-leaving', 'is-open');
       more?.setAttribute('aria-expanded', 'false');
-      roll('Choose');
+      roll(word('choose'));
       requestAnimationFrame(() => requestAnimationFrame(() => !signal.aborted && root.classList.add('is-shown')));
     };
 
@@ -77,14 +85,14 @@
       }
       root.classList.add('is-open');
       more.setAttribute('aria-expanded', 'true');
-      roll('Save');
+      roll(word('save'));
     }, { signal });
     // Escape folds the categories back; a focus left on a switch that hides goes to the button
     root.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !root.classList.contains('is-open')) return;
       root.classList.remove('is-open');
       more?.setAttribute('aria-expanded', 'false');
-      roll('Choose');
+      roll(word('choose'));
       if (event.target.closest('.kodza-cookies__details')) more?.focus({ preventScroll: true });
     }, { signal });
     // data-kodza-cookies opens every card, data-kodza-cookies="<key>" only the one with that key

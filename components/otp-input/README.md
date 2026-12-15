@@ -12,7 +12,7 @@ A one-time code field: one real input drawn as cells. Digits rise into place, pa
 | --- | ---: | --- |
 | [`kodza-otp-input.html`](kodza-otp-input.html) | 0.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-otp-input.css`](kodza-otp-input.css) | 12.2 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-otp-input.js`](kodza-otp-input.js) | 9.2 KB | The script. One copy per page runs every instance. |
+| [`kodza-otp-input.js`](kodza-otp-input.js) | 9.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -59,7 +59,7 @@ CSS variables, set on `.kodza-otp` itself:
 | `--kz-otp-radius` | `calc(12px * var(--kz-radius-scale, 1))` |  |
 | `--kz-otp-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 
-- Attributes: `data-done`, `data-length` (e.g. `6`), `data-resend`
+- Attributes: `data-done`, `data-length` (e.g. `6`), `data-resend`, `data-text-done`
 - Events: `kodza:complete`, `kodza:resend`, bubbling from the root
 
 ## Dark mode

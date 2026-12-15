@@ -5,8 +5,15 @@
 // others glide to their new place. The first crumb and the last two stay. root.kodzaFold()
 // folds it back (after a client-side navigation, or to replay): the crumbs leave in reverse
 // order, then the trail closes up around the "…".
+// The words are below; each can be set per trail with data-text-<name> (data-text-hidden="…"),
+// {n} is filled in.
 (() => {
   const SELECTOR = '.kodza-breadcrumbs';
+  const WORDS = {
+    hidden: 'Show {n} hidden levels', // the label of the "…" button
+    hiddenOne: 'Show 1 hidden level', // and when only one is folded
+  };
+  const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -21,6 +28,7 @@
     const still = reduceMotion || !pace; // the still path: no motion asked, by the visitor or the site
     const list = root.querySelector('.kodza-breadcrumbs__list');
     const items = list ? [...list.children] : [];
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     root.classList.add('is-ready');
     if (items.length < 4) return;
 
@@ -35,7 +43,7 @@
     more.className = 'kodza-breadcrumbs__item kodza-breadcrumbs__more';
     button.type = 'button';
     button.textContent = '…';
-    button.setAttribute('aria-label', `Show ${folded.length} hidden levels`);
+    button.setAttribute('aria-label', fill(word(folded.length === 1 ? 'hiddenOne' : 'hidden'), { n: folded.length }));
     more.append(button);
     items[0].after(more);
 

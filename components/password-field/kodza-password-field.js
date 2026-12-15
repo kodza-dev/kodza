@@ -3,6 +3,7 @@
 // Shows or hides the password (keeping the caret where it was), scores it as you type (length,
 // mixed case, digits, symbols), fills the meter, rolls the verdict and ticks the rules.
 // The verdict is also read out to screen readers. Fires "kodza:strength" with { score } (0–4).
+// The words are below; each can be set per field with data-text-<name> (data-text-weak="…").
 (() => {
   const SELECTOR = '.kodza-password';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,7 +13,16 @@
     const pace = parseFloat(getComputedStyle(el).getPropertyValue('--kz-motion-scale'));
     return pace >= 0 ? pace : 1;
   };
-  const WORDS = ['Type something', 'Too easy', 'Getting there', 'Solid', 'Very solid'];
+  const WORDS = {
+    empty: 'Type something', // the verdict, with nothing typed (the markup's own wording stands unless this is set)
+    weak: 'Too easy', // and as the score rises
+    fair: 'Getting there',
+    good: 'Solid',
+    strong: 'Very solid',
+    hide: 'Hide the password', // the label of the eye button, while the password shows
+    show: 'Show the password', // and while it is hidden
+  };
+  const LEVELS = ['empty', 'weak', 'fair', 'good', 'strong']; // the words, by score
   const RULES = {
     length: (value) => value.length >= 8,
     digit: (value) => /\d/.test(value),
@@ -37,23 +47,29 @@
     const input = root.querySelector('.kodza-password__input');
     const toggle = root.querySelector('.kodza-password__toggle');
     const bars = [...root.querySelectorAll('.kodza-password__meter span')];
-    const word = root.querySelector('.kodza-password__word');
+    const verdict = root.querySelector('.kodza-password__word');
     const status = root.querySelector('.kodza-password__status');
     const rules = [...root.querySelectorAll('.kodza-password__rule')];
     if (!input) return;
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     if (status) {
       status.id = `kodza-password-${++uid}`;
       status.setAttribute('aria-live', 'polite');
       input.setAttribute('aria-describedby', status.id);
     }
-    if (word) word.replaceChildren(Object.assign(document.createElement('span'), { textContent: word.textContent.trim() }));
+    // The eye button ships its label in the markup; the page can set it here instead
+    if (toggle && root.dataset.textShow) toggle.setAttribute('aria-label', root.dataset.textShow);
+    const initial = verdict?.textContent.trim();
+    if (verdict) verdict.replaceChildren(Object.assign(document.createElement('span'), { textContent: initial }));
+    // With nothing typed, the verdict is the one the markup ships, unless the page sets data-text-empty
+    const said = (points) => (points || root.dataset.textEmpty || !initial ? word(LEVELS[points]) : initial);
 
     // The verdict rolls up when it gets better, down when it gets worse
     const roll = (text, dir) => {
-      const prev = word.lastElementChild;
+      const prev = verdict.lastElementChild;
       if (prev.textContent === text) return;
       const span = Object.assign(document.createElement('span'), { textContent: text });
-      word.append(span);
+      verdict.append(span);
       if (reduceMotion || !pace) return prev.remove();
       const timing = { duration: 400 * pace, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
       prev.animate([{ transform: 'none' }, { transform: `translateY(${dir * -110}%)` }], { ...timing, fill: 'forwards' }).finished.then(() => prev.remove());
@@ -70,7 +86,7 @@
         bar.style.setProperty('--d', `${Math.max(0, delay) * 60 * pace}ms`);
         bar.classList.toggle('is-on', i < points);
       });
-      if (word) roll(WORDS[points], points >= last ? 1 : -1);
+      if (verdict) roll(said(points), points >= last ? 1 : -1);
       rules.forEach((rule) => rule.classList.toggle('is-met', !!RULES[rule.dataset.rule]?.(value)));
       if (points !== last) root.dispatchEvent(new CustomEvent('kodza:strength', { detail: { score: points }, bubbles: true }));
       last = points;
@@ -82,7 +98,7 @@
       const { selectionStart, selectionEnd } = input;
       input.type = show ? 'text' : 'password';
       toggle.setAttribute('aria-pressed', String(show));
-      toggle.setAttribute('aria-label', show ? 'Hide the password' : 'Show the password');
+      toggle.setAttribute('aria-label', word(show ? 'hide' : 'show'));
       input.focus();
       try {
         input.setSelectionRange(selectionStart, selectionEnd);

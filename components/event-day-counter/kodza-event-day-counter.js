@@ -3,8 +3,16 @@
 // Ticks on the second towards data-date, rolls down every digit that changes, and switches to
 // data-done at zero. Change data-date and it follows. Screen readers get "3 days, 4 hours,
 // 12 minutes left" (updated once a minute, not every second).
+// The words are below; each can be set per countdown with data-text-<name> (data-text-left="…"),
+// {days}, {hours} and {minutes} are filled in.
 (() => {
   const SELECTOR = '.kodza-countdown';
+  const WORDS = {
+    left: '{days} days, {hours} hours, {minutes} minutes left', // what a screen reader hears
+    leftNoDays: '{hours} hours, {minutes} minutes left', // a countdown with no days
+    over: 'Time is up', // at zero, when there is no data-done
+  };
+  const format = (words, values) => words.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The site's pace, --kz-motion-scale (set on :root, read on the instance): every duration of the
   // script times it, and 0 moves nothing, like reduced motion
@@ -22,6 +30,7 @@
     const hasDays = values.some((el) => el.dataset.unit === 'days');
     const pace = paceOf(root);
     const still = reduceMotion || !pace; // the still path: no motion asked, by the visitor or the site
+    const word = (key) => root.dataset[`text${key[0].toUpperCase()}${key.slice(1)}`] || WORDS[key];
     let timer = 0;
     let said = '';
 
@@ -69,8 +78,8 @@
       });
       values.forEach((el) => show(el, String(parts[el.dataset.unit] ?? 0).padStart(2, '0'), animate));
       const sentence = over
-        ? root.dataset.done || 'Time is up'
-        : `${hasDays ? `${parts.days} days, ` : ''}${parts.hours} hours, ${parts.minutes} minutes left`;
+        ? root.dataset.done || word('over')
+        : format(word(hasDays ? 'left' : 'leftNoDays'), parts);
       if (sentence !== said) sr.textContent = said = sentence;
       // At zero, 00 lands first, then the message takes over
       if (over) {
