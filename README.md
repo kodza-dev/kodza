@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 334. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 336. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-334 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+336 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -340,11 +340,12 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Image effects</b> · 10</summary>
+<summary><b>Image effects</b> · 11</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Direction-Aware Hover](components/direction-aware-hover/) | Tiles whose caption, or a second photo, slides in from the edge the pointer comes from and leaves by the edge it goes out. The keyboard opens it from the bottom; on touch the caption sits under the photo. | [Demo](https://kodza.dev/components/direction-aware-hover/) |
+| [Distort Wall](components/distort-wall/) | A full-screen section paved with your own pictures, drawn in native WebGL as one endless wall that slides on its own. A lens follows the pointer and bends it: Bend, Prism, Wave or Off, with an amount slider. | [Demo](https://kodza.dev/components/distort-wall/) |
 | [Expanding Panels](components/expanding-panels/) | Full-height photo panels side by side: the one you hover, focus or tap widens as the others close in, its spine title slides away and rises upright with a line of text and a link. Stacked when narrow. | [Demo](https://kodza.dev/components/expanding-panels/) |
 | [Hover List Preview](components/hover-list-preview/) | Point at a row and its picture shows in one frame that follows the pointer, wiping to the next picture as you move down the list. Panel mode, keyboard and touch thumbnails included. | [Demo](https://kodza.dev/components/hover-list-preview/) |
 | [Image Hover](components/image-scale/) | Four ways for an image to answer the pointer, inside its own frame: a slow zoom, coming into focus, rounding off, or drifting with the cursor. | [Demo](https://kodza.dev/components/image-scale/) |
@@ -462,7 +463,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Hero</b> · 18</summary>
+<summary><b>Hero</b> · 19</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -475,6 +476,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Hero Expand](components/hero-expand/) | A big title with a small picture set between two words. On scroll the scene pins, the picture opens to full screen and pushes the words aside, then a caption and a button rise. Scroll back up: it rewinds. | [Demo](https://kodza.dev/components/hero-expand/) |
 | [Hero Focus](components/hero-focus/) | A title sharp over a blurred picture. On scroll the focus moves to the picture, the title blurs and leaves, a readout counts the distance, then notes point out the details. It rewinds. | [Demo](https://kodza.dev/components/hero-focus/) |
 | [Hero Open](components/hero-open/) | A hero for a place with opening hours: a status line works out, at the place's own time, if it's open ("Open now · closes 23:00", "Closes in 25 min") and rolls to the new words on the minute. | [Demo](https://kodza.dev/components/hero-open/) |
+| [Hero Orbit](components/hero-orbit/) | The title in the middle, your pictures orbiting it in 3D: they swing in front and behind, blur with distance, lean toward the pointer and spin faster as you scroll. The title is painted in difference. | [Demo](https://kodza.dev/components/hero-orbit/) |
 | [Hero Paths](components/hero-paths/) | A hero that splits visitors in two: a title, then two tall pictures that are links, and the one under the pointer widens while its call to action rises. | [Demo](https://kodza.dev/components/hero-paths/) |
 | [Hero Rotate](components/hero-rotate/) | A studio hero whose headline changes one word at a time: the next word rolls up into place while a matching picture opens over the last one, in the same stroke. A ring around the pause button shows the time left. | [Demo](https://kodza.dev/components/hero-rotate/) |
 | [Hero Screen](components/hero-screen/) | A centred title and its buttons over a screenshot of the product, leaning back in perspective. On scroll the screen stands up to face you and grows while the title steps back. | [Demo](https://kodza.dev/components/hero-screen/) |
