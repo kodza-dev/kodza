@@ -2,7 +2,7 @@
 
 [![Key Points, live on kodza.dev](https://kodza.dev/anim/key-points/og.jpg)](https://kodza.dev/components/key-points/)
 
-Facts on 1 px hairlines that draw across as each row comes into view: rows, columns with rolling figures, or a project's fact sheet whose values can be lists.
+Three to six facts on 1 px hairlines that draw across as each row comes into view: a term and its sentence in rows, or columns. A big figure can lead each point, its digits rolling into place.
 
 **[Live demo](https://kodza.dev/components/key-points/)** · Content sections · HTML, CSS, JS · No dependencies
 
@@ -11,8 +11,8 @@ Facts on 1 px hairlines that draw across as each row comes into view: rows, colu
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-key-points.html`](kodza-key-points.html) | 1.3 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-key-points.css`](kodza-key-points.css) | 22.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-key-points.js`](kodza-key-points.js) | 12.8 KB | The script. One copy per page runs every instance. |
+| [`kodza-key-points.css`](kodza-key-points.css) | 18.3 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-key-points.js`](kodza-key-points.js) | 12.3 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -63,7 +63,6 @@ CSS variables, set on `.kodza-key-points` itself:
 | `--kz-key-points-figure` | `clamp(44px, 5.5vw, 72px)` | the size of a __figure |
 | `--kz-key-points-mono` | `var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace)` |  |
 
-- Modifiers: `.kodza-key-points--sheet`
 - Attributes: `data-layout` (e.g. `columns`)
 
 ## Dark mode

@@ -8,8 +8,6 @@
 // after line, each out of its own mask, the intro comes up; then each row as it comes into view,
 // its hairline drawing out from the left, the number coming up, the name rising out of its box.
 // "kodza:replay" plays the rows on screen again, and sets the others waiting to be scrolled to.
-// .kodza-service-list--open: no accordion, every row is open. Each row is a link to its service page
-// (the name in the display face, a ↗ beside it), its deliverables as pills on the right.
 // The timings are the constants under SELECTOR.
 (() => {
   const SELECTOR = '.kodza-service-list';
@@ -33,7 +31,6 @@
   const NAME = 1000; // the name rising out of its box…
   const NAME_AT = 160;
   const ICON_AT = 300; // …and the +, last
-  const PILL = 50; // between two pills of an open row
   const ROW = 120; // between two rows that come into view together
   const ENTER = '0px 0px -12% 0px'; // a row plays once its top is this far into the screen
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -87,7 +84,7 @@
         item.open = false;
       };
     };
-    items.filter((item) => item.matches('details')).forEach((item) => {
+    items.forEach((item) => {
       item.querySelector('.kodza-service-list__trigger')?.addEventListener('click', (event) => {
         event.preventDefault();
         if (item.open && !item.classList.contains('is-closing')) return close(item);
@@ -134,8 +131,6 @@
       animate(q('.kodza-service-list__number'), UP(12), { duration: MARK, delay: MARK_AT, easing: SOFT });
       animate(q('.kodza-service-list__name'), RISE, { duration: NAME, delay: NAME_AT });
       animate(q('.kodza-service-list__icon'), [{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'none' }], { duration: MARK, delay: ICON_AT, easing: SOFT });
-      // An open row: the pills come up one after another, beside the name
-      part.querySelectorAll(':scope > .kodza-service-list__tags > li').forEach((tag, i) => animate(tag, UP(10), { duration: MARK, delay: ICON_AT + i * PILL, easing: SOFT }));
     };
 
     // What comes into view together plays in the order of the page, row after row

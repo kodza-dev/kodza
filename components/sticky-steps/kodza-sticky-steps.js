@@ -2,9 +2,7 @@
 // Kodza — Sticky Steps
 // Watches which step crosses the middle of the screen (lower down on small screens), draws
 // its picture over the previous one in the direction of travel, rolls the counter and fills
-// the bars. As .kodza-steps--list, the step is the share of the section scrolled past, and the
-// text of the step being read unfolds while the last one folds. Fires "kodza:step" with { step }
-// (0-based) on the section.
+// the bars. Fires "kodza:step" with { step } (0-based) on the section.
 (() => {
   const SELECTOR = '.kodza-steps';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,7 +14,6 @@
   };
   const small = window.matchMedia('(max-width: 860px)');
   const pad = (n) => String(n).padStart(2, '0');
-  const FOLD = 0.6; // .kodza-steps--list: a text folding or unfolding, in parts of --kz-steps-duration
 
   // One instance. Everything it starts is tied to `signal`, so kodza:destroy stops it all
   function mount(root, signal) {
@@ -29,9 +26,6 @@
     const style = getComputedStyle(root);
     const pace = paceOf(root);
     const duration = reduceMotion || !pace ? 0 : (parseFloat(style.getPropertyValue('--kz-steps-duration')) * 1000 || 1000) * pace;
-
-    const list = root.classList.contains('kodza-steps--list');
-    root.style.setProperty('--kz-steps-count', steps.length);
 
     if (total) total.textContent = `/ ${pad(steps.length)}`;
     const bars = steps.map(() => {
@@ -56,34 +50,18 @@
       span.animate([{ transform: `translateY(${dir * 110}%)` }, { transform: 'none' }], timing);
     };
 
-    // .kodza-steps--list: the text of the step being read unfolds, the last one folds, both from
-    // their measured height, so the steps under them glide instead of jumping
-    const texts = (...picked) => picked.map((step) => step?.querySelector('.kodza-steps__text')).filter(Boolean);
-    const sizeOf = (text) => ({ height: `${text.getBoundingClientRect().height}px`, paddingTop: getComputedStyle(text).paddingTop });
-    const fold = (moving, before) => moving.forEach((text, i) => {
-      const after = sizeOf(text);
-      text.animate([{ ...before[i], opacity: before[i].height === '0px' ? 0 : 1 }, { ...after, opacity: after.height === '0px' ? 0 : 1 }], {
-        duration: duration * FOLD,
-        easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
-      });
-    });
-
     let current = -1;
     let timer = 0;
     const activate = (index) => {
       if (index === current || index < 0) return;
       const dir = index > current ? 1 : -1;
       root.style.setProperty('--kz-steps-dir', dir);
-      const moving = list && duration && current >= 0 ? texts(steps[current], steps[index]) : [];
-      const before = moving.map(sizeOf); // mid-fold if one is still moving
-      moving.forEach((text) => text.getAnimations().forEach((animation) => animation.cancel()));
       steps.forEach((step, i) => {
         step.classList.toggle('is-active', i === index);
         if (i === index) step.setAttribute('aria-current', 'step');
         else step.removeAttribute('aria-current');
       });
       bars.forEach((bar, i) => bar.classList.toggle('is-on', i <= index));
-      fold(moving, before);
 
       // The new picture starts behind its curtain on the side we come from, then draws over
       const next = images[index];
@@ -106,28 +84,6 @@
       current = index;
       root.dispatchEvent(new CustomEvent('kodza:step', { detail: { step: index }, bubbles: true }));
     };
-
-    // .kodza-steps--list: the share of the section scrolled past, once its columns are pinned
-    if (list) {
-      const media = root.querySelector('.kodza-steps__media') || root;
-      let frame = 0;
-      const read = () => {
-        frame = 0;
-        const box = root.getBoundingClientRect();
-        const top = parseFloat(getComputedStyle(media).top) || 0;
-        const run = box.height - media.offsetHeight;
-        const share = run > 0 ? Math.min(Math.max((top - box.top) / run, 0), 0.9999) : 0;
-        activate(Math.floor(share * steps.length));
-      };
-      const queue = () => { frame ||= requestAnimationFrame(read); };
-      window.addEventListener('scroll', queue, { passive: true, signal });
-      window.addEventListener('resize', queue, { signal });
-      signal.addEventListener('abort', () => cancelAnimationFrame(frame));
-      activate(0);
-      read();
-      requestAnimationFrame(() => !signal.aborted && root.classList.add('is-live'));
-      return;
-    }
 
     // The step crossing a line across the screen: the middle, or lower on small screens
     let observer;

@@ -1,0 +1,649 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Process List
+   A method told while scrolling: a picture pinned on one side, the steps pinned beside it as a
+   tight list on hairlines. As you scroll, the step being read turns to ink and unfolds its text,
+   the others stay grey and folded; its picture is drawn over the previous one like a curtain
+   (from below going down, from above going back up), the counter rolls to its number and the
+   bars fill. One image per step, in the same order.
+   Everything is tuned with the --kz-process-list-* variables. */
+.kodza-process-list {
+  --kz-process-list-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-process-list-muted: color-mix(in srgb, var(--kz-process-list-fg) var(--kz-text-muted, 62%), transparent);
+  --kz-process-list-glass: color-mix(in srgb, var(--kz-color-paper, #ffffff) 78%, transparent);
+  --kz-process-list-line: color-mix(in srgb, var(--kz-process-list-fg) 12%, transparent);
+  --kz-process-list-dim: 1; /* opacity of the steps not being read */
+  --kz-process-list-dim-fg: color-mix(in srgb, var(--kz-process-list-fg) 36%, transparent); /* their colour */
+  --kz-process-list-columns: minmax(0, 1.15fr) minmax(0, 1fr); /* the picture, then the steps (wider than 860px) */
+  --kz-process-list-gap: 64px; /* between the two */
+  --kz-process-list-top: 10vh;
+  --kz-process-list-height: 80vh;
+  --kz-process-list-step: 45vh; /* the scroll each step takes */
+  --kz-process-list-radius: calc(20px * var(--kz-radius-scale, 1));
+  --kz-process-list-duration: 1s; /* the picture changing; the counter's bars fill in half of it */
+  --kz-process-list-fade: 0.5s; /* a step lighting up or dimming; 0s = no motion */
+  --kz-process-list-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --kz-process-list-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: grid;
+  grid-template-columns: var(--kz-process-list-columns);
+  gap: var(--kz-process-list-gap);
+  min-height: calc(var(--kz-process-list-height) + var(--kz-process-list-count, 4) * var(--kz-process-list-step));
+  color: var(--kz-process-list-fg);
+}
+
+/* The pinned picture */
+.kodza-process-list__media {
+  position: sticky;
+  top: var(--kz-process-list-top);
+  align-self: start;
+  height: var(--kz-process-list-height);
+}
+
+.kodza-process-list__frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--kz-process-list-radius);
+  isolation: isolate;
+}
+
+/* Each picture waits outside its curtain; the current one is drawn over the one before */
+.kodza-process-list__image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(var(--kz-from-top, 100%) 0 var(--kz-from-bottom, 0) 0);
+  transform: scale(1.08);
+}
+
+.kodza-process-list__image.is-leaving {
+  z-index: 1;
+  clip-path: inset(0);
+  transform: translateY(calc(var(--kz-process-list-dir, 1) * -3%)) scale(1.02);
+  transition: transform calc(var(--kz-process-list-duration) * var(--kz-motion-scale, 1)) var(--kz-process-list-ease);
+}
+
+.kodza-process-list__image.is-active {
+  z-index: 2;
+  clip-path: inset(0);
+  transform: none;
+}
+
+.kodza-process-list.is-live .kodza-process-list__image.is-active {
+  transition:
+    clip-path calc(var(--kz-process-list-duration) * var(--kz-motion-scale, 1)) var(--kz-process-list-ease),
+    transform calc(var(--kz-process-list-duration) * 1.4 * var(--kz-motion-scale, 1)) var(--kz-process-list-out);
+}
+
+/* The counter: a glass pill, its number rolling, one bar per step */
+.kodza-process-list__counter {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-process-list-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  color: var(--kz-process-list-fg);
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-process-list__num {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.kodza-process-list__num > span {
+  grid-area: 1 / 1;
+}
+
+.kodza-process-list__total {
+  color: var(--kz-process-list-muted);
+}
+
+.kodza-process-list__bars {
+  display: flex;
+  gap: 3px;
+  margin-left: 8px;
+}
+
+.kodza-process-list__bar {
+  width: 14px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: calc(2px * var(--kz-radius-scale, 1));
+  background: var(--kz-process-list-line);
+}
+
+.kodza-process-list__bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--kz-process-list-fg);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform calc(var(--kz-process-list-duration) * 0.5 * var(--kz-motion-scale, 1)) var(--kz-process-list-out);
+}
+
+.kodza-process-list__bar.is-on::after {
+  transform: none;
+}
+
+/* The steps, pinned beside the picture, on hairlines: the one being read is lit and unfolded */
+.kodza-process-list__list {
+  position: sticky;
+  top: var(--kz-process-list-top);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--kz-process-list-height);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-process-list__step {
+  display: grid;
+  grid-template-columns: 4.5ch minmax(0, 1fr);
+  align-items: baseline;
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--kz-process-list-line);
+  color: var(--kz-process-list-dim-fg);
+  opacity: var(--kz-process-list-dim);
+  transition:
+    opacity calc(var(--kz-process-list-fade) * var(--kz-motion-scale, 1)) ease,
+    color calc(var(--kz-process-list-fade) * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-process-list__step:last-child {
+  border-bottom: 1px solid var(--kz-process-list-line);
+}
+
+.kodza-process-list__step.is-active {
+  color: var(--kz-process-list-fg);
+  opacity: 1;
+}
+
+.kodza-process-list__index {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: inherit;
+}
+
+.kodza-process-list__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(22px, 2.3vw, 32px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-process-list__text {
+  grid-column: 2;
+  box-sizing: border-box;
+  max-width: 30em;
+  margin: 0;
+  padding-top: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--kz-process-list-muted);
+  text-wrap: pretty;
+}
+
+/* With the script, the steps not being read keep their text folded */
+.kodza-process-list.is-ready .kodza-process-list__text {
+  overflow: hidden;
+}
+
+.kodza-process-list.is-ready .kodza-process-list__step:not(.is-active) .kodza-process-list__text {
+  height: 0;
+  padding-top: 0;
+}
+
+/* Small screens: the picture pinned on top, the list pinned under it */
+@media (max-width: 860px) {
+  .kodza-process-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  /* One shared cell: two rows would split the section's height between them, and the list
+     would only arrive halfway through */
+  .kodza-process-list__media,
+  .kodza-process-list__list {
+    grid-area: 1 / 1;
+  }
+
+  .kodza-process-list__media {
+    top: 12px;
+    z-index: 2;
+    height: 38vh;
+  }
+
+  .kodza-process-list__list {
+    top: calc(12px + 38vh + 8px);
+    margin-top: calc(38vh + 8px);
+    z-index: 1;
+    justify-content: flex-start;
+    min-height: 0;
+    padding-top: 8px;
+  }
+
+  .kodza-process-list__step {
+    padding: 12px 0 13px;
+  }
+
+  .kodza-process-list__text {
+    padding-top: 8px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-process-list.is-live .kodza-process-list__image.is-active,
+  .kodza-process-list__image.is-leaving,
+  .kodza-process-list__bar::after,
+  .kodza-process-list__step {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Theming example — on a dark background:
+.dark-section .kodza-process-list {
+  --kz-process-list-fg: #f2f2f0;
+  --kz-process-list-muted: rgba(242, 242, 240, 0.62);
+  --kz-process-list-glass: rgba(22, 22, 22, 0.72);
+  --kz-process-list-line: rgba(255, 255, 255, 0.16);
+}
+*/
+
+/* kodza-guard 618b06b2645b — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-process-list__image):not(#_) {
+  transition: revert;
+}
+
+:where(.kodza-process-list__step):not(#_) {
+  border-bottom-width: revert;
+  border-bottom-style: revert;
+  border-bottom-color: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-process-list:not(#_),
+.kodza-process-list__media:not(#_),
+.kodza-process-list__frame:not(#_),
+.kodza-process-list__num:not(#_),
+.kodza-process-list__total:not(#_),
+.kodza-process-list__bars:not(#_),
+.kodza-process-list__bar:not(#_),
+.kodza-process-list__num span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-process-list__image:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-process-list__counter:not(#_) {
+  border: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-process-list__list:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-process-list__step:not(#_) {
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-process-list__index:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-process-list__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-process-list__text:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  padding-right: revert;
+  padding-bottom: revert;
+  padding-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-process-list__image:not(#_):where(:not([hidden])),
+.kodza-process-list__index:not(#_):where(:not([hidden])),
+.kodza-process-list__title:not(#_):where(:not([hidden])),
+.kodza-process-list__text:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-process-list__image:not(#_):where([hidden]),
+.kodza-process-list__index:not(#_):where([hidden]),
+.kodza-process-list__title:not(#_):where([hidden]),
+.kodza-process-list__text:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-process-list__bar:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-process-list__image:not(#_) {
+  position: absolute;
+}
+
+.kodza-process-list__image.is-leaving:not(#_) {
+  transition: transform calc(var(--kz-process-list-duration) * var(--kz-motion-scale, 1)) var(--kz-process-list-ease);
+}
+
+.kodza-process-list.is-live .kodza-process-list__image.is-active:not(#_) {
+  transition: clip-path calc(var(--kz-process-list-duration) * var(--kz-motion-scale, 1)) var(--kz-process-list-ease),
+    transform calc(var(--kz-process-list-duration) * 1.4 * var(--kz-motion-scale, 1)) var(--kz-process-list-out);
+}
+
+.kodza-process-list__counter:not(#_) {
+  position: absolute;
+  display: flex;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-process-list-glass);
+  color: var(--kz-process-list-fg);
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+}
+
+.kodza-process-list__list:not(#_) {
+  position: sticky;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-process-list__step:not(#_) {
+  display: grid;
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--kz-process-list-line);
+  color: var(--kz-process-list-dim-fg);
+  transition: opacity calc(var(--kz-process-list-fade) * var(--kz-motion-scale, 1)) ease,
+    color calc(var(--kz-process-list-fade) * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-process-list__step:last-child:not(#_) {
+  border-bottom: 1px solid var(--kz-process-list-line);
+}
+
+.kodza-process-list__step.is-active:not(#_) {
+  color: var(--kz-process-list-fg);
+}
+
+.kodza-process-list__index:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  color: inherit;
+}
+
+.kodza-process-list__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(22px, 2.3vw, 32px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-process-list__text:not(#_) {
+  box-sizing: border-box;
+  max-width: 30em;
+  margin: 0;
+  padding-top: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--kz-process-list-muted);
+}
+
+.kodza-process-list.is-ready .kodza-process-list__step:not(.is-active) .kodza-process-list__text:not(#_) {
+  padding-top: 0;
+}
+
+@media (max-width: 860px) {
+  .kodza-process-list__list:not(#_) {
+    margin-top: calc(38vh + 8px);
+    padding-top: 8px;
+  }
+}
+
+@media (max-width: 860px) {
+  .kodza-process-list__step:not(#_) {
+    padding: 12px 0 13px;
+  }
+}
+
+@media (max-width: 860px) {
+  .kodza-process-list__text:not(#_) {
+    padding-top: 8px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-process-list.is-live .kodza-process-list__image.is-active:not(#_),
+  .kodza-process-list__image.is-leaving:not(#_),
+  .kodza-process-list__step:not(#_) {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 342. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 345. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-342 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+345 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -376,7 +376,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Scroll</b> · 16</summary>
+<summary><b>Scroll</b> · 17</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -388,13 +388,14 @@ Written like it's going live tomorrow. Because it probably is.
 | [Infinite Zoom](components/infinite-zoom/) | Your pictures drawn one inside the window of the last on one canvas: scroll and the camera dives from room to room while the section holds the screen. Optional loop, or an autoplay card with a pause button. | [Demo](https://kodza.dev/components/infinite-zoom/) |
 | [Inner Parallax Image](components/inner-parallax-image/) | A picture that drifts slower than the page inside a frame that stays put. It wraps the image WordPress writes in its own frame, and the picture overhangs by its whole travel, so no gap ever shows. | [Demo](https://kodza.dev/components/inner-parallax-image/) |
 | [Media Expand](components/media-expand/) | An image or a video in a rounded frame, set in from the edges, takes the full width as the scroll brings it to the middle of the screen. The corners square off, the caption rises, and it all reverses on the way back up. | [Demo](https://kodza.dev/components/media-expand/) |
+| [Process List](components/process-list/) | A method as a tight list pinned beside a sticky picture: the step being read turns to ink and unfolds its text, and its picture draws over the last one. | [Demo](https://kodza.dev/components/process-list/) |
 | [Reading Progress](components/reading-progress/) | A thin line under the header that fills as you read the article, not the whole page. Cut at each section, it can show the minutes left, and runs on the scroll itself where the browser can. | [Demo](https://kodza.dev/components/reading-progress/) |
 | [Scroll Gauge](components/scroll-gauge/) | A figure pinned in a corner of a long page. Each section carries its value, and as you read, the figure rolls to it digit by digit, with its unit, a note and a scale of the whole story. | [Demo](https://kodza.dev/components/scroll-gauge/) |
 | [Scroll Reveal](components/fade-in-scroll/) | Blocks make their entrance as they scroll in: a fade, lines rising from a mask, or an image unveiled by clip-path. Blocks that arrive together take turns. | [Demo](https://kodza.dev/components/fade-in-scroll/) |
 | [Scroll Sequence](components/scroll-sequence/) | A numbered series of pictures drawn on one canvas as the scroll runs through a section that holds the screen. Captions come in on cue, and the frames load coarse to fine: a fast scroll never shows a blank. | [Demo](https://kodza.dev/components/scroll-sequence/) |
 | [Section Tone Shift](components/section-tone-shift/) | The page turns from paper to ink as a marked section takes the middle of the screen, the colour following the scroll. The text changes side halfway, and an event tells your header. | [Demo](https://kodza.dev/components/section-tone-shift/) |
 | [Sticky Scroll Reveal](components/sticky-scroll-reveal/) | A block that pins itself while big statements take turns as you scroll: each line leaves through its own mask while the next one rises. | [Demo](https://kodza.dev/components/sticky-scroll-reveal/) |
-| [Sticky Steps](components/sticky-steps/) | A picture pinned on one side, steps scrolling on the other, each one drawing its picture over the last. Or a tight list that unfolds only the step being read. | [Demo](https://kodza.dev/components/sticky-steps/) |
+| [Sticky Steps](components/sticky-steps/) | A picture pinned on one side, steps scrolling on the other: each step draws its picture over the last like a curtain, and the counter rolls along. | [Demo](https://kodza.dev/components/sticky-steps/) |
 | [Zoom Through](components/zoom-through/) | A word cut out of the page, a photo behind it: scroll dives through one of its letters until the photo fills the screen, then the title rises line by line. The letter is picked from the glyphs. | [Demo](https://kodza.dev/components/zoom-through/) |
 
 </details>
@@ -490,14 +491,15 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Content sections</b> · 7</summary>
+<summary><b>Content sections</b> · 8</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
-| [Key Points](components/key-points/) | Facts on 1 px hairlines that draw across as each row comes into view: rows, columns with rolling figures, or a project's fact sheet whose values can be lists. | [Demo](https://kodza.dev/components/key-points/) |
+| [Key Points](components/key-points/) | Three to six facts on 1 px hairlines that draw across as each row comes into view: a term and its sentence in rows, or columns. A big figure can lead each point, its digits rolling into place. | [Demo](https://kodza.dev/components/key-points/) |
 | [Media Collage](components/media-collage/) | A text beside three pictures of different shapes set off from each other, the wide one running out to the screen edge. The text stays in view, and each picture is uncovered from its top edge in turn. | [Demo](https://kodza.dev/components/media-collage/) |
 | [Media Text](components/media-text/) | A content section with a picture on one side and the words on the other. Rows alternate sides on their own, a picture beside a long text stays put as you scroll, and each row enters as it comes into view. | [Demo](https://kodza.dev/components/media-text/) |
 | [Media Wide](components/media-wide/) | One wide picture between a head and a few short notes: title and intro side by side, the picture across the column (or the whole screen) uncovered from its top edge, then a mono caption. | [Demo](https://kodza.dev/components/media-wide/) |
+| [Project Facts](components/project-facts/) | A project's fact sheet: a small label on the left, the facts on hairlines on the right, the term in mono and its value beside it, a list of values for the team. | [Demo](https://kodza.dev/components/project-facts/) |
 | [Section Intro](components/section-intro/) | The head of a section on its own: a mono label, a tight title and a short intro, set beside the title on its first line, under it or centred. It plays its entrance once, as it comes into view. | [Demo](https://kodza.dev/components/section-intro/) |
 | [Statement](components/statement/) | One big sentence of two to four lines, with a mono label in the indent of its first line. Its lines rise from their masks as it comes into view. A modifier makes it a quote with the name and role. | [Demo](https://kodza.dev/components/statement/) |
 | [Text Section](components/text-section/) | A section of running text: the title stays in view on the left while the text, kept to 64 characters a line, scrolls past. It takes paragraphs, lists and quotes as they are. A modifier sets it on two columns. | [Demo](https://kodza.dev/components/text-section/) |
@@ -505,7 +507,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Feature sections</b> · 8</summary>
+<summary><b>Feature sections</b> · 9</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -516,7 +518,8 @@ Written like it's going live tomorrow. Because it probably is.
 | [Feature Grid](components/feature-grid/) | Features in 3 or 4 columns on hairlines that never double up or hang loose, at any width. A linked cell is a link as a whole, its arrow passing through. Cells rise row by row; --cards sets them apart. | [Demo](https://kodza.dev/components/feature-grid/) |
 | [Feature List](components/feature-list/) | Everything a product includes, in groups set out in columns: a tick, a label and a Pro or Soon tag. Each group shows its first lines, one button unfolds them all at their real height. | [Demo](https://kodza.dev/components/feature-list/) |
 | [Screen Callouts](components/screen-callouts/) | A picture and its numbered features, each with its zone in %. Picking one veils the rest, the cut-out glides from zone to zone and the picture leans in. | [Demo](https://kodza.dev/components/screen-callouts/) |
-| [Service List](components/service-list/) | An agency's services as large numbered rows on hairlines, each opening to its deliverables, a price and a lead time. Or open rows that link to each service. | [Demo](https://kodza.dev/components/service-list/) |
+| [Service Index](components/service-index/) | An agency's services all in sight: large numbered rows on hairlines, each a link to its service page with a ↗, the deliverables as pills on the right. | [Demo](https://kodza.dev/components/service-index/) |
+| [Service List](components/service-list/) | An agency's services as large numbered rows on hairlines. A row opens to two lines, its deliverables, a starting price and a lead time, and a link. Native details underneath, one row open at a time. | [Demo](https://kodza.dev/components/service-list/) |
 
 </details>
 

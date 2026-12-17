@@ -2,7 +2,7 @@
 
 [![Sticky Steps, live on kodza.dev](https://kodza.dev/anim/sticky-steps/og.jpg)](https://kodza.dev/components/sticky-steps/)
 
-A picture pinned on one side, steps scrolling on the other, each one drawing its picture over the last. Or a tight list that unfolds only the step being read.
+A picture pinned on one side, steps scrolling on the other: each step draws its picture over the last like a curtain, and the counter rolls along.
 
 **[Live demo](https://kodza.dev/components/sticky-steps/)** · Scroll · HTML, CSS, JS · No dependencies
 
@@ -11,8 +11,8 @@ A picture pinned on one side, steps scrolling on the other, each one drawing its
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-sticky-steps.html`](kodza-sticky-steps.html) | 1.8 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-sticky-steps.css`](kodza-sticky-steps.css) | 19.5 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-sticky-steps.js`](kodza-sticky-steps.js) | 11.3 KB | The script. One copy per page runs every instance. |
+| [`kodza-sticky-steps.css`](kodza-sticky-steps.css) | 15.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-sticky-steps.js`](kodza-sticky-steps.js) | 8.9 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -64,9 +64,7 @@ CSS variables, set on `.kodza-steps` itself:
 | `--kz-steps-fade` | `0.5s` | a step lighting up or dimming; 0s = no motion |
 | `--kz-steps-ease` | `cubic-bezier(0.65, 0, 0.35, 1)` |  |
 | `--kz-steps-out` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
-| `--kz-steps-list-step` | `45vh` | .kodza-steps--list: the scroll each step takes |
 
-- Modifiers: `.kodza-steps--list`
 - Events: `kodza:step`, bubbling from the root
 
 ## Dark mode
@@ -75,10 +73,6 @@ The values Kodza uses on a dark background, after the component's CSS:
 
 ```css
 @media (prefers-color-scheme: dark) {
-  .kodza-steps--list {
-    margin-top: 12vh;
-  }
-
   .kodza-steps {
     --kz-steps-fg: #f2f2f0;
     --kz-steps-muted: rgba(242, 242, 240, 0.62);

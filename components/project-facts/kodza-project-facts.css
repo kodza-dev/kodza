@@ -1,0 +1,424 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Project Facts
+   A project's fact sheet: a small label for a head on the left (« Project information »), the
+   facts on the right, one row each on a 1 px hairline that draws across as the row comes into
+   view, the term in mono and its value beside it. A value can be a list (__values), one line
+   each, with an __aside set small at the end of the line: the whole team, line after line. The
+   __head is optional. Everything is tuned with the --kz-project-facts-* variables, the timings
+   with the constants of the script. */
+.kodza-project-facts {
+  --kz-project-facts-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-project-facts-dim: color-mix(in srgb, var(--kz-project-facts-ink) clamp(0%, var(--kz-text-muted, 62%) + 4%, 100%), transparent);
+  --kz-project-facts-faint: color-mix(in srgb, var(--kz-project-facts-ink) clamp(0%, var(--kz-text-muted, 62%) - 2%, 100%), transparent);
+  --kz-project-facts-rule: color-mix(in srgb, var(--kz-project-facts-ink) 16%, transparent); /* the hairlines */
+  --kz-project-facts-bg: transparent;
+  --kz-project-facts-width: var(--kz-page-width, 1440px); /* the content column, the same as the other sections */
+  --kz-project-facts-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px)); /* the space kept at the screen edges */
+  --kz-project-facts-pad: clamp(56px, 7vw, 112px); /* above and below */
+  --kz-project-facts-gap: clamp(32px, 5vw, 80px); /* between the label and the facts */
+  --kz-project-facts-head-span: 4fr; /* the label's share of the width… */
+  --kz-project-facts-list-span: 8fr; /* …and the facts' */
+  --kz-project-facts-term-span: 1fr; /* the term's share of a row… */
+  --kz-project-facts-text-span: 2fr; /* …and the value's */
+  --kz-project-facts-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+
+  container: kodza-project-facts / inline-size;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding-top: var(--kz-project-facts-pad);
+  padding-bottom: var(--kz-project-facts-pad);
+  background: var(--kz-project-facts-bg);
+  color: var(--kz-project-facts-ink);
+}
+
+/* The label on the left when there is one, the facts on the right */
+.kodza-project-facts__inner {
+  box-sizing: border-box;
+  max-width: calc(var(--kz-project-facts-width) + 2 * var(--kz-project-facts-gutter));
+  margin: 0 auto;
+  padding-left: max(var(--kz-project-facts-gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--kz-project-facts-gutter), env(safe-area-inset-right, 0px));
+}
+
+.kodza-project-facts__inner:has(> .kodza-project-facts__head) {
+  display: grid;
+  grid-template-columns: minmax(0, var(--kz-project-facts-head-span)) minmax(0, var(--kz-project-facts-list-span));
+  column-gap: var(--kz-project-facts-gap);
+  align-items: start;
+}
+
+.kodza-project-facts__head {
+  padding-top: 20px; /* the label on the line of the first term */
+}
+
+.kodza-project-facts__title,
+.kodza-project-facts__term,
+.kodza-project-facts__aside {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-project-facts-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-project-facts__title {
+  color: var(--kz-project-facts-ink);
+}
+
+.kodza-project-facts__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A fact: the term and its value on the same baseline */
+.kodza-project-facts__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, var(--kz-project-facts-term-span)) minmax(0, var(--kz-project-facts-text-span));
+  column-gap: 24px;
+  align-items: first baseline;
+  margin: 0;
+  padding: 16px 0;
+}
+
+/* The hairline over each fact, and a last one to close the list, drawn from the left as their
+   row comes in */
+.kodza-project-facts__item::before,
+.kodza-project-facts__item:last-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--kz-project-facts-rule);
+  transform-origin: left center;
+}
+
+.kodza-project-facts__item::before {
+  top: 0;
+}
+
+.kodza-project-facts__item:last-child::after {
+  bottom: 0;
+}
+
+.kodza-project-facts__term {
+  color: var(--kz-project-facts-faint);
+}
+
+.kodza-project-facts__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--kz-project-facts-ink);
+  text-wrap: pretty;
+}
+
+.kodza-project-facts__text a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* A value as a list: one line each, its aside at the end of the line */
+.kodza-project-facts__values {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-project-facts__values > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-project-facts__values > li + li {
+  margin-top: 4px;
+}
+
+.kodza-project-facts__aside {
+  flex: none;
+  color: var(--kz-project-facts-dim);
+}
+
+/* Waiting for its entrance: the script sets is-shown on each row as it comes into view, and
+   plays the motion in the same frame */
+@media (prefers-reduced-motion: no-preference) {
+  .kodza-project-facts.is-ready :is(.kodza-project-facts__head, .kodza-project-facts__item):not(.is-shown) > * {
+    opacity: 0;
+  }
+
+  .kodza-project-facts.is-ready .kodza-project-facts__item:not(.is-shown)::before,
+  .kodza-project-facts.is-ready .kodza-project-facts__item:not(.is-shown)::after {
+    transform: scaleX(0);
+  }
+}
+
+/* A tablet: the label above the facts */
+@container kodza-project-facts (max-width: 760px) {
+  .kodza-project-facts__inner:has(> .kodza-project-facts__head) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kodza-project-facts__head {
+    padding-top: 0;
+    margin-bottom: 14px;
+  }
+}
+
+/* A phone: the term above its value */
+@container kodza-project-facts (max-width: 520px) {
+  .kodza-project-facts__item {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    padding: 14px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-project-facts *,
+  .kodza-project-facts *::before,
+  .kodza-project-facts *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard 6e3c9b1edf50 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-project-facts__title):not(#_),
+:where(.kodza-project-facts__list):not(#_),
+:where(.kodza-project-facts__term):not(#_),
+:where(.kodza-project-facts__text):not(#_),
+:where(.kodza-project-facts__values):not(#_),
+:where(.kodza-project-facts__values li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-project-facts__values :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  transition-duration: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-project-facts__head:not(#_),
+.kodza-project-facts__item:not(#_),
+.kodza-project-facts__aside:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-project-facts__title:not(#_),
+.kodza-project-facts__term:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-project-facts__list:not(#_),
+.kodza-project-facts__values:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-project-facts__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-project-facts__values li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-project-facts__values :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-project-facts__title:not(#_):where(:not([hidden])),
+.kodza-project-facts__list:not(#_):where(:not([hidden])),
+.kodza-project-facts__term:not(#_):where(:not([hidden])),
+.kodza-project-facts__text:not(#_):where(:not([hidden])),
+.kodza-project-facts__values:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-project-facts__title:not(#_):where([hidden]),
+.kodza-project-facts__list:not(#_):where([hidden]),
+.kodza-project-facts__term:not(#_):where([hidden]),
+.kodza-project-facts__text:not(#_):where([hidden]),
+.kodza-project-facts__values:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-project-facts__item:not(#_)::before,
+.kodza-project-facts__item:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-project-facts__title:not(#_),
+.kodza-project-facts__term:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-project-facts-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-project-facts__title:not(#_) {
+  color: var(--kz-project-facts-ink);
+}
+
+.kodza-project-facts__list:not(#_) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-project-facts__term:not(#_) {
+  color: var(--kz-project-facts-faint);
+}
+
+.kodza-project-facts__text:not(#_) {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--kz-project-facts-ink);
+}
+
+.kodza-project-facts__values:not(#_) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-project-facts__values > li:not(#_) {
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-project-facts__values > li + li:not(#_) {
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-project-facts *:where(h2, dl, dt, dd, ul, li):not(#_) {
+    transition-duration: 0.01ms !important;
+  }
+}
