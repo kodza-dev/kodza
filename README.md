@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 345. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 348. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-345 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+348 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -539,14 +539,17 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Footer</b> · 6</summary>
+<summary><b>Footer</b> · 9</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
-| [Footer Columns](components/footer-columns/) | A site footer: the logo and a line, up to five columns of links under mono titles, a bottom row with the year, legal pages and Back to top; under a link, a line comes in from the left. | [Demo](https://kodza.dev/components/footer-columns/) |
+| [Footer App](components/footer-app/) | A footer for a mobile app: the App Store and Google Play badges above the site's columns. Hovered or focused, a badge opens its QR code; on a phone, the visitor's own store comes first. | [Demo](https://kodza.dev/components/footer-app/) |
+| [Footer Columns](components/footer-columns/) | A site footer: the logo and a line, up to five columns of links under mono titles, a bottom row with the year and Back to top; --legal folds the mandatory notice after three lines and unfolds it on demand. | [Demo](https://kodza.dev/components/footer-columns/) |
 | [Footer Contact](components/footer-contact/) | A freelance or studio footer: the email address across the whole width, copied on a click while the line under it rolls to Copied, the local time to the minute, the networks in big rows. | [Demo](https://kodza.dev/components/footer-contact/) |
+| [Footer Donate](components/footer-donate/) | A charity's footer where the gift comes first: once or monthly, an amount or your own, and what it really costs after tax relief, rolled as you choose. The button goes to the payment page. | [Demo](https://kodza.dev/components/footer-donate/) |
 | [Footer Minimal](components/footer-minimal/) | A one-line site footer: the logo, the ©, three links and Back to top, whose arrow rolls up on hover and which scrolls up smoothly; on phones, two centred lines. | [Demo](https://kodza.dev/components/footer-minimal/) |
 | [Footer Shop](components/footer-shop/) | A shop footer: four promises with icons, a newsletter field whose button rolls to Subscribed, columns that fold on phones, a country and currency menu, the payment methods. | [Demo](https://kodza.dev/components/footer-shop/) |
+| [Footer Split](components/footer-split/) | A footer for museums and venues: the name on the left, rows on the right with live opening hours, its network, newsletter and sitemap. Lines rise from their masks as the hairlines draw; the map folds on phones. | [Demo](https://kodza.dev/components/footer-split/) |
 | [Footer Venue](components/footer-venue/) | A footer for a place with opening hours: address and Directions, the week with today under an ink pill, a status worked out at the place's own time that rolls when it changes, the phone and Book. | [Demo](https://kodza.dev/components/footer-venue/) |
 | [Footer Wordmark](components/footer-wordmark/) | A site footer that waits under the page: its content rises slower than the scroll while a shade lifts off it, and the brand name is set across the whole width, ink edge to ink edge, its letters rising from their masks. | [Demo](https://kodza.dev/components/footer-wordmark/) |
 

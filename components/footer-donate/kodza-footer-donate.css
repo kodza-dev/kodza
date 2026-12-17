@@ -1,0 +1,1651 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Footer Donate
+   The footer of a charity, where the gift comes first. One row on top is the form: the line, then
+   once or monthly and the amounts under the ink pill of the navigation family (it slides to the
+   choice, its front edge first), a free amount that unfolds under them, and on the right what
+   the gift really costs after the tax relief, rolling as the amount changes ("€50 only costs
+   you €17"). The button carries the amount to the charity's payment page. Under one long
+   hairline, the name and the site map. It comes in as it scrolls into view, as Footer Split
+   does; without the script it is a plain form that sends the amount to the payment page.
+   Everything is tuned with the --kz-footer-donate-* variables; the rate of the relief, the
+   currency and the language with data-rate, data-currency and data-locale. */
+.kodza-footer-donate {
+  --kz-footer-donate-bg: var(--kz-color-page, #ffffff);
+  --kz-footer-donate-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-footer-donate-muted: color-mix(in srgb, var(--kz-footer-donate-fg) var(--kz-text-muted, 62%), transparent);
+  --kz-footer-donate-line: color-mix(in srgb, var(--kz-footer-donate-fg) 22%, transparent); /* the hairlines */
+  --kz-footer-donate-edge: color-mix(in srgb, var(--kz-footer-donate-fg) 12%, transparent); /* around the pills */
+  --kz-footer-donate-card: var(--kz-color-paper, #ffffff); /* inside the pills and the amount field */
+  --kz-footer-donate-ink: var(--kz-color-accent, var(--kz-footer-donate-fg)); /* the sliding pill and the button */
+  --kz-footer-donate-on-ink: var(--kz-color-on-accent, var(--kz-footer-donate-bg));
+  --kz-footer-donate-width: calc(var(--kz-page-width, 1440px) + 2 * var(--kz-footer-donate-pad)); /* the content, centred */
+  --kz-footer-donate-pad: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-footer-donate-gap: clamp(14px, 1vw, 20px); /* between the twelve columns */
+  --kz-footer-donate-air: clamp(56px, 5.6vw, 120px); /* under a row */
+  --kz-footer-donate-rule-gap: clamp(14px, 1.5vw, 28px); /* from a hairline to its text */
+  --kz-footer-donate-pill: 44px; /* once / monthly, the amounts, the free amount */
+  --kz-footer-donate-button: 52px;
+  --kz-footer-donate-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--kz-footer-donate-bg);
+  color: var(--kz-footer-donate-fg);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-align: left;
+  container: kodza-footer-donate / inline-size;
+}
+
+/* Centred by its margins (no margin: auto, which some browsers read late) */
+.kodza-footer-donate__inner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--kz-footer-donate-gap);
+  box-sizing: border-box;
+  margin: 0 max(0px, calc((100% - var(--kz-footer-donate-width)) / 2));
+  padding-top: clamp(40px, 3.4vw, 64px);
+  padding-bottom: clamp(18px, 1.4vw, 28px);
+  padding-left: max(var(--kz-footer-donate-pad), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--kz-footer-donate-pad), env(safe-area-inset-right, 0px));
+}
+
+.kodza-footer-donate__row {
+  position: relative;
+  grid-column: 1 / 13;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--kz-footer-donate-gap);
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 var(--kz-footer-donate-air);
+  border: 0;
+}
+
+.kodza-footer-donate__give,
+.kodza-footer-donate__map,
+.kodza-footer-donate__copy {
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, clamp(14px, 1cqi, 18px));
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: var(--kz-font-label-leading, 1.3);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+/* The gift: the line, the choice, what it costs */
+.kodza-footer-donate__give {
+  grid-row: 1;
+  align-items: start;
+}
+
+.kodza-footer-donate__cell {
+  grid-column: span 4;
+  min-width: 0;
+}
+
+.kodza-footer-donate__text {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.kodza-footer-donate__text > span {
+  display: block;
+}
+
+.kodza-footer-donate__dim {
+  color: var(--kz-footer-donate-muted);
+}
+
+.kodza-footer-donate__pick {
+  display: grid;
+  justify-items: start;
+  row-gap: 10px;
+}
+
+/* A name for screen readers only */
+.kodza-footer-donate__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kodza-footer-donate__track {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--kz-footer-donate-pill);
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-footer-donate-card);
+  box-shadow: inset 0 0 0 1px var(--kz-footer-donate-edge);
+}
+
+.kodza-footer-donate__option {
+  position: relative;
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The state colours the text, not the option (the white copies hold their own) */
+.kodza-footer-donate__option > .kodza-footer-donate__label {
+  color: var(--kz-footer-donate-muted);
+  transition: color calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+/* The real radio covers its option: a click anywhere picks it */
+.kodza-footer-donate__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.kodza-footer-donate__label {
+  display: block;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .kodza-footer-donate__option:hover > .kodza-footer-donate__label {
+    color: var(--kz-footer-donate-fg);
+  }
+}
+
+.kodza-footer-donate__option:has(.kodza-footer-donate__input:checked) > .kodza-footer-donate__label {
+  color: var(--kz-footer-donate-fg);
+}
+
+.kodza-footer-donate__option:has(.kodza-footer-donate__input:focus-visible) {
+  outline: 2px solid var(--kz-footer-donate-fg);
+  outline-offset: 2px;
+}
+
+/* Without the script: the chosen option fills with ink */
+.kodza-footer-donate:not(.is-ready) .kodza-footer-donate__option:has(.kodza-footer-donate__input:checked) {
+  background: var(--kz-footer-donate-ink);
+}
+
+.kodza-footer-donate:not(.is-ready) .kodza-footer-donate__option:has(.kodza-footer-donate__input:checked) > .kodza-footer-donate__label {
+  color: var(--kz-footer-donate-on-ink);
+}
+
+/* The ink pill (added by the script): two windows slide in the lane, one cut at the pill's left
+   edge, one at its right edge, while the ink inside them holds still, so the labels turn white
+   exactly at its edges */
+.kodza-footer-donate__lane {
+  position: absolute;
+  inset: 4px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kodza-footer-donate__pill,
+.kodza-footer-donate__edge,
+.kodza-footer-donate__mirror {
+  position: absolute;
+  inset: 0;
+}
+
+.kodza-footer-donate__pill {
+  overflow: hidden;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))) 0 0 var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  transform: translateX(var(--kz-donate-l, 0px));
+}
+
+.kodza-footer-donate__edge {
+  overflow: hidden;
+  border-radius: 0 var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))) var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))) 0;
+  transform: translateX(calc(-1 * var(--kz-donate-l, 0px) - var(--kz-donate-r, 100%)));
+}
+
+.kodza-footer-donate__mirror {
+  background: var(--kz-footer-donate-ink);
+  color: var(--kz-footer-donate-on-ink);
+  transform: translateX(var(--kz-donate-r, 100%));
+}
+
+.kodza-footer-donate__ghost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 16px;
+}
+
+/* The free amount, under the amounts (folded by the script until Other is picked) */
+.kodza-footer-donate__other {
+  min-width: 0;
+}
+
+.kodza-footer-donate__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 200px;
+  max-width: 100%;
+  height: var(--kz-footer-donate-pill);
+  padding: 0 18px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-footer-donate-card);
+  box-shadow: inset 0 0 0 1px var(--kz-footer-donate-edge);
+  cursor: text;
+  transition: box-shadow calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-footer-donate__unit {
+  flex: none;
+  margin-right: 6px;
+  color: var(--kz-footer-donate-muted);
+}
+
+.kodza-footer-donate__amount {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.kodza-footer-donate__amount::-webkit-outer-spin-button,
+.kodza-footer-donate__amount::-webkit-inner-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.kodza-footer-donate__amount::placeholder {
+  color: var(--kz-footer-donate-muted);
+  opacity: 1;
+}
+
+.kodza-footer-donate__field:focus-within {
+  box-shadow:
+    inset 0 0 0 1.5px var(--kz-footer-donate-fg),
+    0 0 0 4px color-mix(in srgb, var(--kz-footer-donate-fg) 12%, transparent);
+}
+
+/* What it costs: the figures roll in their own windows */
+.kodza-footer-donate__sum {
+  display: grid;
+  justify-items: start;
+  row-gap: clamp(18px, 1.6vw, 28px);
+}
+
+.kodza-footer-donate__num {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-footer-donate__num > span {
+  display: block;
+}
+
+.kodza-footer-donate__cost {
+  position: relative;
+  overflow: hidden;
+}
+
+.kodza-footer-donate__cost > span {
+  display: block;
+}
+
+.kodza-footer-donate__num > .is-leaving,
+.kodza-footer-donate__word > .is-leaving,
+.kodza-footer-donate__cost > .is-leaving {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.kodza-footer-donate__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: var(--kz-footer-donate-button);
+  margin: 0;
+  padding: 0 22px 0 26px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-footer-donate-ink);
+  color: var(--kz-footer-donate-on-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Room above and below for the descenders, taken back so the button keeps its height */
+.kodza-footer-donate__word {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  margin: -0.15em 0;
+  padding: 0.15em 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-footer-donate__word > span {
+  display: block;
+}
+
+.kodza-footer-donate__word > .is-leaving {
+  top: 0.15em;
+}
+
+.kodza-footer-donate__arrow {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  transition: transform calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-footer-donate-ease);
+}
+
+@media (hover: hover) {
+  .kodza-footer-donate__button:hover .kodza-footer-donate__arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* data-rate="0" (no relief where the charity is): only the button */
+.kodza-footer-donate__sum [hidden] {
+  display: none;
+}
+
+/* The name and the site map, under one long hairline: the name over the line above, two
+   columns of the map under each of the other two cells */
+.kodza-footer-donate__map {
+  grid-row: 2;
+  padding-top: var(--kz-footer-donate-rule-gap);
+  line-height: var(--kz-font-label-leading, 1.5);
+}
+
+.kodza-footer-donate__map::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--kz-footer-donate-line);
+  transform-origin: left center;
+}
+
+.kodza-footer-donate__brand {
+  grid-column: 1 / 5;
+  justify-self: start;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--kz-footer-donate-fg);
+  text-decoration: none;
+}
+
+.kodza-footer-donate__logo {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.kodza-footer-donate__col {
+  grid-column: span 2;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.kodza-footer-donate__parent {
+  justify-self: start;
+}
+
+.kodza-footer-donate__subs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-footer-donate__subs,
+.kodza-footer-donate__sub {
+  color: var(--kz-footer-donate-muted);
+}
+
+.kodza-footer-donate__fold {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: 0 -14px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kodza-footer-donate__plus {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.kodza-footer-donate__plus::before,
+.kodza-footer-donate__plus::after {
+  content: "";
+  position: absolute;
+  top: 5.25px;
+  left: 0;
+  width: 12px;
+  height: 1.5px;
+  border-radius: calc(1px * var(--kz-radius-scale, 1));
+  background: currentColor;
+  transition: transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-footer-donate-ease);
+}
+
+.kodza-footer-donate__plus::after {
+  transform: rotate(90deg);
+}
+
+.kodza-footer-donate__col.is-open .kodza-footer-donate__plus::after {
+  transform: rotate(0deg);
+}
+
+.kodza-footer-donate__copy {
+  grid-column: 1 / 13;
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--kz-footer-donate-muted);
+  font-size: var(--kz-font-label-size, 13px);
+  line-height: var(--kz-font-label-leading, 1.35);
+}
+
+.kodza-footer-donate__copy > span:first-child {
+  margin-right: auto;
+}
+
+/* Links: the underline draws from the left */
+.kodza-footer-donate__link,
+.kodza-footer-donate__parent,
+.kodza-footer-donate__sub {
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition:
+    color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    background-size calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-donate-ease);
+}
+
+.kodza-footer-donate__parent {
+  color: var(--kz-footer-donate-fg);
+}
+
+@media (hover: hover) {
+  .kodza-footer-donate__link:hover,
+  .kodza-footer-donate__parent:hover,
+  .kodza-footer-donate__sub:hover {
+    color: var(--kz-footer-donate-fg);
+    background-size: 100% 1px;
+  }
+}
+
+.kodza-footer-donate__link:focus-visible,
+.kodza-footer-donate__parent:focus-visible,
+.kodza-footer-donate__sub:focus-visible,
+.kodza-footer-donate__brand:focus-visible,
+.kodza-footer-donate__button:focus-visible,
+.kodza-footer-donate__fold:focus-visible {
+  outline: 2px solid var(--kz-footer-donate-fg);
+  outline-offset: 3px;
+}
+
+.kodza-footer-donate__link:focus-visible,
+.kodza-footer-donate__parent:focus-visible,
+.kodza-footer-donate__sub:focus-visible {
+  color: var(--kz-footer-donate-fg);
+}
+
+/* Held out of sight until the entrance plays (the script takes it from there) */
+@media (prefers-reduced-motion: no-preference) {
+  .kodza-footer-donate.is-ready:not(.is-shown) .kodza-footer-donate__inner {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-footer-donate__option > .kodza-footer-donate__label,
+  .kodza-footer-donate__field,
+  .kodza-footer-donate__arrow,
+  .kodza-footer-donate__plus::before,
+  .kodza-footer-donate__plus::after,
+  .kodza-footer-donate__link,
+  .kodza-footer-donate__parent,
+  .kodza-footer-donate__sub {
+    transition: none;
+  }
+}
+
+/* Narrower: the line above, the choice and what it costs side by side; the map in three */
+@container kodza-footer-donate (max-width: 1100px) {
+  .kodza-footer-donate__give {
+    row-gap: clamp(24px, 4cqi, 40px);
+  }
+
+  .kodza-footer-donate__give > .kodza-footer-donate__cell:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .kodza-footer-donate__pick,
+  .kodza-footer-donate__sum {
+    grid-column: span 6;
+  }
+
+  .kodza-footer-donate__map {
+    row-gap: 32px;
+  }
+
+  .kodza-footer-donate__brand {
+    grid-column: 1 / -1;
+  }
+
+  .kodza-footer-donate__col {
+    grid-column: span 3;
+  }
+
+  .kodza-footer-donate__copy {
+    grid-row: 3;
+  }
+}
+
+/* A phone: one column, the amounts and the button take the width, the map folds into
+   accordions */
+@container kodza-footer-donate (max-width: 760px) {
+  .kodza-footer-donate__give > .kodza-footer-donate__cell,
+  .kodza-footer-donate__col {
+    grid-column: 1 / -1;
+  }
+
+  .kodza-footer-donate__pick,
+  .kodza-footer-donate__sum {
+    justify-items: stretch;
+  }
+
+  .kodza-footer-donate__option {
+    flex: 1 1 auto;
+    padding: 0 10px;
+  }
+
+  .kodza-footer-donate__ghost {
+    padding: 0 10px;
+  }
+
+  .kodza-footer-donate__field {
+    width: 100%;
+  }
+
+  .kodza-footer-donate__button {
+    justify-content: center;
+  }
+
+  .kodza-footer-donate__map {
+    row-gap: 24px;
+  }
+
+  .kodza-footer-donate__copy > span:first-child {
+    flex-basis: 100%;
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__map {
+    row-gap: 0;
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__brand {
+    margin-bottom: 16px;
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__col {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__col + .kodza-footer-donate__col {
+    border-top: 1px solid var(--kz-footer-donate-line);
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__parent {
+    margin: 10px 0;
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__fold {
+    display: inline-flex;
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__subs {
+    grid-column: 1 / -1;
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__subs > li:last-child {
+    padding-bottom: 14px;
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__col:not(.is-open) .kodza-footer-donate__subs {
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+  }
+
+  .kodza-footer-donate.is-ready .kodza-footer-donate__col.is-moving .kodza-footer-donate__subs {
+    overflow: clip;
+  }
+}
+
+/* The free amount stays folded until Other is picked (the script opens it) */
+.kodza-footer-donate.is-ready .kodza-footer-donate__pick:not(.is-other) .kodza-footer-donate__other {
+  height: 0;
+  overflow: clip;
+  visibility: hidden;
+}
+
+.kodza-footer-donate.is-ready .kodza-footer-donate__pick.is-moving .kodza-footer-donate__other {
+  overflow: clip;
+}
+
+.kodza-footer-donate.is-ready .kodza-footer-donate__pick:not(.is-other) {
+  row-gap: 0;
+}
+
+.kodza-footer-donate.is-ready .kodza-footer-donate__pick:not(.is-other) .kodza-footer-donate__track + .kodza-footer-donate__track {
+  margin-top: 10px;
+}
+
+/* kodza-guard fb4418f3a98f — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-footer-donate__option):not(#_) {
+  outline: revert;
+  background-color: revert;
+  background-image: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-footer-donate__button):not(#_),
+:where(.kodza-footer-donate__fold):not(#_),
+:where(.kodza-footer-donate__sub):not(#_),
+:where(.kodza-footer-donate__link):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-footer-donate__brand):not(#_) {
+  outline: revert;
+  margin-bottom: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-footer-donate__parent):not(#_) {
+  margin: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-footer-donate__subs li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-donate__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  padding-bottom: revert;
+}
+
+:where(.kodza-footer-donate__text):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-footer-donate__text):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-footer-donate:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__row:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__cell:not(#_),
+.kodza-footer-donate__dim:not(#_),
+.kodza-footer-donate__lane:not(#_),
+.kodza-footer-donate__pill:not(#_),
+.kodza-footer-donate__edge:not(#_),
+.kodza-footer-donate__mirror:not(#_),
+.kodza-footer-donate__other:not(#_),
+.kodza-footer-donate__unit:not(#_),
+.kodza-footer-donate__cost:not(#_),
+.kodza-footer-donate__num:not(#_),
+.kodza-footer-donate__word:not(#_),
+.kodza-footer-donate__col:not(#_),
+.kodza-footer-donate__plus:not(#_),
+.kodza-footer-donate__year:not(#_),
+.kodza-footer-donate__text span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-donate__cost span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-donate__num span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-donate__word span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-donate__brand span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-donate__copy span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-footer-donate__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__track:not(#_) {
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__legend:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__option:not(#_) {
+  border: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__input:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-footer-donate__field:not(#_) {
+  border: revert;
+  margin: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__amount:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  max-width: revert;
+  max-height: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-footer-donate__button:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-footer-donate__arrow:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__brand:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  margin-top: revert;
+  margin-right: revert;
+  margin-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__logo:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__parent:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__fold:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-footer-donate__subs:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__sub:not(#_),
+.kodza-footer-donate__link:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__copy:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__subs li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-donate__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  padding-top: revert;
+  padding-right: revert;
+  padding-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-donate__legend:not(#_):where(:not([hidden])),
+.kodza-footer-donate__input:not(#_):where(:not([hidden])),
+.kodza-footer-donate__amount:not(#_):where(:not([hidden])),
+.kodza-footer-donate__parent:not(#_):where(:not([hidden])),
+.kodza-footer-donate__subs:not(#_):where(:not([hidden])),
+.kodza-footer-donate__sub:not(#_):where(:not([hidden])),
+.kodza-footer-donate__link:not(#_):where(:not([hidden])),
+.kodza-footer-donate__subs li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-donate__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-footer-donate__legend:not(#_):where([hidden]),
+.kodza-footer-donate__input:not(#_):where([hidden]),
+.kodza-footer-donate__amount:not(#_):where([hidden]),
+.kodza-footer-donate__parent:not(#_):where([hidden]),
+.kodza-footer-donate__subs:not(#_):where([hidden]),
+.kodza-footer-donate__sub:not(#_):where([hidden]),
+.kodza-footer-donate__link:not(#_):where([hidden]),
+.kodza-footer-donate__subs li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-donate__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-footer-donate__map:not(#_)::before,
+.kodza-footer-donate__plus:not(#_)::before,
+.kodza-footer-donate__plus:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-footer-donate:not(#_) {
+  display: block;
+  box-sizing: border-box;
+  padding: 0;
+  background: var(--kz-footer-donate-bg);
+  color: var(--kz-footer-donate-fg);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.kodza-footer-donate__row:not(#_) {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0 0 var(--kz-footer-donate-air);
+  border: 0;
+}
+
+.kodza-footer-donate__give:not(#_),
+.kodza-footer-donate__map:not(#_),
+.kodza-footer-donate__copy:not(#_) {
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, clamp(14px, 1cqi, 18px));
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: var(--kz-font-label-leading, 1.3);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-footer-donate__text:not(#_) {
+  margin: 0;
+}
+
+.kodza-footer-donate__legend:where(legend):not(#_) {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.kodza-footer-donate__track:not(#_) {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-footer-donate-card);
+  box-shadow: inset 0 0 0 1px var(--kz-footer-donate-edge);
+}
+
+.kodza-footer-donate__option:not(#_) {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+}
+
+.kodza-footer-donate__input:not(#_) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.kodza-footer-donate__option:has(.kodza-footer-donate__input:focus-visible):not(#_) {
+  outline: 2px solid var(--kz-footer-donate-fg);
+  outline-offset: 2px;
+}
+
+.kodza-footer-donate:not(.is-ready) .kodza-footer-donate__option:has(.kodza-footer-donate__input:checked):not(#_) {
+  background: var(--kz-footer-donate-ink);
+}
+
+.kodza-footer-donate__field:not(#_) {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 18px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-footer-donate-card);
+  box-shadow: inset 0 0 0 1px var(--kz-footer-donate-edge);
+  transition: box-shadow calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-footer-donate__amount:not(#_) {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.kodza-footer-donate__amount:not(#_)::-webkit-outer-spin-button,
+.kodza-footer-donate__amount:not(#_)::-webkit-inner-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.kodza-footer-donate__amount:not(#_)::placeholder {
+  color: var(--kz-footer-donate-muted);
+  opacity: 1;
+}
+
+.kodza-footer-donate__field:focus-within:not(#_) {
+  box-shadow: inset 0 0 0 1.5px var(--kz-footer-donate-fg),
+    0 0 0 4px color-mix(in srgb, var(--kz-footer-donate-fg) 12%, transparent);
+}
+
+.kodza-footer-donate__button:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: var(--kz-footer-donate-button);
+  margin: 0;
+  padding: 0 22px 0 26px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-footer-donate-ink);
+  color: var(--kz-footer-donate-on-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-footer-donate__arrow:not(#_) {
+  display: block;
+  transition: transform calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-footer-donate-ease);
+}
+
+.kodza-footer-donate__sum [hidden]:not(#_) {
+  display: none;
+}
+
+.kodza-footer-donate__map:not(#_) {
+  padding-top: var(--kz-footer-donate-rule-gap);
+  line-height: var(--kz-font-label-leading, 1.5);
+}
+
+.kodza-footer-donate__brand:not(#_) {
+  display: inline-flex;
+  color: var(--kz-footer-donate-fg);
+  text-decoration: none;
+}
+
+.kodza-footer-donate__logo:not(#_) {
+  display: block;
+}
+
+.kodza-footer-donate__subs:not(#_) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-footer-donate__subs:not(#_),
+.kodza-footer-donate__sub:not(#_) {
+  color: var(--kz-footer-donate-muted);
+}
+
+.kodza-footer-donate__fold:not(#_) {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: 0 -14px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kodza-footer-donate__copy:not(#_) {
+  display: flex;
+  margin: 0;
+  color: var(--kz-footer-donate-muted);
+  font-size: var(--kz-font-label-size, 13px);
+  line-height: var(--kz-font-label-leading, 1.35);
+}
+
+.kodza-footer-donate__link:not(#_),
+.kodza-footer-donate__parent:not(#_),
+.kodza-footer-donate__sub:not(#_) {
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  transition: color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    background-size calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-donate-ease);
+}
+
+.kodza-footer-donate__parent:not(#_) {
+  color: var(--kz-footer-donate-fg);
+}
+
+@media (hover: hover) {
+  .kodza-footer-donate__link:hover:not(#_),
+  .kodza-footer-donate__parent:hover:not(#_),
+  .kodza-footer-donate__sub:hover:not(#_) {
+    color: var(--kz-footer-donate-fg);
+  }
+}
+
+.kodza-footer-donate__link:focus-visible:not(#_),
+.kodza-footer-donate__parent:focus-visible:not(#_),
+.kodza-footer-donate__sub:focus-visible:not(#_),
+.kodza-footer-donate__brand:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-footer-donate-fg);
+  outline-offset: 3px;
+}
+
+.kodza-footer-donate__button:focus-visible:not(#_),
+.kodza-footer-donate__fold:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-footer-donate-fg);
+  outline-offset: 3px;
+}
+
+.kodza-footer-donate__link:focus-visible:not(#_),
+.kodza-footer-donate__parent:focus-visible:not(#_),
+.kodza-footer-donate__sub:focus-visible:not(#_) {
+  color: var(--kz-footer-donate-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-footer-donate__field:not(#_),
+  .kodza-footer-donate__arrow:not(#_),
+  .kodza-footer-donate__link:not(#_),
+  .kodza-footer-donate__parent:not(#_),
+  .kodza-footer-donate__sub:not(#_) {
+    transition: none;
+  }
+}
+
+@container kodza-footer-donate (max-width: 760px) {
+  .kodza-footer-donate__option:not(#_) {
+    padding: 0 10px;
+  }
+}
+
+@container kodza-footer-donate (max-width: 760px) {
+  .kodza-footer-donate__button:not(#_) {
+    justify-content: center;
+  }
+}
+
+@container kodza-footer-donate (max-width: 760px) {
+  .kodza-footer-donate.is-ready .kodza-footer-donate__brand:not(#_) {
+    margin-bottom: 16px;
+  }
+}
+
+@container kodza-footer-donate (max-width: 760px) {
+  .kodza-footer-donate.is-ready .kodza-footer-donate__parent:not(#_) {
+    margin: 10px 0;
+  }
+}
+
+@container kodza-footer-donate (max-width: 760px) {
+  .kodza-footer-donate.is-ready .kodza-footer-donate__fold:not(#_) {
+    display: inline-flex;
+  }
+}
+
+@container kodza-footer-donate (max-width: 760px) {
+  .kodza-footer-donate.is-ready .kodza-footer-donate__subs > li:last-child:not(#_) {
+    padding-bottom: 14px;
+  }
+}
+
+.kodza-footer-donate.is-ready .kodza-footer-donate__pick:not(.is-other) .kodza-footer-donate__track + .kodza-footer-donate__track:not(#_) {
+  margin-top: 10px;
+}

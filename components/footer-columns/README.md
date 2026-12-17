@@ -2,7 +2,7 @@
 
 [![Footer Columns, live on kodza.dev](https://kodza.dev/anim/footer-columns/og.jpg)](https://kodza.dev/components/footer-columns/)
 
-A site footer: the logo and a line, up to five columns of links under mono titles, a bottom row with the year, legal pages and Back to top; under a link, a line comes in from the left.
+A site footer: the logo and a line, up to five columns of links under mono titles, a bottom row with the year and Back to top; --legal folds the mandatory notice after three lines and unfolds it on demand.
 
 **[Live demo](https://kodza.dev/components/footer-columns/)** · Footer · HTML, CSS, JS · No dependencies
 
@@ -11,8 +11,8 @@ A site footer: the logo and a line, up to five columns of links under mono title
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-footer-columns.html`](kodza-footer-columns.html) | 3.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-footer-columns.css`](kodza-footer-columns.css) | 22.8 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-footer-columns.js`](kodza-footer-columns.js) | 6.1 KB | The script. One copy per page runs every instance. |
+| [`kodza-footer-columns.css`](kodza-footer-columns.css) | 33.6 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-footer-columns.js`](kodza-footer-columns.js) | 8.7 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -56,6 +56,10 @@ CSS variables, set on `.kodza-footer-columns` itself:
 | `--kz-footer-columns-gap` | `clamp(32px, 5vw, 80px)` | between the brand and the columns |
 | `--kz-footer-columns-mono` | `var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace))` | titles and the © |
 | `--kz-footer-columns-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
+| `--kz-footer-columns-notice-lines` | `3` | --legal: the lines shown before Read the full notice |
+| `--kz-footer-columns-notice-width` | `76ch` | --legal: the notice's measure |
+
+- Modifiers: `.kodza-footer-columns--legal`
 
 ## Dark mode
 

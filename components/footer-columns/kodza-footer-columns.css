@@ -4,6 +4,9 @@
    titles, then a bottom row with the year, the legal pages, the networks and Back to top. On
    hover, a line comes in under a link from the left and leaves by the right, and the arrow of
    Back to top rolls up. On phones the columns go two by two: nothing is hidden.
+   --legal adds the notice a bank, a broker or an insurer must show (registration, the loan
+   warning, the mediator): folded after three lines, Read the full notice unfolds it at its real
+   height while the fade melts away. Without the script it is all there, unfolded.
    Everything is tuned with the --kz-footer-columns-* variables. */
 .kodza-footer-columns {
   --kz-footer-columns-bg: var(--kz-color-paper, #ffffff);
@@ -16,6 +19,8 @@
   --kz-footer-columns-gap: clamp(32px, 5vw, 80px); /* between the brand and the columns */
   --kz-footer-columns-mono: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace)); /* titles and the © */
   --kz-footer-columns-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kz-footer-columns-notice-lines: 3; /* --legal: the lines shown before Read the full notice */
+  --kz-footer-columns-notice-width: 76ch; /* --legal: the notice's measure */
 
   display: block;
   box-sizing: border-box;
@@ -279,19 +284,189 @@
   }
 }
 
+/* --legal: the notice, under a hairline, its text on the line of the columns */
+.kodza-footer-columns__notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px var(--kz-footer-columns-gap);
+  margin-top: clamp(56px, 7vw, 96px);
+  padding-top: 24px;
+  border-top: 1px solid var(--kz-footer-columns-line);
+}
+
+.kodza-footer-columns--legal .kodza-footer-columns__base {
+  margin-top: 28px;
+}
+
+.kodza-footer-columns__notice .kodza-footer-columns__title {
+  margin: 0;
+}
+
+.kodza-footer-columns__body {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* The fine print: the warning in ink, the rest muted, cut by a fade that melts away once open */
+.kodza-footer-columns__fine {
+  max-width: var(--kz-footer-columns-notice-width);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--kz-footer-columns-muted);
+}
+
+.kodza-footer-columns__fine p {
+  margin: 0 0 0.8em;
+  text-wrap: pretty;
+}
+
+.kodza-footer-columns__fine p:last-child {
+  margin-bottom: 0;
+}
+
+.kodza-footer-columns__fine strong {
+  color: var(--kz-footer-columns-fg);
+  font-weight: 500;
+}
+
+.kodza-footer-columns__notice.is-foldable .kodza-footer-columns__fine {
+  max-height: calc(var(--kz-footer-columns-notice-lines) * 1.6em);
+  overflow: hidden;
+  -webkit-mask: linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent) top / 100% 100% no-repeat;
+  mask: linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent) top / 100% 100% no-repeat;
+  transition:
+    -webkit-mask-size calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-footer-columns-ease),
+    mask-size calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-footer-columns-ease);
+}
+
+.kodza-footer-columns__notice.is-open .kodza-footer-columns__fine,
+.kodza-footer-columns__notice.is-short .kodza-footer-columns__fine {
+  max-height: none;
+  -webkit-mask-size: 100% 400%;
+  mask-size: 100% 400%;
+}
+
+.kodza-footer-columns__notice.is-closing .kodza-footer-columns__fine {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* Read the full notice: only with the script, and only when there is more to read */
+.kodza-footer-columns__more {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0 0 0 -12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: none;
+  color: var(--kz-footer-columns-fg);
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  line-height: 1;
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-footer-columns__notice.is-foldable .kodza-footer-columns__more {
+  display: inline-flex;
+}
+
+.kodza-footer-columns__notice.is-short .kodza-footer-columns__more {
+  display: none;
+}
+
+@media (hover: hover) {
+  .kodza-footer-columns__more:hover {
+    background-color: var(--kz-footer-columns-soft);
+  }
+}
+
+.kodza-footer-columns__more:focus-visible {
+  outline: 2px solid var(--kz-footer-columns-fg);
+  outline-offset: 2px;
+}
+
+/* Its words roll: the old one goes up, the new one comes from below; the chevron turns */
+.kodza-footer-columns__words {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.kodza-footer-columns__words > span {
+  grid-area: 1 / 1;
+  transition:
+    transform calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-columns-ease),
+    opacity calc(0.25s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-footer-columns__words > span:nth-child(2),
+.kodza-footer-columns__more[aria-expanded="true"] .kodza-footer-columns__words > span:first-child {
+  opacity: 0;
+  transform: translateY(-110%);
+}
+
+.kodza-footer-columns__words > span:nth-child(2) {
+  transform: translateY(110%);
+}
+
+.kodza-footer-columns__more[aria-expanded="true"] .kodza-footer-columns__words > span:nth-child(2) {
+  opacity: 1;
+  transform: none;
+}
+
+.kodza-footer-columns__more svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-columns-ease);
+}
+
+.kodza-footer-columns__more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-footer-columns__fine,
+  .kodza-footer-columns__words > span,
+  .kodza-footer-columns__more svg {
+    transition: none;
+  }
+}
+
+@container kodza-footer-columns (max-width: 960px) {
+  .kodza-footer-columns__notice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* An email address keeps its own case, whatever the labels' case (--kz-font-label-case) */
 .kodza-footer-columns__link[href^="mailto:"] {
   text-transform: none;
 }
 
-/* kodza-guard 5b64aeaad769 — generated by Kodza, do not edit.
+/* kodza-guard fe8dbb35c915 — generated by Kodza, do not edit.
    Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
    component. :not(#_) is always true and weighs as much as an id, so these lines win over
    theme rules made of classes and tags. Customise the component through its --kz-* variables. */
 
 /* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
 
-:where(.kodza-footer-columns__logo):not(#_) {
+:where(.kodza-footer-columns__logo):not(#_),
+:where(.kodza-footer-columns__more):not(#_) {
   outline: revert;
   outline-offset: revert;
 }
@@ -349,7 +524,12 @@
 .kodza-footer-columns__year:not(#_),
 .kodza-footer-columns__end:not(#_),
 .kodza-footer-columns__arrow:not(#_),
-.kodza-footer-columns__logo span:where(:not([class*="kodza-"])):not(#_) {
+.kodza-footer-columns__notice:not(#_),
+.kodza-footer-columns__body:not(#_),
+.kodza-footer-columns__fine:not(#_),
+.kodza-footer-columns__words:not(#_),
+.kodza-footer-columns__logo span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-columns__words span:where(:not([class*="kodza-"])):not(#_) {
   box-sizing: revert;
 }
 
@@ -537,6 +717,25 @@
   vertical-align: revert;
 }
 
+.kodza-footer-columns__more:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
 .kodza-footer-columns__links li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__links :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_),
 .kodza-footer-columns__row li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__row :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
   border: revert;
@@ -570,7 +769,8 @@
   vertical-align: revert;
 }
 
-.kodza-footer-columns__arrow svg:where(:not([class*="kodza-"])):not(#_) {
+.kodza-footer-columns__arrow svg:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-columns__more svg:where(:not([class*="kodza-"])):not(#_) {
   border: revert;
   margin: revert;
   padding: revert;
@@ -603,12 +803,80 @@
   vertical-align: revert;
 }
 
+.kodza-footer-columns__fine p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__fine :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-columns__fine strong:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__fine :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
 .kodza-footer-columns__pitch:not(#_):where(:not([hidden])),
 .kodza-footer-columns__title:not(#_):where(:not([hidden])),
 .kodza-footer-columns__link:not(#_):where(:not([hidden])),
 .kodza-footer-columns__copy:not(#_):where(:not([hidden])),
 .kodza-footer-columns__links li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__links :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
-.kodza-footer-columns__row li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__row :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+.kodza-footer-columns__row li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__row :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-footer-columns__fine p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__fine :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-footer-columns__fine strong:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__fine :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-footer-columns__more svg:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])) {
   display: revert;
 }
 
@@ -617,7 +885,10 @@
 .kodza-footer-columns__link:not(#_):where([hidden]),
 .kodza-footer-columns__copy:not(#_):where([hidden]),
 .kodza-footer-columns__links li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__links :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
-.kodza-footer-columns__row li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__row :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+.kodza-footer-columns__row li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__row :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-footer-columns__fine p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__fine :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-footer-columns__fine strong:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-columns__fine :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-footer-columns__more svg:where(:not([class*="kodza-"])):not(#_):where([hidden]) {
   display: none;
 }
 
@@ -775,6 +1046,74 @@
 @media (prefers-reduced-motion: reduce) {
   .kodza-footer-columns__link:not(#_),
   .kodza-footer-columns__arrow svg:not(#_) {
+    transition: none;
+  }
+}
+
+.kodza-footer-columns__notice .kodza-footer-columns__title:not(#_) {
+  margin: 0;
+}
+
+.kodza-footer-columns__fine p:not(#_) {
+  margin: 0 0 0.8em;
+}
+
+.kodza-footer-columns__fine p:last-child:not(#_) {
+  margin-bottom: 0;
+}
+
+.kodza-footer-columns__fine strong:not(#_) {
+  color: var(--kz-footer-columns-fg);
+  font-weight: 500;
+}
+
+.kodza-footer-columns__more:not(#_) {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin: 0 0 0 -12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: none;
+  color: var(--kz-footer-columns-fg);
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  line-height: 1;
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+  transition: background-color calc(0.2s * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-footer-columns__notice.is-foldable .kodza-footer-columns__more:not(#_) {
+  display: inline-flex;
+}
+
+.kodza-footer-columns__notice.is-short .kodza-footer-columns__more:not(#_) {
+  display: none;
+}
+
+@media (hover: hover) {
+  .kodza-footer-columns__more:hover:not(#_) {
+    background-color: var(--kz-footer-columns-soft);
+  }
+}
+
+.kodza-footer-columns__more:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-footer-columns-fg);
+  outline-offset: 2px;
+}
+
+.kodza-footer-columns__more svg:not(#_) {
+  transition: transform calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-columns-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-footer-columns__more svg:not(#_) {
     transition: none;
   }
 }

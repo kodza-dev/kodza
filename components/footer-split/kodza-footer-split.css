@@ -1,0 +1,1851 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Footer Split
+   The footer of a place that answers to others: a museum, a festival, a school, a foundation.
+   Twelve columns: the mark and the name on the left five, the © at their foot; the right seven
+   split in two. First the hours (the second line says, on the place's clock, if it is open now),
+   the address and who to call, next to the network it belongs to and its logo; under a hairline
+   each, the socials and the letter (one underlined field, the button on its line); under one long
+   hairline, the site map in three columns, sub-pages marked with a turn arrow. It comes in as it
+   scrolls into view: the mark rises, the name line by line, each hairline draws and the lines
+   under it rise from behind their own mask as it passes. On phones it stacks and the map folds
+   into accordions; without the script it stays open.
+   Everything is tuned with the --kz-footer-split-* variables. */
+.kodza-footer-split {
+  --kz-footer-split-bg: var(--kz-color-page, #ffffff);
+  --kz-footer-split-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-footer-split-muted: color-mix(in srgb, var(--kz-footer-split-fg) var(--kz-text-muted, 62%), transparent);
+  --kz-footer-split-line: color-mix(in srgb, var(--kz-footer-split-fg) 22%, transparent); /* hairlines and the letter's line */
+  --kz-footer-split-width: calc(var(--kz-page-width, 1440px) + 2 * var(--kz-footer-split-pad)); /* the content, centred */
+  --kz-footer-split-pad: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-footer-split-gap: clamp(14px, 1vw, 20px); /* between the twelve columns */
+  --kz-footer-split-air: clamp(56px, 5.6vw, 120px); /* under a row */
+  --kz-footer-split-rule-gap: clamp(14px, 1.5vw, 28px); /* from a hairline to its text */
+  --kz-footer-split-logo: clamp(160px, 15.4vw, 308px); /* the mark's width */
+  --kz-footer-split-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--kz-footer-split-bg);
+  color: var(--kz-footer-split-fg);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-align: left;
+  container: kodza-footer-split / inline-size;
+}
+
+/* Centred by its margins (no margin: auto, which some browsers read late) */
+.kodza-footer-split__inner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 1fr auto;
+  column-gap: var(--kz-footer-split-gap);
+  box-sizing: border-box;
+  margin: 0 max(0px, calc((100% - var(--kz-footer-split-width)) / 2));
+  padding-top: clamp(24px, 2vw, 40px);
+  padding-bottom: clamp(18px, 1.4vw, 28px);
+  padding-left: max(var(--kz-footer-split-pad), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--kz-footer-split-pad), env(safe-area-inset-right, 0px));
+}
+
+.kodza-footer-split__subs,
+.kodza-footer-split__subs ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-footer-split__text,
+.kodza-footer-split__part,
+.kodza-footer-split__head,
+.kodza-footer-split__social,
+.kodza-footer-split__desc,
+.kodza-footer-split__note,
+.kodza-footer-split__copy {
+  margin: 0;
+}
+
+/* The mark and the name */
+.kodza-footer-split__brand {
+  grid-column: 1 / 6;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.kodza-footer-split__logo {
+  display: block;
+  width: var(--kz-footer-split-logo);
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.kodza-footer-split__logo svg,
+.kodza-footer-split__logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: currentColor;
+}
+
+.kodza-footer-split__shape {
+  transform-box: fill-box;
+}
+
+.kodza-footer-split__name {
+  margin: clamp(18px, 1.7vw, 34px) 0 0;
+  font-family: var(--kz-logo-font, var(--kz-font-display, inherit));
+  font-size: calc(clamp(30px, 2.65vw, 56px) * var(--kz-logo-scale, var(--kz-font-display-scale, 1)));
+  font-weight: var(--kz-logo-weight, var(--kz-font-display-weight, 500));
+  line-height: 0.9;
+  letter-spacing: var(--kz-logo-tracking, var(--kz-font-display-tracking, -0.045em));
+  text-transform: var(--kz-logo-case, var(--kz-font-display-case, inherit));
+}
+
+/* Each line of the name rises from behind its own mask (the padding keeps the descenders) */
+.kodza-footer-split__line {
+  display: block;
+  overflow: hidden;
+  margin-bottom: -0.1em;
+  padding-bottom: 0.1em;
+}
+
+.kodza-footer-split__line > span {
+  display: block;
+}
+
+.kodza-footer-split__line--caps {
+  text-transform: uppercase;
+}
+
+/* The right seven columns: rows of two halves */
+.kodza-footer-split__body {
+  grid-column: 6 / 13;
+  grid-row: 1 / 3;
+  min-width: 0;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, clamp(14px, 1cqi, 18px));
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: var(--kz-font-label-leading, 1.3);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+/* A touch screen keeps 16px, under which phones zoom into the email field */
+@media (pointer: coarse) {
+  .kodza-footer-split__body {
+    font-size: var(--kz-font-label-size, clamp(16px, 1cqi, 18px));
+  }
+}
+
+.kodza-footer-split__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--kz-footer-split-gap);
+  padding-bottom: var(--kz-footer-split-air);
+}
+
+.kodza-footer-split__row--info {
+  padding-bottom: calc(var(--kz-footer-split-air) * 1.65);
+}
+
+.kodza-footer-split__row:last-child {
+  padding-bottom: 0;
+}
+
+.kodza-footer-split__cell {
+  position: relative;
+  min-width: 0;
+}
+
+/* Hairlines: one per half in the letter row, one across the site map */
+.kodza-footer-split__ruled,
+.kodza-footer-split__map {
+  padding-top: var(--kz-footer-split-rule-gap);
+}
+
+.kodza-footer-split__ruled::before,
+.kodza-footer-split__map::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--kz-footer-split-line);
+  transform-origin: left center;
+}
+
+/* The first row: its paragraphs apart, every other heading sits on its text */
+.kodza-footer-split__row--info .kodza-footer-split__cell:not(.kodza-footer-split__cell--part) {
+  display: grid;
+  align-content: start;
+  gap: 1.3em;
+}
+
+.kodza-footer-split__text > span {
+  display: block;
+}
+
+.kodza-footer-split__state,
+.kodza-footer-split__num {
+  position: relative;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.kodza-footer-split__text > .kodza-footer-split__state {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kodza-footer-split__num {
+  display: inline-block;
+  box-sizing: content-box;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-footer-split__state > span,
+.kodza-footer-split__num > span {
+  display: block;
+}
+
+.kodza-footer-split__state > .is-leaving,
+.kodza-footer-split__num > .is-leaving {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.kodza-footer-split__cell--part {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--kz-footer-split-gap);
+}
+
+.kodza-footer-split__part {
+  flex: 0 1 13em;
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+/* The letter row: names in ink, the rest muted */
+.kodza-footer-split__head {
+  color: var(--kz-footer-split-fg);
+}
+
+.kodza-footer-split__social,
+.kodza-footer-split__desc {
+  color: var(--kz-footer-split-muted);
+}
+
+.kodza-footer-split__desc {
+  max-width: 26em;
+  text-wrap: pretty;
+}
+
+.kodza-footer-split__form {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin-top: clamp(20px, 1.9vw, 38px);
+  border-bottom: 1px solid transparent;
+}
+
+/* The line under the field and the button, drawn left to right as they rise */
+.kodza-footer-split__form::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--kz-footer-split-line);
+  transform-origin: left center;
+  transition: background-color calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease);
+  pointer-events: none;
+}
+
+/* One line under the field and the button: the ink draws along all of it while you write */
+.kodza-footer-split__form::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background: var(--kz-footer-split-fg);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease);
+  pointer-events: none;
+}
+
+.kodza-footer-split__form:focus-within::after,
+.kodza-footer-split__form.is-error::after,
+.kodza-footer-split__form.is-sending::after,
+.kodza-footer-split__form.is-done::after {
+  transform: scaleX(1);
+}
+
+.kodza-footer-split__field {
+  position: relative;
+  display: block;
+  height: 38px;
+  cursor: text;
+}
+
+.kodza-footer-split__input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 13px 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--kz-footer-split-fg);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+}
+
+/* The label sits where you type, and rolls up out of sight once there is something written */
+.kodza-footer-split__label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  overflow: hidden;
+  color: var(--kz-footer-split-muted);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.kodza-footer-split__label > span {
+  display: block;
+  transition: transform calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease);
+}
+
+.kodza-footer-split__input:not(:placeholder-shown) + .kodza-footer-split__label > span {
+  transform: translateY(-110%);
+}
+
+/* The button sits on the field's line: the word, then an arrow that passes when the address holds */
+.kodza-footer-split__send {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 38px;
+  margin: 0;
+  padding: 0 0 6px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--kz-footer-split-muted);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 1em);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: 1;
+  text-transform: var(--kz-font-label-case, inherit);
+  cursor: pointer;
+  transition: color calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease);
+}
+
+.kodza-footer-split__form.is-armed .kodza-footer-split__send,
+.kodza-footer-split__form.is-sending .kodza-footer-split__send,
+.kodza-footer-split__form.is-done .kodza-footer-split__send {
+  color: var(--kz-footer-split-fg);
+}
+
+.kodza-footer-split__form.is-sending .kodza-footer-split__send {
+  cursor: progress;
+}
+
+.kodza-footer-split__arrow {
+  display: block;
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  margin-bottom: 0.17em;
+  overflow: hidden;
+}
+
+.kodza-footer-split__arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kodza-footer-split__word {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0.12em 0;
+  white-space: nowrap;
+}
+
+.kodza-footer-split__word > span {
+  display: block;
+}
+
+.kodza-footer-split__word > .is-leaving {
+  position: absolute;
+  top: 0.12em;
+  left: 0;
+  right: 0;
+}
+
+/* Under the line: the error, or the thanks, in the same place */
+.kodza-footer-split__note {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  margin-top: 10px;
+  overflow: hidden;
+  font-size: var(--kz-font-label-size, 13px);
+  line-height: var(--kz-font-label-leading, 1.35);
+  pointer-events: none;
+}
+
+.kodza-footer-split__error,
+.kodza-footer-split__done {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  transform: translateY(110%);
+  visibility: hidden;
+  transition:
+    transform calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease),
+    visibility 0s linear calc(0.45s * var(--kz-motion-scale, 1));
+}
+
+.kodza-footer-split__error::before {
+  content: "!";
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-top: 0.05em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kodza-footer-split__done {
+  color: var(--kz-footer-split-muted);
+}
+
+.kodza-footer-split__form.is-error .kodza-footer-split__error,
+.kodza-footer-split__form.is-done .kodza-footer-split__done {
+  transform: none;
+  visibility: visible;
+  transition: transform calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease);
+}
+
+/* The site map: a long hairline, then three columns, on the same lines as its heading */
+.kodza-footer-split__map {
+  line-height: 1.5;
+}
+
+.kodza-footer-split__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--kz-footer-split-gap);
+}
+
+.kodza-footer-split__col {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.kodza-footer-split__parent {
+  justify-self: start;
+  color: var(--kz-footer-split-fg);
+}
+
+.kodza-footer-split__subs,
+.kodza-footer-split__sub {
+  color: var(--kz-footer-split-muted);
+}
+
+.kodza-footer-split__turn,
+.kodza-footer-split__out {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kodza-footer-split__turn {
+  margin-right: 0.35em;
+  vertical-align: -0.02em;
+}
+
+.kodza-footer-split__out {
+  margin-left: 0.2em;
+  vertical-align: 0.02em;
+}
+
+.kodza-footer-split__fold {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: 0 -14px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kodza-footer-split__plus {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.kodza-footer-split__plus::before,
+.kodza-footer-split__plus::after {
+  content: "";
+  position: absolute;
+  top: 5.25px;
+  left: 0;
+  width: 12px;
+  height: 1.5px;
+  border-radius: calc(1px * var(--kz-radius-scale, 1));
+  background: currentColor;
+  transition: transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease);
+}
+
+.kodza-footer-split__plus::after {
+  transform: rotate(90deg);
+}
+
+.kodza-footer-split__col.is-open .kodza-footer-split__plus::after {
+  transform: rotate(0deg);
+}
+
+/* The ©, small, at the foot of the left columns */
+.kodza-footer-split__copy {
+  grid-column: 1 / 6;
+  grid-row: 2;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-top: var(--kz-footer-split-air);
+  color: var(--kz-footer-split-muted);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: var(--kz-font-label-leading, 1.35);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+/* Links: the underline draws from the left */
+.kodza-footer-split__link,
+.kodza-footer-split__parent,
+.kodza-footer-split__sub {
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition:
+    color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    background-size calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease);
+}
+
+.kodza-footer-split__parent {
+  color: var(--kz-footer-split-fg);
+}
+
+/* An email address keeps its own case, whatever the labels' case (--kz-font-label-case) */
+.kodza-footer-split__link[href^="mailto:"] {
+  text-transform: none;
+}
+
+@media (hover: hover) {
+  .kodza-footer-split__link:hover,
+  .kodza-footer-split__parent:hover,
+  .kodza-footer-split__sub:hover {
+    color: var(--kz-footer-split-fg);
+    background-size: 100% 1px;
+  }
+
+  .kodza-footer-split__form:hover::before {
+    background: var(--kz-footer-split-muted);
+  }
+
+  .kodza-footer-split__send:hover {
+    color: var(--kz-footer-split-fg);
+  }
+
+}
+
+.kodza-footer-split__link:focus-visible,
+.kodza-footer-split__parent:focus-visible,
+.kodza-footer-split__sub:focus-visible,
+.kodza-footer-split__logo:focus-visible,
+.kodza-footer-split__send:focus-visible,
+.kodza-footer-split__fold:focus-visible {
+  outline: 2px solid var(--kz-footer-split-fg);
+  outline-offset: 3px;
+}
+
+.kodza-footer-split__link:focus-visible,
+.kodza-footer-split__parent:focus-visible,
+.kodza-footer-split__sub:focus-visible {
+  color: var(--kz-footer-split-fg);
+}
+
+/* Held out of sight until the entrance plays (the script takes it from there) */
+@media (prefers-reduced-motion: no-preference) {
+  .kodza-footer-split.is-ready:not(.is-shown) .kodza-footer-split__inner {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-footer-split__form,
+  .kodza-footer-split__form::after,
+  .kodza-footer-split__label > span,
+  .kodza-footer-split__send,
+  .kodza-footer-split__error,
+  .kodza-footer-split__done,
+  .kodza-footer-split__plus::before,
+  .kodza-footer-split__plus::after,
+  .kodza-footer-split__link,
+  .kodza-footer-split__parent,
+  .kodza-footer-split__sub {
+    transition: none;
+  }
+}
+
+/* Narrower: the mark above, the rows across the whole width */
+@container kodza-footer-split (max-width: 1100px) {
+  .kodza-footer-split__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .kodza-footer-split__brand,
+  .kodza-footer-split__body,
+  .kodza-footer-split__copy {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .kodza-footer-split__brand {
+    padding-bottom: var(--kz-footer-split-air);
+  }
+
+  .kodza-footer-split__row--info {
+    padding-bottom: var(--kz-footer-split-air);
+  }
+
+  .kodza-footer-split__logo {
+    width: clamp(160px, 24vw, 240px);
+  }
+
+  .kodza-footer-split__name {
+    font-size: calc(clamp(30px, 4.4vw, 48px) * var(--kz-logo-scale, var(--kz-font-display-scale, 1)));
+  }
+}
+
+/* Phones: one column; the site map folds into accordions */
+@container kodza-footer-split (max-width: 640px) {
+  .kodza-footer-split__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--kz-footer-split-air);
+  }
+
+  .kodza-footer-split__row--letter {
+    row-gap: clamp(40px, 10vw, 56px);
+  }
+
+  .kodza-footer-split__map {
+    row-gap: 8px;
+  }
+
+  .kodza-footer-split__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kodza-footer-split__copy {
+    padding-top: clamp(56px, 16vw, 72px);
+  }
+
+  .kodza-footer-split.is-ready .kodza-footer-split__col {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .kodza-footer-split.is-ready .kodza-footer-split__col + .kodza-footer-split__col {
+    border-top: 1px solid var(--kz-footer-split-line);
+  }
+
+  .kodza-footer-split.is-ready .kodza-footer-split__parent {
+    margin: 10px 0;
+  }
+
+  .kodza-footer-split.is-ready .kodza-footer-split__fold {
+    display: inline-flex;
+  }
+
+  .kodza-footer-split.is-ready .kodza-footer-split__subs {
+    grid-column: 1 / -1;
+  }
+
+  .kodza-footer-split.is-ready .kodza-footer-split__subs > li:last-child {
+    padding-bottom: 14px;
+  }
+
+  .kodza-footer-split.is-ready .kodza-footer-split__col:not(.is-open) .kodza-footer-split__subs {
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+  }
+
+  .kodza-footer-split.is-ready .kodza-footer-split__col.is-moving .kodza-footer-split__subs {
+    overflow: clip;
+  }
+}
+
+/* kodza-guard ae9ae7b1396f — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-footer-split):not(#_),
+:where(.kodza-footer-split__name):not(#_),
+:where(.kodza-footer-split__text):not(#_),
+:where(.kodza-footer-split__part):not(#_),
+:where(.kodza-footer-split__out):not(#_),
+:where(.kodza-footer-split__head):not(#_),
+:where(.kodza-footer-split__social):not(#_),
+:where(.kodza-footer-split__desc):not(#_),
+:where(.kodza-footer-split__subs):not(#_),
+:where(.kodza-footer-split__turn):not(#_),
+:where(.kodza-footer-split__copy):not(#_),
+:where(.kodza-footer-split__logo svg:where(:not([class*="kodza-"]))):not(#_),
+:where(.kodza-footer-split__text time:where(:not([class*="kodza-"]))):not(#_),
+:where(.kodza-footer-split__arrow svg:where(:not([class*="kodza-"]))):not(#_),
+:where(.kodza-footer-split__subs ul:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-split__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  position: revert;
+}
+
+:where(.kodza-footer-split__logo):not(#_),
+:where(.kodza-footer-split__fold):not(#_),
+:where(.kodza-footer-split__sub):not(#_) {
+  outline: revert;
+  position: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-footer-split__row):not(#_) {
+  padding-top: revert;
+  line-height: revert;
+}
+
+:where(.kodza-footer-split__link):not(#_) {
+  outline: revert;
+  position: revert;
+  outline-offset: revert;
+  text-transform: revert;
+}
+
+:where(.kodza-footer-split__form):not(#_) {
+  transition: revert;
+}
+
+:where(.kodza-footer-split__send):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-footer-split__parent):not(#_) {
+  margin: revert;
+  outline: revert;
+  position: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-footer-split__subs li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-split__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  position: revert;
+  padding-bottom: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-footer-split:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__brand:not(#_),
+.kodza-footer-split__shape:not(#_),
+.kodza-footer-split__line:not(#_),
+.kodza-footer-split__body:not(#_),
+.kodza-footer-split__cell:not(#_),
+.kodza-footer-split__state:not(#_),
+.kodza-footer-split__label:not(#_),
+.kodza-footer-split__word:not(#_),
+.kodza-footer-split__arrow:not(#_),
+.kodza-footer-split__error:not(#_),
+.kodza-footer-split__message:not(#_),
+.kodza-footer-split__done:not(#_),
+.kodza-footer-split__cols:not(#_),
+.kodza-footer-split__col:not(#_),
+.kodza-footer-split__plus:not(#_),
+.kodza-footer-split__year:not(#_),
+.kodza-footer-split__line span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-split__text span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-split__state span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-split__head span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-split__label span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-split__word span:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-split__copy span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-footer-split__logo:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__name:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__row:not(#_) {
+  border: revert;
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  padding-right: revert;
+  padding-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__text:not(#_),
+.kodza-footer-split__part:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__link:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__out:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  margin-top: revert;
+  margin-right: revert;
+  margin-bottom: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+}
+
+.kodza-footer-split__head:not(#_),
+.kodza-footer-split__social:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__desc:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__form:not(#_) {
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  margin-right: revert;
+  margin-bottom: revert;
+  margin-left: revert;
+  border-top-width: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-top-style: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-top-color: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__field:not(#_),
+.kodza-footer-split__logo svg:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-split__text time:where(:not([class*="kodza-"])):not(#_),
+.kodza-footer-split__arrow svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__input:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  outline-offset: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-footer-split__send:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-footer-split__note:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__parent:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__fold:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-footer-split__subs:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__sub:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__turn:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  margin-top: revert;
+  margin-bottom: revert;
+  margin-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+}
+
+.kodza-footer-split__copy:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  padding-right: revert;
+  padding-bottom: revert;
+  padding-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__subs li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-split__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  padding-top: revert;
+  padding-right: revert;
+  padding-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__subs ul:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-split__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-footer-split__name:not(#_):where(:not([hidden])),
+.kodza-footer-split__text:not(#_):where(:not([hidden])),
+.kodza-footer-split__link:not(#_):where(:not([hidden])),
+.kodza-footer-split__part:not(#_):where(:not([hidden])),
+.kodza-footer-split__head:not(#_):where(:not([hidden])),
+.kodza-footer-split__social:not(#_):where(:not([hidden])),
+.kodza-footer-split__desc:not(#_):where(:not([hidden])),
+.kodza-footer-split__input:not(#_):where(:not([hidden])),
+.kodza-footer-split__parent:not(#_):where(:not([hidden])),
+.kodza-footer-split__subs:not(#_):where(:not([hidden])),
+.kodza-footer-split__sub:not(#_):where(:not([hidden])),
+.kodza-footer-split__text time:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])),
+.kodza-footer-split__subs li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-split__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-footer-split__subs ul:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-split__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-footer-split__name:not(#_):where([hidden]),
+.kodza-footer-split__text:not(#_):where([hidden]),
+.kodza-footer-split__link:not(#_):where([hidden]),
+.kodza-footer-split__part:not(#_):where([hidden]),
+.kodza-footer-split__head:not(#_):where([hidden]),
+.kodza-footer-split__social:not(#_):where([hidden]),
+.kodza-footer-split__desc:not(#_):where([hidden]),
+.kodza-footer-split__input:not(#_):where([hidden]),
+.kodza-footer-split__parent:not(#_):where([hidden]),
+.kodza-footer-split__subs:not(#_):where([hidden]),
+.kodza-footer-split__sub:not(#_):where([hidden]),
+.kodza-footer-split__text time:where(:not([class*="kodza-"])):not(#_):where([hidden]),
+.kodza-footer-split__subs li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-split__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-footer-split__subs ul:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-footer-split__subs :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-footer-split__ruled:not(#_)::before,
+.kodza-footer-split__map:not(#_)::before,
+.kodza-footer-split__form:not(#_)::before,
+.kodza-footer-split__form:not(#_)::after,
+.kodza-footer-split__plus:not(#_)::before,
+.kodza-footer-split__plus:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-footer-split:not(#_) {
+  display: block;
+  box-sizing: border-box;
+  padding: 0;
+  background: var(--kz-footer-split-bg);
+  color: var(--kz-footer-split-fg);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.kodza-footer-split__subs:not(#_),
+.kodza-footer-split__subs ul:not(#_) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-footer-split__text:not(#_),
+.kodza-footer-split__part:not(#_),
+.kodza-footer-split__head:not(#_),
+.kodza-footer-split__social:not(#_),
+.kodza-footer-split__desc:not(#_),
+.kodza-footer-split__note:not(#_),
+.kodza-footer-split__copy:not(#_) {
+  margin: 0;
+}
+
+.kodza-footer-split__logo:not(#_) {
+  display: block;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.kodza-footer-split__logo svg:not(#_) {
+  display: block;
+}
+
+.kodza-footer-split__name:not(#_) {
+  margin: clamp(18px, 1.7vw, 34px) 0 0;
+  font-family: var(--kz-logo-font, var(--kz-font-display, inherit));
+  font-size: calc(clamp(30px, 2.65vw, 56px) * var(--kz-logo-scale, var(--kz-font-display-scale, 1)));
+  font-weight: var(--kz-logo-weight, var(--kz-font-display-weight, 500));
+  line-height: 0.9;
+  letter-spacing: var(--kz-logo-tracking, var(--kz-font-display-tracking, -0.045em));
+  text-transform: var(--kz-logo-case, var(--kz-font-display-case, inherit));
+}
+
+.kodza-footer-split__row:where(nav):not(#_) {
+  position: relative;
+  display: grid;
+  padding-bottom: var(--kz-footer-split-air);
+}
+
+.kodza-footer-split__row:last-child:where(nav):not(#_) {
+  padding-bottom: 0;
+}
+
+.kodza-footer-split__map:not(#_) {
+  padding-top: var(--kz-footer-split-rule-gap);
+}
+
+.kodza-footer-split__state > .is-leaving:not(#_) {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.kodza-footer-split__num > .is-leaving:not(#_) {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.kodza-footer-split__head:not(#_) {
+  color: var(--kz-footer-split-fg);
+}
+
+.kodza-footer-split__social:not(#_),
+.kodza-footer-split__desc:not(#_) {
+  color: var(--kz-footer-split-muted);
+}
+
+.kodza-footer-split__desc:not(#_) {
+  max-width: 26em;
+}
+
+.kodza-footer-split__form:not(#_) {
+  position: relative;
+  display: grid;
+  margin-top: clamp(20px, 1.9vw, 38px);
+  border-bottom: 1px solid transparent;
+}
+
+.kodza-footer-split__field:not(#_) {
+  position: relative;
+  display: block;
+}
+
+.kodza-footer-split__input:not(#_) {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 13px 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--kz-footer-split-fg);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+}
+
+.kodza-footer-split__send:not(#_) {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 38px;
+  margin: 0;
+  padding: 0 0 6px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--kz-footer-split-muted);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 1em);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: 1;
+  text-transform: var(--kz-font-label-case, inherit);
+  cursor: pointer;
+  transition: color calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease);
+}
+
+.kodza-footer-split__form.is-armed .kodza-footer-split__send:not(#_),
+.kodza-footer-split__form.is-sending .kodza-footer-split__send:not(#_),
+.kodza-footer-split__form.is-done .kodza-footer-split__send:not(#_) {
+  color: var(--kz-footer-split-fg);
+}
+
+.kodza-footer-split__form.is-sending .kodza-footer-split__send:not(#_) {
+  cursor: progress;
+}
+
+.kodza-footer-split__arrow svg:not(#_) {
+  display: block;
+}
+
+.kodza-footer-split__word > .is-leaving:not(#_) {
+  position: absolute;
+  top: 0.12em;
+  left: 0;
+}
+
+.kodza-footer-split__note:not(#_) {
+  position: absolute;
+  display: grid;
+  margin-top: 10px;
+  font-size: var(--kz-font-label-size, 13px);
+  line-height: var(--kz-font-label-leading, 1.35);
+}
+
+.kodza-footer-split__map:not(#_) {
+  line-height: 1.5;
+}
+
+.kodza-footer-split__parent:not(#_) {
+  color: var(--kz-footer-split-fg);
+}
+
+.kodza-footer-split__subs:not(#_),
+.kodza-footer-split__sub:not(#_) {
+  color: var(--kz-footer-split-muted);
+}
+
+.kodza-footer-split__turn:not(#_),
+.kodza-footer-split__out:not(#_) {
+  display: inline-block;
+}
+
+.kodza-footer-split__turn:not(#_) {
+  margin-right: 0.35em;
+  vertical-align: -0.02em;
+}
+
+.kodza-footer-split__out:not(#_) {
+  margin-left: 0.2em;
+  vertical-align: 0.02em;
+}
+
+.kodza-footer-split__fold:not(#_) {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: 0 -14px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kodza-footer-split__copy:not(#_) {
+  display: flex;
+  padding-top: var(--kz-footer-split-air);
+  color: var(--kz-footer-split-muted);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  line-height: var(--kz-font-label-leading, 1.35);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-footer-split__link:not(#_),
+.kodza-footer-split__parent:not(#_),
+.kodza-footer-split__sub:not(#_) {
+  color: inherit;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  transition: color calc(0.25s * var(--kz-motion-scale, 1)) ease,
+    background-size calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-footer-split-ease);
+}
+
+.kodza-footer-split__parent:not(#_) {
+  color: var(--kz-footer-split-fg);
+}
+
+.kodza-footer-split__link[href^="mailto:"]:not(#_) {
+  text-transform: none;
+}
+
+@media (hover: hover) {
+  .kodza-footer-split__link:hover:not(#_),
+  .kodza-footer-split__parent:hover:not(#_),
+  .kodza-footer-split__sub:hover:not(#_) {
+    color: var(--kz-footer-split-fg);
+  }
+}
+
+@media (hover: hover) {
+  .kodza-footer-split__send:hover:not(#_) {
+    color: var(--kz-footer-split-fg);
+  }
+}
+
+.kodza-footer-split__link:focus-visible:not(#_),
+.kodza-footer-split__parent:focus-visible:not(#_),
+.kodza-footer-split__sub:focus-visible:not(#_),
+.kodza-footer-split__logo:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-footer-split-fg);
+  outline-offset: 3px;
+}
+
+.kodza-footer-split__send:focus-visible:not(#_),
+.kodza-footer-split__fold:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-footer-split-fg);
+  outline-offset: 3px;
+}
+
+.kodza-footer-split__link:focus-visible:not(#_),
+.kodza-footer-split__parent:focus-visible:not(#_),
+.kodza-footer-split__sub:focus-visible:not(#_) {
+  color: var(--kz-footer-split-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-footer-split__form:not(#_),
+  .kodza-footer-split__link:not(#_),
+  .kodza-footer-split__parent:not(#_),
+  .kodza-footer-split__sub:not(#_) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-footer-split__send:not(#_) {
+    transition: none;
+  }
+}
+
+@container kodza-footer-split (max-width: 1100px) {
+  .kodza-footer-split__name:not(#_) {
+    font-size: calc(clamp(30px, 4.4vw, 48px) * var(--kz-logo-scale, var(--kz-font-display-scale, 1)));
+  }
+}
+
+@container kodza-footer-split (max-width: 640px) {
+  .kodza-footer-split__copy:not(#_) {
+    padding-top: clamp(56px, 16vw, 72px);
+  }
+}
+
+@container kodza-footer-split (max-width: 640px) {
+  .kodza-footer-split.is-ready .kodza-footer-split__parent:not(#_) {
+    margin: 10px 0;
+  }
+}
+
+@container kodza-footer-split (max-width: 640px) {
+  .kodza-footer-split.is-ready .kodza-footer-split__fold:not(#_) {
+    display: inline-flex;
+  }
+}
+
+@container kodza-footer-split (max-width: 640px) {
+  .kodza-footer-split.is-ready .kodza-footer-split__subs > li:last-child:not(#_) {
+    padding-bottom: 14px;
+  }
+}

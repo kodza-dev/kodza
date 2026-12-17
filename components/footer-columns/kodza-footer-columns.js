@@ -3,6 +3,9 @@
 // The script writes the year of the ©, and Back to top goes up smoothly (at once when motion is
 // reduced). From the keyboard the focus goes up with it: the next Tab starts at the top of the
 // page instead of coming back down to the footer. Without the script, #top still goes up.
+// --legal: the notice folds after --kz-footer-columns-notice-lines lines; Read the full notice
+// opens it at its real height (Web Animations) and keeps aria-expanded in step. The timings are
+// the constants under SELECTOR. Without the script, the notice stays unfolded.
 (() => {
   const SELECTOR = '.kodza-footer-columns';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,12 +15,57 @@
     const pace = parseFloat(getComputedStyle(el).getPropertyValue('--kz-motion-scale'));
     return pace >= 0 ? pace : 1;
   };
+  const UNFOLD_MS = 640; // the notice opening to its real height
+  const FOLD_MS = 480; // and folding back to its first lines
+  const UNFOLD_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const FOLD_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+  let uid = 0;
+
+  // --legal: the notice folds after its first lines, and Read the full notice unfolds it
+  function notice(box, still, pace, signal) {
+    const fine = box.querySelector('.kodza-footer-columns__fine');
+    const more = box.querySelector('.kodza-footer-columns__more');
+    if (!fine || !more) return;
+    fine.id = fine.id || `kodza-footer-columns-notice-${++uid}`;
+    more.setAttribute('aria-controls', fine.id);
+    box.classList.add('is-foldable');
+    const measure = () => box.classList.toggle('is-short', !box.classList.contains('is-open') && fine.scrollHeight <= fine.clientHeight + 2);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    signal.addEventListener('abort', () => observer.disconnect());
+
+    more.addEventListener('click', () => {
+      const opening = more.getAttribute('aria-expanded') !== 'true';
+      fine.getAnimations().forEach((animation) => animation.cancel());
+      box.classList.remove('is-closing');
+      const from = fine.offsetHeight;
+      more.setAttribute('aria-expanded', String(opening));
+      if (opening) {
+        box.classList.add('is-open');
+        if (still) return;
+        fine.animate([{ height: `${from}px` }, { height: `${fine.offsetHeight}px` }], { duration: UNFOLD_MS * pace, easing: UNFOLD_EASE });
+        return;
+      }
+      // Folding: measure the folded height, but stay open (no fade, no cap) until the end
+      box.classList.remove('is-open');
+      const to = fine.offsetHeight;
+      box.classList.add('is-open');
+      const top = box.getBoundingClientRect().top;
+      if (top < 0) window.scrollBy({ top: top - 24, behavior: still ? 'auto' : 'smooth' });
+      if (still) return box.classList.remove('is-open');
+      box.classList.add('is-closing');
+      fine.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: FOLD_MS * pace, easing: FOLD_EASE }).onfinish = () => !signal.aborted && box.classList.remove('is-open', 'is-closing');
+    }, { signal });
+  }
 
   // One instance, with its own state: two copies on a page never interfere. Everything it
   // starts is tied to `signal`, so kodza:destroy stops it all.
   function mount(root, signal) {
     const pace = paceOf(root);
+    root.querySelectorAll('.kodza-footer-columns__notice').forEach((box) => notice(box, reduceMotion || !pace, pace, signal));
     root.querySelectorAll('.kodza-footer-columns__year').forEach((year) => {
       year.textContent = String(new Date().getFullYear());
     });
