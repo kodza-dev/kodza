@@ -1,0 +1,554 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Next Case
+   The end of a project page, and the way into the next one: "Next case" in mono, the next
+   project's name very large and its picture small above it, the whole section one link. On
+   scroll the scene pins, the picture opens until it fills the screen while the name rises to
+   its middle, and every word turns light exactly where the picture passes under it. Scroll back
+   up: it rewinds. Without the script, or with reduced motion: a big link with its picture.
+   data-auto follows the link once the picture is full screen (never by default).
+   Everything is tuned with the --kz-next-case-* variables. */
+.kodza-next-case {
+  --kz-next-case-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-next-case-dim: color-mix(in srgb, var(--kz-next-case-ink) var(--kz-text-muted, 62%), transparent);
+  --kz-next-case-bg: transparent;
+  --kz-next-case-light: #f2f2f0; /* the words over the picture, both themes */
+  --kz-next-case-shade: rgba(10, 10, 10, 0.72); /* the readability veil, at its darkest (bottom) */
+  --kz-next-case-shade-top: rgba(10, 10, 10, 0.4);
+  --kz-next-case-width: var(--kz-page-width, 1440px);
+  --kz-next-case-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-next-case-pad-y: clamp(24px, 3.4vw, 44px);
+  --kz-next-case-top: 0px; /* height of a fixed site header: the scene pins under it */
+  --kz-next-case-distance: 160svh; /* how long the scene stays pinned */
+  --kz-next-case-thumb: clamp(220px, 24cqi, 400px); /* the picture's width at rest */
+  --kz-next-case-ratio: 3 / 2;
+  --kz-next-case-radius: calc(12px * var(--kz-radius-scale, 1));
+  --kz-next-case-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+  --kz-next-case-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  container: kodza-next-case / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--kz-next-case-ink);
+}
+
+.kodza-next-case__scene {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  background: var(--kz-next-case-bg);
+}
+
+.kodza-next-case__scene:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
+}
+
+.kodza-next-case__stage {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto auto;
+  max-width: calc(var(--kz-next-case-width) + 2 * var(--kz-next-case-gutter));
+  margin: 0 auto;
+  padding: clamp(56px, 7vw, 112px) max(var(--kz-next-case-gutter), env(safe-area-inset-right, 0px)) clamp(28px, 3.4vw, 44px) max(var(--kz-next-case-gutter), env(safe-area-inset-left, 0px));
+}
+
+.kodza-next-case__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(28px, 4cqi, 56px);
+}
+
+.kodza-next-case__top,
+.kodza-next-case__meta {
+  font-family: var(--kz-font-label, var(--kz-next-case-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-next-case__index,
+.kodza-next-case__meta {
+  color: var(--kz-next-case-dim);
+}
+
+/* Each line is a mask: the words rise out of it on arrival */
+.kodza-next-case__mask,
+.kodza-next-case__line {
+  display: block;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.kodza-next-case__rise {
+  display: block;
+}
+
+.kodza-next-case__slot {
+  display: none;
+  width: var(--kz-next-case-thumb);
+  aspect-ratio: var(--kz-next-case-ratio);
+  border-radius: var(--kz-next-case-radius);
+}
+
+.kodza-next-case__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 48px;
+}
+
+.kodza-next-case__title {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(48px, 12.4cqi, 210px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.92;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: inherit;
+}
+
+.kodza-next-case__line {
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.kodza-next-case__meta {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  margin: 0 0 0.6em;
+  text-align: right;
+}
+
+.kodza-next-case__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--kz-next-case-ink);
+}
+
+.kodza-next-case__arrow {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-next-case-ease);
+}
+
+/* As it rests: the picture under the name, across the column */
+.kodza-next-case__media {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  max-width: calc(var(--kz-next-case-width) + 2 * var(--kz-next-case-gutter));
+  margin: 0 auto;
+  padding: 0 max(var(--kz-next-case-gutter), env(safe-area-inset-right, 0px)) clamp(56px, 7vw, 112px) max(var(--kz-next-case-gutter), env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.kodza-next-case__window {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  overflow: clip;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--kz-next-case-radius);
+}
+
+.kodza-next-case__window img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transition: transform calc(0.9s * var(--kz-motion-scale, 1)) var(--kz-next-case-ease);
+}
+
+.kodza-next-case__veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(to top, var(--kz-next-case-shade), var(--kz-next-case-shade-top) 70%);
+}
+
+/* The light copy of the words the script lays inside the picture: it shows only where the picture is */
+.kodza-next-case__stage--over {
+  position: absolute;
+  inset: 0;
+  color: var(--kz-next-case-light);
+  --kz-next-case-ink: var(--kz-next-case-light);
+  --kz-next-case-dim: color-mix(in srgb, var(--kz-next-case-light) 78%, transparent);
+}
+
+@media (hover: hover) {
+  .kodza-next-case__scene:hover .kodza-next-case__arrow {
+    transform: translateX(4px);
+  }
+
+  .kodza-next-case.is-still .kodza-next-case__scene:hover .kodza-next-case__window img,
+  .kodza-next-case:not(.is-ready) .kodza-next-case__scene:hover .kodza-next-case__window img {
+    transform: scale(1.03);
+  }
+}
+
+/* With the script and motion: a tall track, the scene pinned inside it, the picture in its slot.
+   is-still: the site's pace at 0, laid out as with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .kodza-next-case.is-ready:not(.is-still) {
+    height: calc(100svh - var(--kz-next-case-top) + var(--kz-next-case-distance));
+  }
+
+  .kodza-next-case.is-ready:not(.is-still) .kodza-next-case__scene {
+    position: sticky;
+    top: var(--kz-next-case-top);
+    overflow: hidden;
+    overflow: clip;
+    height: calc(100svh - var(--kz-next-case-top));
+  }
+
+  .kodza-next-case.is-ready:not(.is-still) .kodza-next-case__stage {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    padding-top: var(--kz-next-case-pad-y);
+    padding-bottom: var(--kz-next-case-pad-y);
+  }
+
+  .kodza-next-case.is-ready:not(.is-still) .kodza-next-case__top {
+    margin-bottom: 0;
+  }
+
+  .kodza-next-case.is-ready:not(.is-still) .kodza-next-case__slot {
+    display: block;
+    align-self: center;
+    justify-self: center;
+  }
+
+  .kodza-next-case.is-ready:not(.is-still) .kodza-next-case__media {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    padding: 0;
+  }
+
+  .kodza-next-case.is-ready:not(.is-still) .kodza-next-case__window {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+
+  .kodza-next-case.is-ready:not(.is-still) .kodza-next-case__window img {
+    transition: none;
+  }
+
+  /* Waiting for its entrance: the script sets is-shown and plays the motion in the same frame */
+  .kodza-next-case.is-ready:not(.is-shown) .kodza-next-case__rise {
+    transform: translateY(105%);
+  }
+
+  .kodza-next-case.is-ready:not(.is-shown) .kodza-next-case__window {
+    opacity: 0;
+  }
+}
+
+/* One column: the place and the link under the name */
+@container kodza-next-case (max-width: 640px) {
+  .kodza-next-case__meta {
+    justify-items: start;
+    margin: 0;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-next-case *,
+  .kodza-next-case *::before,
+  .kodza-next-case *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard 1fa3803a6ba3 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-next-case__scene):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+  transition-duration: revert;
+}
+
+:where(.kodza-next-case__title):not(#_),
+:where(.kodza-next-case__meta):not(#_) {
+  transition-duration: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-next-case__scene:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-next-case__top:not(#_),
+.kodza-next-case__mask:not(#_),
+.kodza-next-case__rise:not(#_),
+.kodza-next-case__slot:not(#_),
+.kodza-next-case__name:not(#_),
+.kodza-next-case__line:not(#_),
+.kodza-next-case__window:not(#_),
+.kodza-next-case__veil:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-next-case__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-next-case__meta:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-next-case__arrow:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-next-case__window img:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-next-case__title:not(#_):where(:not([hidden])),
+.kodza-next-case__arrow:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-next-case__title:not(#_):where([hidden]),
+.kodza-next-case__arrow:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-next-case__scene:not(#_) {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  background: var(--kz-next-case-bg);
+}
+
+.kodza-next-case__scene:focus-visible:not(#_) {
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
+}
+
+.kodza-next-case__meta:not(#_) {
+  font-family: var(--kz-font-label, var(--kz-next-case-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-next-case__meta:not(#_) {
+  color: var(--kz-next-case-dim);
+}
+
+.kodza-next-case__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(48px, 12.4cqi, 210px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.92;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+  color: inherit;
+}
+
+.kodza-next-case__meta:not(#_) {
+  display: grid;
+  margin: 0 0 0.6em;
+  text-align: right;
+}
+
+.kodza-next-case__arrow:not(#_) {
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-next-case-ease);
+}
+
+.kodza-next-case__window img:not(#_) {
+  position: absolute;
+  display: block;
+  max-width: none;
+  transition: transform calc(0.9s * var(--kz-motion-scale, 1)) var(--kz-next-case-ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kodza-next-case.is-ready:not(.is-still) .kodza-next-case__scene:not(#_) {
+    position: sticky;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kodza-next-case.is-ready:not(.is-still) .kodza-next-case__window img:not(#_) {
+    transition: none;
+  }
+}
+
+@container kodza-next-case (max-width: 640px) {
+  .kodza-next-case__meta:not(#_) {
+    margin: 0;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-next-case *:where(a, h2, p, svg, img):not(#_) {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -2,10 +2,10 @@
 // Kodza — Key Points
 // Each row plays its entrance once, as it comes into view: its hairline draws across from the
 // left, the term (and the name, in columns) rises out of its own box, the sentence comes up
-// after it; the title of the head rises line after line. Rows that arrive together follow one
-// another. A __figure rolls into place, the digits on the right spinning longer. "kodza:replay"
-// plays the rows on screen again, and sets the others waiting to be scrolled to. The timings are
-// the constants under SELECTOR.
+// after it (a list of values, line after line); the title of the head rises line after line.
+// Rows that arrive together follow one another. A __figure rolls into place, the digits on the
+// right spinning longer. "kodza:replay" plays the rows on screen again, and sets the others
+// waiting to be scrolled to. The timings are the constants under SELECTOR.
 (() => {
   const SELECTOR = '.kodza-key-points';
   // The entrance, in ms (each one times the site's pace)
@@ -17,6 +17,7 @@
   const TITLE_STEP = 125; // between two lines of the head's title
   const TEXT = 900; // the sentence coming up…
   const TEXT_AT = 320; // …after the name
+  const VALUE_STEP = 70; // --sheet: between two lines of a list of values, each rising out of its box
   const FIGURE_AT = 120; // a __figure starts to roll…
   const ROLL = 1500; // …for this long, its leftmost digit…
   const ROLL_STEP = 160; // …each digit to its right landing a little later
@@ -105,7 +106,10 @@
       else animate(title, RISE, { duration: TITLE });
       animate(q('.kodza-key-points__term'), RISE, { duration: TERM, delay: TERM_AT });
       animate(q('.kodza-key-points__heading'), RISE, { duration: TITLE, delay: TITLE_AT });
-      animate(q('.kodza-key-points__text'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: TEXT, delay: TEXT_AT, easing: SOFT });
+      // A list of values comes up line after line, each out of its own box
+      const values = [...row.querySelectorAll(':scope > .kodza-key-points__text > .kodza-key-points__values > li')];
+      if (values.length) values.forEach((line, i) => animate(line, RISE, { duration: TERM, delay: TEXT_AT + i * VALUE_STEP }));
+      else animate(q('.kodza-key-points__text'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: TEXT, delay: TEXT_AT, easing: SOFT });
       const figure = q('.kodza-key-points__figure');
       if (!figure) return;
       animate(figure, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: FIGURE_AT, easing: SOFT });

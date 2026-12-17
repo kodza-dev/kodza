@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 339. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 342. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-339 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+342 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -494,7 +494,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 | Component | What it does | |
 | --- | --- | --- |
-| [Key Points](components/key-points/) | Three to six facts on 1 px hairlines that draw across as each row comes into view: a term and its sentence in rows, or columns. A big figure can lead each point, its digits rolling into place. | [Demo](https://kodza.dev/components/key-points/) |
+| [Key Points](components/key-points/) | Facts on 1 px hairlines that draw across as each row comes into view: rows, columns with rolling figures, or a project's fact sheet whose values can be lists. | [Demo](https://kodza.dev/components/key-points/) |
 | [Media Collage](components/media-collage/) | A text beside three pictures of different shapes set off from each other, the wide one running out to the screen edge. The text stays in view, and each picture is uncovered from its top edge in turn. | [Demo](https://kodza.dev/components/media-collage/) |
 | [Media Text](components/media-text/) | A content section with a picture on one side and the words on the other. Rows alternate sides on their own, a picture beside a long text stays put as you scroll, and each row enters as it comes into view. | [Demo](https://kodza.dev/components/media-text/) |
 | [Media Wide](components/media-wide/) | One wide picture between a head and a few short notes: title and intro side by side, the picture across the column (or the whole screen) uncovered from its top edge, then a mono caption. | [Demo](https://kodza.dev/components/media-wide/) |
@@ -627,15 +627,18 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Portfolio & projects</b> · 6</summary>
+<summary><b>Portfolio & projects</b> · 9</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Browser Frame](components/browser-frame/) | A browser window drawn in CSS around a full-page capture, which scrolls inside it on hover or focus at a steady pace, with a scroll marker, then runs back up. Phone variant. | [Demo](https://kodza.dev/components/browser-frame/) |
+| [Case Gallery](components/case-gallery/) | The image section of a project page: full-width, paired or offset pictures with numbered captions, a sticky thumbnail rail and a fullscreen viewer. | [Demo](https://kodza.dev/components/case-gallery/) |
+| [Case Hero](components/case-hero/) | The top of a project page: the name very large, an indented intro, the facts as a dl on a hairline that draws itself, then a cover that opens from the top. | [Demo](https://kodza.dev/components/case-hero/) |
 | [Deck Deal](components/deck-deal/) | A portfolio grid that waits as a fanned deck of pictures. Deal sends the cards to their places one by one on a small arc, each caption rising as its card lands. Gather plays it back. | [Demo](https://kodza.dev/components/deck-deal/) |
 | [Drag Wall](components/drag-wall/) | A wall of projects bigger than the screen that you drag in every direction, with inertia. It repeats without a seam, steps back while it travels, and a click opens a picture from its tile. | [Demo](https://kodza.dev/components/drag-wall/) |
 | [Expanding Preview Grid](components/expanding-preview-grid/) | A grid of projects where a click opens a detail card under its row: the card unrolls, a notch points at the picture, the rows below slide down, and a project of the same row swaps in place. | [Demo](https://kodza.dev/components/expanding-preview-grid/) |
 | [Index Split](components/index-split/) | A project index that splits open at the row you pick: rows above leave by the top, rows below by the bottom, the thumbnail grows into a full cover and the name becomes its title. Close or Escape plays it back. | [Demo](https://kodza.dev/components/index-split/) |
+| [Next Case](components/next-case/) | The end of a project page: the next project's picture opens to full screen on scroll while its huge name turns light where the picture passes. A link all along. | [Demo](https://kodza.dev/components/next-case/) |
 | [Spec Sheet](components/spec-sheet/) | A product or project section: its name very big, a pinned spec sheet beside its pictures, and tabs that wipe the name across with the pictures while every value rolls to the next model. | [Demo](https://kodza.dev/components/spec-sheet/) |
 
 </details>
