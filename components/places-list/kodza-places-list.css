@@ -1,0 +1,515 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Places List
+   Cities written large, one under the other, in grey. As you scroll, the one crossing the middle
+   of the screen turns to ink and its line (the address, then the local time, kept to the minute)
+   rises out of its mask. Each name can be a link: directions, or the place's own page. Without the
+   script, or with reduced motion, every place is in ink with its line shown.
+   Everything is tuned with the --kz-places-list-* variables below; the time zone of a place is its
+   data-tz attribute. */
+.kodza-places-list {
+  --kz-places-list-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-places-list-muted: color-mix(in srgb, var(--kz-places-list-ink) 46%, transparent); /* a place not being read: grey, still 3:1 for large text */
+  --kz-places-list-soft: color-mix(in srgb, var(--kz-places-list-ink) var(--kz-text-muted, 62%), transparent);
+  --kz-places-list-line: color-mix(in srgb, var(--kz-places-list-ink) 12%, transparent);
+  --kz-places-list-width: var(--kz-page-width, 1440px);
+  --kz-places-list-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-places-list-space: clamp(56px, 7vw, 112px); /* above and below the section */
+  --kz-places-list-columns: minmax(0, 3fr) minmax(0, 9fr); /* the label, then the places */
+  --kz-places-list-gap: clamp(32px, 6vw, 96px);
+  --kz-places-list-size: calc(clamp(44px, 7.6vw, 116px) * var(--kz-font-display-scale, 1)); /* a name */
+  --kz-places-list-duration: 0.6s;
+  --kz-places-list-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kz-places-list-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+
+  container: kodza-places-list / inline-size;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding-top: var(--kz-places-list-space);
+  padding-bottom: var(--kz-places-list-space);
+  color: var(--kz-places-list-ink);
+}
+
+.kodza-places-list__inner {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--kz-places-list-columns);
+  column-gap: var(--kz-places-list-gap);
+  max-width: calc(var(--kz-places-list-width) + 2 * var(--kz-places-list-gutter));
+  margin: 0 auto;
+  padding-left: max(var(--kz-places-list-gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--kz-places-list-gutter), env(safe-area-inset-right, 0px));
+}
+
+.kodza-places-list__label,
+.kodza-places-list__line {
+  font-family: var(--kz-font-label, var(--kz-places-list-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, none);
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-places-list__label {
+  margin: 0;
+  padding-top: 14px;
+  color: var(--kz-places-list-soft);
+}
+
+.kodza-places-list__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--kz-places-list-line);
+}
+
+/* A place: its name on the left, its line on the right, on a hairline */
+.kodza-places-list__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 24px;
+  margin: 0;
+  padding: 0.12em 0 0.16em;
+  border-top: 1px solid var(--kz-places-list-line);
+  font-size: var(--kz-places-list-size);
+}
+
+.kodza-places-list__name {
+  justify-self: start;
+  font-family: var(--kz-font-display, inherit);
+  font-size: 1em;
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.kodza-places-list__name:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+/* The line rises from behind its mask */
+.kodza-places-list__line {
+  margin: 0 0 0.6em;
+  overflow: hidden;
+  text-align: right;
+  color: var(--kz-places-list-soft);
+  font-size: var(--kz-font-label-size, 12.5px);
+}
+
+.kodza-places-list__meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0 18px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.kodza-places-list__time {
+  display: inline-block;
+  min-width: 5ch;
+  color: var(--kz-places-list-ink);
+}
+
+/* While the script follows the reading: grey names, lines below their mask */
+.kodza-places-list.is-reading .kodza-places-list__item {
+  color: var(--kz-places-list-muted);
+}
+
+.kodza-places-list.is-reading .kodza-places-list__meta {
+  transform: translateY(110%);
+}
+
+.kodza-places-list.is-reading .kodza-places-list__item.is-current {
+  color: var(--kz-places-list-ink);
+}
+
+.kodza-places-list.is-reading .kodza-places-list__item.is-current .kodza-places-list__meta {
+  transform: none;
+}
+
+.kodza-places-list.is-live .kodza-places-list__item {
+  transition: color calc(var(--kz-places-list-duration) * 0.75 * var(--kz-motion-scale, 1)) ease;
+}
+
+.kodza-places-list.is-live .kodza-places-list__meta {
+  transition: transform calc(var(--kz-places-list-duration) * var(--kz-motion-scale, 1)) var(--kz-places-list-ease);
+}
+
+@media (hover: hover) {
+  .kodza-places-list.is-reading .kodza-places-list__item:hover {
+    color: var(--kz-places-list-ink);
+  }
+}
+
+/* A narrow column: the label above, each line under its name */
+@container kodza-places-list (max-width: 760px) {
+  .kodza-places-list__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kodza-places-list__label {
+    padding: 0 0 16px;
+  }
+
+  .kodza-places-list__item {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.14em 0 0.1em;
+  }
+
+  .kodza-places-list__line {
+    margin: 0.35em 0 0.3em;
+    text-align: left;
+  }
+
+  .kodza-places-list__meta {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-places-list.is-live .kodza-places-list__item,
+  .kodza-places-list.is-live .kodza-places-list__meta {
+    transition: none;
+  }
+}
+
+/* kodza-guard 6301a2be5bcd — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-places-list__label):not(#_) {
+  padding-right: revert;
+  padding-bottom: revert;
+  padding-left: revert;
+}
+
+:where(.kodza-places-list__item):not(#_) {
+  transition: revert;
+  color: revert;
+}
+
+:where(.kodza-places-list__name):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-places-list__label:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-places-list__items:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-top-width: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-top-style: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-top-color: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-places-list__item:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-places-list__name:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-places-list__line:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-places-list__meta:not(#_),
+.kodza-places-list__address:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-places-list__time:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-places-list__label:not(#_):where(:not([hidden])),
+.kodza-places-list__items:not(#_):where(:not([hidden])),
+.kodza-places-list__name:not(#_):where(:not([hidden])),
+.kodza-places-list__line:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-places-list__label:not(#_):where([hidden]),
+.kodza-places-list__items:not(#_):where([hidden]),
+.kodza-places-list__name:not(#_):where([hidden]),
+.kodza-places-list__line:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-places-list__label:not(#_),
+.kodza-places-list__line:not(#_) {
+  font-family: var(--kz-font-label, var(--kz-places-list-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-places-list__label:not(#_) {
+  margin: 0;
+  padding-top: 14px;
+  color: var(--kz-places-list-soft);
+}
+
+.kodza-places-list__items:not(#_) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--kz-places-list-line);
+}
+
+.kodza-places-list__item:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 0.12em 0 0.16em;
+  border-top: 1px solid var(--kz-places-list-line);
+  font-size: var(--kz-places-list-size);
+}
+
+.kodza-places-list__name:not(#_) {
+  font-family: var(--kz-font-display, inherit);
+  font-size: 1em;
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+  text-decoration: none;
+}
+
+.kodza-places-list__name:focus-visible:not(#_) {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-places-list__line:not(#_) {
+  margin: 0 0 0.6em;
+  text-align: right;
+  color: var(--kz-places-list-soft);
+  font-size: var(--kz-font-label-size, 12.5px);
+}
+
+.kodza-places-list__time:not(#_) {
+  display: inline-block;
+  color: var(--kz-places-list-ink);
+}
+
+.kodza-places-list.is-reading .kodza-places-list__item:not(#_) {
+  color: var(--kz-places-list-muted);
+}
+
+.kodza-places-list.is-reading .kodza-places-list__item.is-current:not(#_) {
+  color: var(--kz-places-list-ink);
+}
+
+.kodza-places-list.is-live .kodza-places-list__item:not(#_) {
+  transition: color calc(var(--kz-places-list-duration) * 0.75 * var(--kz-motion-scale, 1)) ease;
+}
+
+@media (hover: hover) {
+  .kodza-places-list.is-reading .kodza-places-list__item:hover:not(#_) {
+    color: var(--kz-places-list-ink);
+  }
+}
+
+@container kodza-places-list (max-width: 760px) {
+  .kodza-places-list__label:not(#_) {
+    padding: 0 0 16px;
+  }
+}
+
+@container kodza-places-list (max-width: 760px) {
+  .kodza-places-list__item:not(#_) {
+    padding: 0.14em 0 0.1em;
+  }
+}
+
+@container kodza-places-list (max-width: 760px) {
+  .kodza-places-list__line:not(#_) {
+    margin: 0.35em 0 0.3em;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-places-list.is-live .kodza-places-list__item:not(#_) {
+    transition: none;
+  }
+}

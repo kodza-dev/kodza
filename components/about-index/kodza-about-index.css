@@ -1,0 +1,1151 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — About Index
+   An About page in one section, read like a magazine CV. On the left, a small index in mono stays
+   stuck and follows the reading: the part being read turns to ink, a short dash slides to it, the
+   others stay grey. On the right, the parts scroll past: an intro, rows on hairlines (a job, the
+   studio, the years in grey), names written as a list, a contact. On a phone the index becomes a
+   line of links stuck at the top of the screen. The index is built from the h2 of each part, so a
+   WordPress page can fill the parts with its own content.
+   Everything is tuned with the --kz-about-index-* variables below. */
+.kodza-about-index {
+  --kz-about-index-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-about-index-muted: color-mix(in srgb, var(--kz-about-index-ink) var(--kz-text-muted, 62%), transparent);
+  --kz-about-index-line: color-mix(in srgb, var(--kz-about-index-ink) 12%, transparent);
+  --kz-about-index-bg: var(--kz-color-page, #f2f2f0); /* behind the stuck line of links, on a phone */
+  --kz-about-index-width: var(--kz-page-width, 1440px);
+  --kz-about-index-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-about-index-space: clamp(56px, 7vw, 112px); /* above and below the section */
+  --kz-about-index-columns: minmax(0, 3fr) minmax(0, 9fr); /* the index, then the parts */
+  --kz-about-index-gap: clamp(32px, 6vw, 96px);
+  --kz-about-index-measure: 820px; /* the widest a part gets */
+  --kz-about-index-top: 32px; /* where the index sticks, from the top of the screen */
+  --kz-about-index-part-gap: clamp(64px, 8vw, 128px); /* between two parts */
+  --kz-about-index-lead: calc(clamp(24px, 2.6vw, 36px) * var(--kz-font-display-scale, 1));
+  --kz-about-index-name-size: calc(clamp(22px, 2.3vw, 32px) * var(--kz-font-display-scale, 1)); /* a name in the list */
+  --kz-about-index-mail: calc(clamp(30px, 4.2vw, 60px) * var(--kz-font-display-scale, 1));
+  --kz-about-index-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kz-about-index-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+
+  container: kodza-about-index / inline-size;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding-top: var(--kz-about-index-space);
+  padding-bottom: var(--kz-about-index-space);
+  color: var(--kz-about-index-ink);
+}
+
+.kodza-about-index__inner {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--kz-about-index-columns);
+  column-gap: var(--kz-about-index-gap);
+  max-width: calc(var(--kz-about-index-width) + 2 * var(--kz-about-index-gutter));
+  margin: 0 auto;
+  padding-left: max(var(--kz-about-index-gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--kz-about-index-gutter), env(safe-area-inset-right, 0px));
+}
+
+.kodza-about-index__name,
+.kodza-about-index__link,
+.kodza-about-index__heading,
+.kodza-about-index__when,
+.kodza-about-index__socials {
+  font-family: var(--kz-font-label, var(--kz-about-index-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, none);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The index, stuck beside the parts */
+.kodza-about-index__nav {
+  position: sticky;
+  top: var(--kz-about-index-top);
+  z-index: 2;
+  align-self: start;
+}
+
+.kodza-about-index__name {
+  margin: 0 0 20px;
+  color: var(--kz-about-index-ink);
+}
+
+.kodza-about-index__links {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: kodza-about-index;
+}
+
+.kodza-about-index__links:empty {
+  display: none;
+}
+
+.kodza-about-index__entry {
+  margin: 0;
+  padding: 0;
+  counter-increment: kodza-about-index;
+}
+
+.kodza-about-index__link {
+  display: flex;
+  gap: 1.1em;
+  padding: 5px 0 5px 22px;
+  color: var(--kz-about-index-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-about-index-ease);
+}
+
+.kodza-about-index__link::before {
+  content: counter(kodza-about-index, decimal-leading-zero);
+}
+
+.kodza-about-index__link[aria-current="location"] {
+  color: var(--kz-about-index-ink);
+}
+
+@media (hover: hover) {
+  .kodza-about-index__link:hover {
+    color: var(--kz-about-index-ink);
+  }
+}
+
+.kodza-about-index__link:focus-visible {
+  outline: 2px solid var(--kz-about-index-ink);
+  outline-offset: 2px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+/* The dash that slides to the part being read (an underline on a phone) */
+.kodza-about-index__marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1.5px;
+  background: var(--kz-about-index-ink);
+  opacity: var(--kz-about-index-on, 0);
+  transform: translate(var(--kz-about-index-x, 0px), var(--kz-about-index-y, 0px)) scaleX(var(--kz-about-index-w, 12));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.kodza-about-index.is-live .kodza-about-index__marker {
+  transition:
+    transform calc(0.55s * var(--kz-motion-scale, 1)) var(--kz-about-index-ease),
+    opacity calc(0.3s * var(--kz-motion-scale, 1));
+}
+
+/* The parts */
+.kodza-about-index__body {
+  min-width: 0;
+  max-width: var(--kz-about-index-measure);
+  counter-reset: kodza-about-index-part;
+}
+
+.kodza-about-index__part {
+  scroll-margin-top: var(--kz-about-index-top);
+  counter-increment: kodza-about-index-part;
+}
+
+.kodza-about-index__part + .kodza-about-index__part {
+  margin-top: var(--kz-about-index-part-gap);
+}
+
+.kodza-about-index__heading {
+  display: flex;
+  gap: 1.1em;
+  margin: 0 0 28px;
+  color: var(--kz-about-index-muted);
+}
+
+.kodza-about-index__heading::before {
+  content: counter(kodza-about-index-part, decimal-leading-zero);
+}
+
+.kodza-about-index__lead {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: var(--kz-about-index-lead);
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.22;
+  letter-spacing: var(--kz-font-display-tracking, -0.03em);
+  text-transform: var(--kz-font-display-case, none);
+  text-wrap: pretty;
+}
+
+.kodza-about-index__text {
+  max-width: 34em;
+  margin: 24px 0 0;
+  color: var(--kz-about-index-muted);
+  font-size: clamp(16px, 1.2vw, 17px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.kodza-about-index__heading + .kodza-about-index__text {
+  margin-top: 0;
+}
+
+/* Rows on hairlines: what, where, when */
+.kodza-about-index__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--kz-about-index-line);
+}
+
+.kodza-about-index__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, auto);
+  column-gap: 24px;
+  align-items: baseline;
+  margin: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--kz-about-index-line);
+}
+
+/* Waiting to be scrolled to: a row's cells sit below its mask, a block of text is not shown yet */
+.kodza-about-index__row.is-masked {
+  overflow: hidden;
+}
+
+.kodza-about-index__row.is-masked > * {
+  transform: translateY(105%);
+}
+
+.kodza-about-index .is-waiting {
+  opacity: 0;
+}
+
+.kodza-about-index__what {
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.kodza-about-index__where {
+  color: var(--kz-about-index-muted);
+  font-size: clamp(15px, 1.15vw, 16px);
+  line-height: 1.45;
+}
+
+.kodza-about-index__when {
+  justify-self: end;
+  color: var(--kz-about-index-muted);
+  white-space: nowrap;
+}
+
+/* A row that links somewhere draws its underline and its arrow on hover */
+a.kodza-about-index__what {
+  justify-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-about-index-ease);
+}
+
+a.kodza-about-index__what::after {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  box-sizing: border-box;
+  transform: translateY(-0.05em);
+  opacity: 0.4;
+  transition:
+    opacity calc(0.3s * var(--kz-motion-scale, 1)),
+    transform calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-about-index-ease);
+}
+
+@media (hover: hover) {
+  a.kodza-about-index__what:hover {
+    background-size: 100% 1px;
+  }
+
+  a.kodza-about-index__what:hover::after {
+    opacity: 1;
+    transform: translate(0.12em, -0.17em);
+  }
+}
+
+a.kodza-about-index__what:focus-visible,
+.kodza-about-index__mail:focus-visible,
+.kodza-about-index__socials a:focus-visible {
+  outline: 2px solid var(--kz-about-index-ink);
+  outline-offset: 3px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+/* Names written one after another, a round dot between two */
+.kodza-about-index__names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1em 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--kz-font-display, inherit);
+  font-size: var(--kz-about-index-name-size);
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.3;
+  letter-spacing: var(--kz-font-display-tracking, -0.03em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-about-index__names > li {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-about-index__names > li + li::before {
+  content: "";
+  flex: none;
+  width: 0.16em;
+  height: 0.16em;
+  margin: 0 0.55em;
+  border-radius: 50%;
+  background: var(--kz-about-index-muted);
+}
+
+/* Contact */
+.kodza-about-index__mail {
+  display: inline-block;
+  margin-top: 28px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: var(--kz-about-index-mail);
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+  padding-bottom: 0.06em;
+  transition: background-size calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-about-index-ease);
+}
+
+@media (hover: hover) {
+  .kodza-about-index__mail:hover {
+    background-position: 100% 100%;
+    background-size: 0 2px;
+  }
+}
+
+.kodza-about-index__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-about-index__socials li {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-about-index__socials a {
+  color: var(--kz-about-index-muted);
+  text-decoration: none;
+  transition: color calc(0.25s * var(--kz-motion-scale, 1));
+}
+
+@media (hover: hover) {
+  .kodza-about-index__socials a:hover {
+    color: var(--kz-about-index-ink);
+  }
+}
+
+/* A phone: the index becomes a line of links stuck at the top */
+@container kodza-about-index (max-width: 760px) {
+  .kodza-about-index__inner {
+    --kz-about-index-bar: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kodza-about-index__nav {
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+    background: var(--kz-about-index-bg);
+    border-bottom: 1px solid var(--kz-about-index-line);
+  }
+
+  .kodza-about-index__name {
+    display: none;
+  }
+
+  .kodza-about-index__links {
+    display: flex;
+    gap: 22px;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .kodza-about-index__links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .kodza-about-index__link {
+    gap: 0.7em;
+    padding: 14px 0;
+  }
+
+  .kodza-about-index__marker {
+    top: auto;
+    bottom: 0;
+  }
+
+  .kodza-about-index__part {
+    scroll-margin-top: 64px;
+  }
+
+  .kodza-about-index__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+
+  .kodza-about-index__where {
+    grid-row: 2;
+  }
+
+  .kodza-about-index__when {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-about-index.is-live .kodza-about-index__marker,
+  .kodza-about-index__link,
+  a.kodza-about-index__what,
+  a.kodza-about-index__what::after,
+  .kodza-about-index__mail,
+  .kodza-about-index__socials a {
+    transition: none;
+  }
+}
+
+/* kodza-guard 6e8cbafeceb5 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-about-index__nav):not(#_) {
+  margin-bottom: revert;
+  border-bottom-width: revert;
+  border-bottom-style: revert;
+  border-bottom-color: revert;
+  background-color: revert;
+  background-image: revert;
+}
+
+:where(.kodza-about-index__link):not(#_),
+:where(.kodza-about-index__mail):not(#_),
+:where(.kodza-about-index__socials a:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-about-index__socials :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-about-index__what):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  transition: revert;
+  background-color: revert;
+  background-image: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-about-index__nav):not(#_):where(:not([hidden])),
+:where(.kodza-about-index__name):not(#_):where(:not([hidden])),
+:where(.kodza-about-index__links):not(#_):where(:not([hidden])),
+:where(.kodza-about-index__what):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-about-index__nav):not(#_):where([hidden]),
+:where(.kodza-about-index__name):not(#_):where([hidden]),
+:where(.kodza-about-index__links):not(#_):where([hidden]),
+:where(.kodza-about-index__what):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-about-index__nav:not(#_) {
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  margin-top: revert;
+  margin-right: revert;
+  margin-left: revert;
+  border-top-width: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-top-style: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-top-color: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__name:not(#_),
+.kodza-about-index__heading:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__links:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__marker:not(#_),
+.kodza-about-index__body:not(#_),
+.kodza-about-index__part:not(#_),
+.kodza-about-index__where:not(#_),
+.kodza-about-index__when:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-about-index__entry:not(#_),
+.kodza-about-index__names li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-about-index__names :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_),
+.kodza-about-index__socials li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-about-index__socials :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__link:not(#_) {
+  border: revert;
+  margin: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__lead:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__rows:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-top-width: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-top-style: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-top-color: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__row:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__what:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__names:not(#_),
+.kodza-about-index__socials:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__mail:not(#_) {
+  border: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  margin-right: revert;
+  margin-bottom: revert;
+  margin-left: revert;
+  padding-top: revert;
+  padding-right: revert;
+  padding-left: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__socials a:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-about-index__socials :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-about-index__entry:not(#_):where(:not([hidden])),
+.kodza-about-index__lead:not(#_):where(:not([hidden])),
+.kodza-about-index__text:not(#_):where(:not([hidden])),
+.kodza-about-index__rows:not(#_):where(:not([hidden])),
+.kodza-about-index__socials li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-about-index__socials :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-about-index__socials a:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-about-index__socials :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-about-index__entry:not(#_):where([hidden]),
+.kodza-about-index__lead:not(#_):where([hidden]),
+.kodza-about-index__text:not(#_):where([hidden]),
+.kodza-about-index__rows:not(#_):where([hidden]),
+.kodza-about-index__socials li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-about-index__socials :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-about-index__socials a:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-about-index__socials :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-about-index__link:not(#_)::before,
+.kodza-about-index__heading:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-about-index__name:not(#_),
+.kodza-about-index__link:not(#_),
+.kodza-about-index__heading:not(#_),
+.kodza-about-index__socials:not(#_) {
+  font-family: var(--kz-font-label, var(--kz-about-index-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-about-index__nav:not(#_) {
+  position: sticky;
+}
+
+.kodza-about-index__name:not(#_) {
+  margin: 0 0 20px;
+  color: var(--kz-about-index-ink);
+}
+
+.kodza-about-index__links:not(#_) {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-about-index__links:empty:not(#_) {
+  display: none;
+}
+
+.kodza-about-index__entry:not(#_) {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-about-index__link:not(#_) {
+  display: flex;
+  padding: 5px 0 5px 22px;
+  color: var(--kz-about-index-muted);
+  text-decoration: none;
+  transition: color calc(0.35s * var(--kz-motion-scale, 1)) var(--kz-about-index-ease);
+}
+
+.kodza-about-index__link[aria-current="location"]:not(#_) {
+  color: var(--kz-about-index-ink);
+}
+
+@media (hover: hover) {
+  .kodza-about-index__link:hover:not(#_) {
+    color: var(--kz-about-index-ink);
+  }
+}
+
+.kodza-about-index__link:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-about-index-ink);
+  outline-offset: 2px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-about-index__heading:not(#_) {
+  display: flex;
+  margin: 0 0 28px;
+  color: var(--kz-about-index-muted);
+}
+
+.kodza-about-index__lead:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: var(--kz-about-index-lead);
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.22;
+  letter-spacing: var(--kz-font-display-tracking, -0.03em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-about-index__text:not(#_) {
+  max-width: 34em;
+  margin: 24px 0 0;
+  color: var(--kz-about-index-muted);
+  font-size: clamp(16px, 1.2vw, 17px);
+  line-height: 1.6;
+}
+
+.kodza-about-index__heading + .kodza-about-index__text:not(#_) {
+  margin-top: 0;
+}
+
+.kodza-about-index__rows:not(#_) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--kz-about-index-line);
+}
+
+.kodza-about-index__row:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--kz-about-index-line);
+}
+
+.kodza-about-index__what:where(a):not(#_) {
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.kodza-about-index__what:not(#_) {
+  display: inline-flex;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-about-index-ease);
+}
+
+@media (hover: hover) {
+  a.kodza-about-index__what:hover:not(#_) {
+    background-size: 100% 1px;
+  }
+}
+
+a.kodza-about-index__what:focus-visible:not(#_),
+.kodza-about-index__mail:focus-visible:not(#_),
+.kodza-about-index__socials a:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-about-index-ink);
+  outline-offset: 3px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-about-index__names:not(#_) {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--kz-font-display, inherit);
+  font-size: var(--kz-about-index-name-size);
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.3;
+  letter-spacing: var(--kz-font-display-tracking, -0.03em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-about-index__names > li:not(#_) {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-about-index__mail:not(#_) {
+  display: inline-block;
+  margin-top: 28px;
+  font-family: var(--kz-font-display, inherit);
+  font-size: var(--kz-about-index-mail);
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+  padding-bottom: 0.06em;
+  transition: background-size calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-about-index-ease);
+}
+
+@media (hover: hover) {
+  .kodza-about-index__mail:hover:not(#_) {
+    background-position: 100% 100%;
+    background-size: 0 2px;
+  }
+}
+
+.kodza-about-index__socials:not(#_) {
+  display: flex;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-about-index__socials li:not(#_) {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-about-index__socials a:not(#_) {
+  color: var(--kz-about-index-muted);
+  text-decoration: none;
+  transition: color calc(0.25s * var(--kz-motion-scale, 1));
+}
+
+@media (hover: hover) {
+  .kodza-about-index__socials a:hover:not(#_) {
+    color: var(--kz-about-index-ink);
+  }
+}
+
+@container kodza-about-index (max-width: 760px) {
+  .kodza-about-index__nav:not(#_) {
+    display: flex;
+    margin-bottom: 40px;
+    background: var(--kz-about-index-bg);
+    border-bottom: 1px solid var(--kz-about-index-line);
+  }
+}
+
+@container kodza-about-index (max-width: 760px) {
+  .kodza-about-index__name:not(#_) {
+    display: none;
+  }
+}
+
+@container kodza-about-index (max-width: 760px) {
+  .kodza-about-index__links:not(#_) {
+    display: flex;
+  }
+}
+
+@container kodza-about-index (max-width: 760px) {
+  .kodza-about-index__link:not(#_) {
+    padding: 14px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-about-index__link:not(#_),
+  a.kodza-about-index__what:not(#_),
+  .kodza-about-index__mail:not(#_),
+  .kodza-about-index__socials a:not(#_) {
+    transition: none;
+  }
+}

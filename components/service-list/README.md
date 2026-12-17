@@ -2,7 +2,7 @@
 
 [![Service List, live on kodza.dev](https://kodza.dev/anim/service-list/og.jpg)](https://kodza.dev/components/service-list/)
 
-An agency's services as large numbered rows on hairlines. A row opens to two lines, its deliverables, a starting price and a lead time, and a link. Native details underneath, one row open at a time.
+An agency's services as large numbered rows on hairlines, each opening to its deliverables, a price and a lead time. Or open rows that link to each service.
 
 **[Live demo](https://kodza.dev/components/service-list/)** · Feature sections · HTML, CSS, JS · No dependencies
 
@@ -11,8 +11,8 @@ An agency's services as large numbered rows on hairlines. A row opens to two lin
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-service-list.html`](kodza-service-list.html) | 5.2 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-service-list.css`](kodza-service-list.css) | 28.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
-| [`kodza-service-list.js`](kodza-service-list.js) | 13.1 KB | The script. One copy per page runs every instance. |
+| [`kodza-service-list.css`](kodza-service-list.css) | 32.4 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-service-list.js`](kodza-service-list.js) | 13.6 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.
 
@@ -63,6 +63,7 @@ CSS variables, set on `.kodza-service-list` itself:
 | `--kz-service-list-mono` | `var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace)` |  |
 | `--kz-service-list-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` |  |
 
+- Modifiers: `.kodza-service-list--open`
 - Attributes: `data-single`
 
 ## Dark mode

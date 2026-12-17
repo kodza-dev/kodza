@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 337. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 339. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-337 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+339 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -394,7 +394,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Scroll Sequence](components/scroll-sequence/) | A numbered series of pictures drawn on one canvas as the scroll runs through a section that holds the screen. Captions come in on cue, and the frames load coarse to fine: a fast scroll never shows a blank. | [Demo](https://kodza.dev/components/scroll-sequence/) |
 | [Section Tone Shift](components/section-tone-shift/) | The page turns from paper to ink as a marked section takes the middle of the screen, the colour following the scroll. The text changes side halfway, and an event tells your header. | [Demo](https://kodza.dev/components/section-tone-shift/) |
 | [Sticky Scroll Reveal](components/sticky-scroll-reveal/) | A block that pins itself while big statements take turns as you scroll: each line leaves through its own mask while the next one rises. | [Demo](https://kodza.dev/components/sticky-scroll-reveal/) |
-| [Sticky Steps](components/sticky-steps/) | A picture pinned on one side, steps scrolling on the other: each step draws its picture over the last like a curtain, and the counter rolls along. | [Demo](https://kodza.dev/components/sticky-steps/) |
+| [Sticky Steps](components/sticky-steps/) | A picture pinned on one side, steps scrolling on the other, each one drawing its picture over the last. Or a tight list that unfolds only the step being read. | [Demo](https://kodza.dev/components/sticky-steps/) |
 | [Zoom Through](components/zoom-through/) | A word cut out of the page, a photo behind it: scroll dives through one of its letters until the photo fills the screen, then the title rises line by line. The letter is picked from the glyphs. | [Demo](https://kodza.dev/components/zoom-through/) |
 
 </details>
@@ -516,7 +516,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Feature Grid](components/feature-grid/) | Features in 3 or 4 columns on hairlines that never double up or hang loose, at any width. A linked cell is a link as a whole, its arrow passing through. Cells rise row by row; --cards sets them apart. | [Demo](https://kodza.dev/components/feature-grid/) |
 | [Feature List](components/feature-list/) | Everything a product includes, in groups set out in columns: a tick, a label and a Pro or Soon tag. Each group shows its first lines, one button unfolds them all at their real height. | [Demo](https://kodza.dev/components/feature-list/) |
 | [Screen Callouts](components/screen-callouts/) | A picture and its numbered features, each with its zone in %. Picking one veils the rest, the cut-out glides from zone to zone and the picture leans in. | [Demo](https://kodza.dev/components/screen-callouts/) |
-| [Service List](components/service-list/) | An agency's services as large numbered rows on hairlines. A row opens to two lines, its deliverables, a starting price and a lead time, and a link. Native details underneath, one row open at a time. | [Demo](https://kodza.dev/components/service-list/) |
+| [Service List](components/service-list/) | An agency's services as large numbered rows on hairlines, each opening to its deliverables, a price and a lead time. Or open rows that link to each service. | [Demo](https://kodza.dev/components/service-list/) |
 
 </details>
 
@@ -565,7 +565,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Contact</b> · 8</summary>
+<summary><b>Contact</b> · 9</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -576,6 +576,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Contact Router](components/contact-router/) | A contact section that asks what it is about first: Sales, Support, Press or Jobs. The fields become the ones that desk needs, the button names who reads it, Support links to help. Sent, it rolls into a receipt. | [Demo](https://kodza.dev/components/contact-router/) |
 | [Contact Split](components/contact-split/) | A contact section: the email to copy, phone, address and a status worked out from the opening hours; a short form that rolls into the thanks. A variant for a place shows the week of hours. | [Demo](https://kodza.dev/components/contact-split/) |
 | [Natural Language Form](components/natural-language-form/) | A contact form written as one sentence: blanks that grow with what is typed, words over real selects whose list opens in place. Sent, the sentence turns into the reply, the visitor's words travelling into it. | [Demo](https://kodza.dev/components/natural-language-form/) |
+| [Places List](components/places-list/) | Cities written large in grey: the one crossing the middle of the screen turns to ink and its address and local time rise from a mask. | [Demo](https://kodza.dev/components/places-list/) |
 | [Quote Request](components/quote-request/) | A quote request form for a trade: the job on cards, a postcode checked against the service area as you type, photos dropped as thumbnails, a timing, then contact details. Sent, it folds into the receipt. | [Demo](https://kodza.dev/components/quote-request/) |
 
 </details>
@@ -614,10 +615,11 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Team & about</b> · 3</summary>
+<summary><b>Team & about</b> · 4</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
+| [About Index](components/about-index/) | An About page in one section: a sticky mono index that follows the reading, then intro, career rows on hairlines, awards, client names and contact. | [Demo](https://kodza.dev/components/about-index/) |
 | [Open Roles](components/open-roles/) | A careers section: open roles grouped by team with a count per team, each role a row link with its location and contract, an arrow that draws in on hover and focus, and an empty state with an email when nothing is open. | [Demo](https://kodza.dev/components/open-roles/) |
 | [Team Grid](components/team-grid/) | A team section: people grouped by team in 4:5 frames, name and role in mono, a second picture that opens from the top on hover and focus, or a bio that rises; initials with no portrait. | [Demo](https://kodza.dev/components/team-grid/) |
 | [Team Photo](components/team-photo/) | A group picture with its names: point at a person or a name, the rest dims and the whole person lights up, their name beside them. Without a mask, a circle on the face. On a phone, a swipe moves on. | [Demo](https://kodza.dev/components/team-photo/) |
