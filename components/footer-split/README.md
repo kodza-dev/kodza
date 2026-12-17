@@ -1,6 +1,6 @@
 # Footer Split
 
-[![Footer Split, live on kodza.dev](undefined)](https://kodza.dev/components/footer-split/)
+[![Footer Split, live on kodza.dev](https://kodza.dev/anim/footer-split/og.jpg)](https://kodza.dev/components/footer-split/)
 
 A footer for museums and venues: the name on the left, rows on the right with live opening hours, its network, newsletter and sitemap. Lines rise from their masks as the hairlines draw; the map folds on phones.
 

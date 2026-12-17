@@ -1,6 +1,6 @@
 # Footer Donate
 
-[![Footer Donate, live on kodza.dev](undefined)](https://kodza.dev/components/footer-donate/)
+[![Footer Donate, live on kodza.dev](https://kodza.dev/anim/footer-donate/og.jpg)](https://kodza.dev/components/footer-donate/)
 
 A charity's footer where the gift comes first: once or monthly, an amount or your own, and what it really costs after tax relief, rolled as you choose. The button goes to the payment page.
 

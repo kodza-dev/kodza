@@ -1,6 +1,6 @@
 # Footer App
 
-[![Footer App, live on kodza.dev](undefined)](https://kodza.dev/components/footer-app/)
+[![Footer App, live on kodza.dev](https://kodza.dev/anim/footer-app/og.jpg)](https://kodza.dev/components/footer-app/)
 
 A footer for a mobile app: the App Store and Google Play badges above the site's columns. Hovered or focused, a badge opens its QR code; on a phone, the visitor's own store comes first.
 
