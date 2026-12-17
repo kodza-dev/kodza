@@ -1,0 +1,904 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Team Photo
+   One group picture and the names under it: point at a head, or at a name, and the picture dims
+   around that person, a circle of light sits on their face and their name rolls in beside it. On
+   a phone the picture turns square and centres the person, the names make one row that scrolls
+   under it, and a swipe moves to the next one.
+   Settings: the --kz-team-photo-* variables below; data-x, data-y and data-r on each person
+   (the centre of the face in % of the picture, its radius in % of the width); data-place on the
+   root to place them with the mouse; data-matte on the root (each person one flat colour on
+   black, same frame) to light the whole person instead of a circle. */
+
+@property --kz-team-photo-tx {
+  syntax: "\3c percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --kz-team-photo-ty {
+  syntax: "\3c percentage>";
+  inherits: true;
+  initial-value: 35%;
+}
+
+@property --kz-team-photo-tr {
+  syntax: "\3c length>";
+  inherits: true;
+  initial-value: 1200px;
+}
+
+.kodza-team-photo {
+  --kz-team-photo-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-team-photo-muted: color-mix(in srgb, var(--kz-team-photo-ink) var(--kz-text-muted, 62%), transparent);
+  --kz-team-photo-rule: color-mix(in srgb, var(--kz-team-photo-ink) 12%, transparent);
+  --kz-team-photo-blank: color-mix(in srgb, var(--kz-team-photo-ink) 7%, transparent); /* the frame before the picture loads */
+  --kz-team-photo-on-image: #ffffff; /* the name and the circle, on the picture */
+  --kz-team-photo-veil: rgba(10, 10, 10, 0.64); /* the dark around the person */
+  --kz-team-photo-width: min(1120px, var(--kz-page-width, 1440px));
+  --kz-team-photo-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-team-photo-step: 1.025; /* with data-matte: how far the lit person steps forward */
+  --kz-team-photo-phone-ratio: 1 / 1; /* the picture's shape in a narrow column, where it pans */
+  --kz-team-photo-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+  --kz-team-photo-move: calc(0.75s * var(--kz-motion-scale, 1)); /* the circle travelling to a face */
+  --kz-team-photo-fade: calc(0.5s * var(--kz-motion-scale, 1)); /* the dark coming and going */
+  --kz-team-photo-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --kz-team-photo-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  container: kodza-team-photo / inline-size;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--kz-team-photo-width);
+  margin: 0 auto;
+  padding: 0;
+  color: var(--kz-team-photo-ink);
+}
+
+.kodza-team-photo__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 0 0 20px;
+}
+
+.kodza-team-photo__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(26px, 3.2vw, 36px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.05;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+  text-wrap: balance;
+}
+
+.kodza-team-photo__meta {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-team-photo-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.06em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-team-photo-muted);
+}
+
+/* The circle's place lives on the frame, so the dark, the ring and the name move as one */
+.kodza-team-photo__frame {
+  --kz-team-photo-tx: 50%;
+  --kz-team-photo-ty: 35%;
+  --kz-team-photo-tr: 1200px;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--kz-team-photo-radius);
+  background: var(--kz-team-photo-blank);
+  transition:
+    --kz-team-photo-tx var(--kz-team-photo-move) var(--kz-team-photo-ease),
+    --kz-team-photo-ty var(--kz-team-photo-move) var(--kz-team-photo-ease),
+    --kz-team-photo-tr var(--kz-team-photo-move) var(--kz-team-photo-ease);
+}
+
+.kodza-team-photo__photo {
+  position: relative;
+  transform: translateX(var(--kz-team-photo-pan, 0px));
+  transition: transform calc(0.9s * var(--kz-motion-scale, 1)) var(--kz-team-photo-ease);
+}
+
+.kodza-team-photo__img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.kodza-team-photo__veil,
+.kodza-team-photo__ring,
+.kodza-team-photo__tag {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kz-team-photo-fade) var(--kz-team-photo-out);
+}
+
+.kodza-team-photo__veil {
+  inset: 0;
+  background: var(--kz-team-photo-veil);
+  -webkit-mask: radial-gradient(circle at var(--kz-team-photo-tx) var(--kz-team-photo-ty), transparent calc(var(--kz-team-photo-tr) - 1px), #000 calc(var(--kz-team-photo-tr) + 1px));
+  mask: radial-gradient(circle at var(--kz-team-photo-tx) var(--kz-team-photo-ty), transparent calc(var(--kz-team-photo-tr) - 1px), #000 calc(var(--kz-team-photo-tr) + 1px));
+}
+
+.kodza-team-photo__ring {
+  left: var(--kz-team-photo-tx);
+  top: var(--kz-team-photo-ty);
+  box-sizing: border-box;
+  width: calc(var(--kz-team-photo-tr) * 2);
+  height: calc(var(--kz-team-photo-tr) * 2);
+  border: 1px solid color-mix(in srgb, var(--kz-team-photo-on-image) 50%, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* The name beside the circle, on its right; on its left near the right edge (is-flip) */
+/* data-matte: a copy of the picture cut to one person, who lights up and steps forward */
+.kodza-team-photo__lit {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: var(--kz-team-photo-lx, 50%) 100%;
+  -webkit-mask: var(--kz-team-photo-shape) 0 0 / 100% 100% no-repeat;
+  mask: var(--kz-team-photo-shape) 0 0 / 100% 100% no-repeat;
+  transition:
+    opacity var(--kz-team-photo-fade) var(--kz-team-photo-out),
+    transform var(--kz-team-photo-move) var(--kz-team-photo-out);
+}
+
+.kodza-team-photo__lit.is-lit {
+  opacity: 1;
+  transform: scale(var(--kz-team-photo-step));
+}
+
+.kodza-team-photo.is-whole .kodza-team-photo__veil {
+  -webkit-mask: none;
+  mask: none;
+}
+
+.kodza-team-photo.is-whole .kodza-team-photo__ring {
+  visibility: hidden;
+}
+
+/* Beside a whole person the name stays beside the face on a phone too: under it, it would sit on the lit body */
+.kodza-team-photo.is-whole .kodza-team-photo__tag {
+  left: var(--kz-team-photo-gx, 50%);
+  top: var(--kz-team-photo-gy, 35%);
+  justify-items: start;
+  text-align: left;
+  max-width: 40cqw;
+  transform: translate(calc(var(--kz-team-photo-gr, 0px) + 18px), -50%);
+}
+
+.kodza-team-photo.is-whole .kodza-team-photo__tag.is-flip {
+  justify-items: end;
+  text-align: right;
+  transform: translate(calc(-100% - var(--kz-team-photo-gr, 0px) - 18px), -50%);
+}
+
+/* The last name, left where it was while it slips up behind its mask */
+.kodza-team-photo .kodza-team-photo__tag.is-leaving {
+  opacity: 1;
+  transition: none;
+}
+
+.kodza-team-photo__tag {
+  left: var(--kz-team-photo-tx);
+  top: var(--kz-team-photo-ty);
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  width: max-content;
+  max-width: 40cqw;
+  color: var(--kz-team-photo-on-image);
+  transform: translate(calc(var(--kz-team-photo-tr) + 18px), -50%);
+}
+
+.kodza-team-photo__tag.is-flip {
+  justify-items: end;
+  text-align: right;
+  transform: translate(calc(-100% - var(--kz-team-photo-tr) - 18px), -50%);
+}
+
+.kodza-team-photo__slot {
+  display: grid;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.kodza-team-photo__slot > span {
+  grid-area: 1 / 1;
+}
+
+.kodza-team-photo__tag-name {
+  font-size: clamp(17px, 1.8vw, 22px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.kodza-team-photo__tag-role {
+  font-family: var(--kz-font-label, var(--kz-team-photo-mono));
+  font-size: var(--kz-font-label-size, 11px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.06em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: color-mix(in srgb, var(--kz-team-photo-on-image) 76%, transparent);
+}
+
+.kodza-team-photo.is-on .kodza-team-photo__veil,
+.kodza-team-photo.is-on .kodza-team-photo__ring,
+.kodza-team-photo.is-on .kodza-team-photo__tag {
+  opacity: 1;
+}
+
+/* The names: a grid by default, each one under its face once the script finds they fit (is-aligned) */
+.kodza-team-photo__caption {
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.kodza-team-photo__names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-team-photo__person {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-team-photo__button {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: opacity var(--kz-team-photo-fade) var(--kz-team-photo-out);
+}
+
+.kodza-team-photo__name {
+  padding-bottom: 2px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size calc(0.55s * var(--kz-motion-scale, 1)) var(--kz-team-photo-ease);
+}
+
+.kodza-team-photo__role {
+  font-family: var(--kz-font-label, var(--kz-team-photo-mono));
+  font-size: var(--kz-font-label-size, 11px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.3);
+  letter-spacing: var(--kz-font-label-tracking, 0.06em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-team-photo-muted);
+}
+
+.kodza-team-photo.is-on .kodza-team-photo__button {
+  opacity: 0.42;
+}
+
+.kodza-team-photo.is-on .kodza-team-photo__button.is-current {
+  opacity: 1;
+}
+
+.kodza-team-photo__button.is-current .kodza-team-photo__name {
+  background-size: 100% 1px;
+}
+
+.kodza-team-photo__button:focus {
+  outline: none;
+}
+
+.kodza-team-photo__button:focus-visible {
+  outline: 2px solid var(--kz-team-photo-ink);
+  outline-offset: 6px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+/* Under its face: every name on one row, moved to the centre of its face by the script */
+.kodza-team-photo.is-aligned .kodza-team-photo__names {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.kodza-team-photo.is-aligned .kodza-team-photo__person {
+  grid-area: 1 / 1;
+  justify-self: start;
+  width: max-content;
+  margin-left: var(--kz-team-photo-x, 0px);
+}
+
+.kodza-team-photo.is-aligned .kodza-team-photo__button {
+  justify-items: center;
+  text-align: center;
+}
+
+/* A narrow column: the picture keeps its full width, turns square and pans to the person; the
+   names make one row that scrolls under it, the person's name in ink, the others muted */
+@container kodza-team-photo (max-width: 599px) {
+  .kodza-team-photo__frame {
+    height: auto;
+    aspect-ratio: var(--kz-team-photo-phone-ratio);
+    touch-action: pan-y;
+  }
+
+  .kodza-team-photo__photo {
+    width: max-content;
+    height: 100%;
+  }
+
+  .kodza-team-photo__img {
+    width: auto;
+    height: 100%;
+  }
+
+  .kodza-team-photo__tag {
+    display: none;
+  }
+
+  .kodza-team-photo__caption {
+    margin-top: 10px;
+  }
+
+  .kodza-team-photo__names {
+    display: flex;
+    gap: 0 28px;
+    margin: 0 -4px;
+    padding: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--kz-team-photo-fade-start, 0px), #000 calc(100% - var(--kz-team-photo-fade-end, 0px)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--kz-team-photo-fade-start, 0px), #000 calc(100% - var(--kz-team-photo-fade-end, 0px)), transparent);
+  }
+
+  .kodza-team-photo__names::-webkit-scrollbar {
+    display: none;
+  }
+
+  .kodza-team-photo__person {
+    flex: none;
+  }
+
+  .kodza-team-photo__button {
+    width: max-content;
+    white-space: nowrap;
+  }
+
+  .kodza-team-photo.is-on .kodza-team-photo__button {
+    opacity: 1;
+  }
+
+  .kodza-team-photo__name {
+    transition:
+      color var(--kz-team-photo-fade) var(--kz-team-photo-out),
+      background-size calc(0.55s * var(--kz-motion-scale, 1)) var(--kz-team-photo-ease);
+  }
+
+  .kodza-team-photo__button:not(.is-current) .kodza-team-photo__name {
+    color: var(--kz-team-photo-muted);
+  }
+
+  .kodza-team-photo__button:focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+/* data-place: the panel that writes each person's data-x, data-y and data-r */
+.kodza-team-photo.is-placing .kodza-team-photo__frame {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.kodza-team-photo__place {
+  display: grid;
+  gap: 12px;
+  box-sizing: border-box;
+  margin: 20px 0 0;
+  padding: 16px;
+  border: 1px solid var(--kz-team-photo-rule);
+  border-radius: calc(12px * var(--kz-radius-scale, 1));
+}
+
+.kodza-team-photo__place-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.kodza-team-photo__place-hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.kodza-team-photo__copy {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-color-accent, var(--kz-team-photo-ink));
+  color: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  min-width: 92px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, revert);
+  text-transform: var(--kz-font-label-case, revert);
+  cursor: pointer;
+}
+
+.kodza-team-photo__copy:focus-visible {
+  outline: 2px solid var(--kz-team-photo-ink);
+  outline-offset: 3px;
+}
+
+.kodza-team-photo__code {
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre;
+  color: var(--kz-team-photo-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-team-photo__frame,
+  .kodza-team-photo__photo,
+  .kodza-team-photo__veil,
+  .kodza-team-photo__ring,
+  .kodza-team-photo__lit,
+  .kodza-team-photo__tag,
+  .kodza-team-photo__button,
+  .kodza-team-photo__name {
+    transition: none;
+  }
+}
+
+/* kodza-guard 4190bc6a6e1c — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-team-photo__button):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+  white-space: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-team-photo:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-team-photo__head:not(#_),
+.kodza-team-photo__frame:not(#_),
+.kodza-team-photo__photo:not(#_),
+.kodza-team-photo__veil:not(#_),
+.kodza-team-photo__tag:not(#_),
+.kodza-team-photo__slot:not(#_),
+.kodza-team-photo__name:not(#_),
+.kodza-team-photo__role:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-team-photo__title:not(#_),
+.kodza-team-photo__meta:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-team-photo__img:not(#_) {
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-team-photo__lit:not(#_) {
+  padding: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-team-photo__caption:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-team-photo__names:not(#_),
+.kodza-team-photo__person:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-team-photo__button:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-team-photo__title:not(#_):where(:not([hidden])),
+.kodza-team-photo__meta:not(#_):where(:not([hidden])),
+.kodza-team-photo__caption:not(#_):where(:not([hidden])),
+.kodza-team-photo__person:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-team-photo__title:not(#_):where([hidden]),
+.kodza-team-photo__meta:not(#_):where([hidden]),
+.kodza-team-photo__caption:not(#_):where([hidden]),
+.kodza-team-photo__person:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-team-photo:not(#_) {
+  display: block;
+  box-sizing: border-box;
+  padding: 0;
+  color: var(--kz-team-photo-ink);
+}
+
+.kodza-team-photo:not(#_) {
+  width: min(100%, var(--kz-team-photo-width));
+}
+
+.kodza-team-photo__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(26px, 3.2vw, 36px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.05;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+}
+
+.kodza-team-photo__meta:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-team-photo-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.06em);
+  text-transform: var(--kz-font-label-case, uppercase);
+  color: var(--kz-team-photo-muted);
+}
+
+.kodza-team-photo__img:not(#_) {
+  display: block;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.kodza-team-photo__lit:not(#_) {
+  position: absolute;
+  display: block;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  transition: opacity var(--kz-team-photo-fade) var(--kz-team-photo-out),
+    transform var(--kz-team-photo-move) var(--kz-team-photo-out);
+}
+
+.kodza-team-photo__caption:not(#_) {
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.kodza-team-photo__names:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-team-photo__person:not(#_) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-team-photo__button:not(#_) {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: opacity var(--kz-team-photo-fade) var(--kz-team-photo-out);
+}
+
+.kodza-team-photo.is-on .kodza-team-photo__button:not(#_) {
+  opacity: 0.42;
+}
+
+.kodza-team-photo.is-on .kodza-team-photo__button.is-current:not(#_) {
+  opacity: 1;
+}
+
+.kodza-team-photo__button:focus:not(#_) {
+  outline: none;
+}
+
+.kodza-team-photo__button:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-team-photo-ink);
+  outline-offset: 6px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-team-photo.is-aligned .kodza-team-photo__person:not(#_) {
+  margin-left: var(--kz-team-photo-x, 0px);
+}
+
+.kodza-team-photo.is-aligned .kodza-team-photo__button:not(#_) {
+  justify-items: center;
+  text-align: center;
+}
+
+@container kodza-team-photo (max-width: 599px) {
+  .kodza-team-photo__caption:not(#_) {
+    margin-top: 10px;
+  }
+}
+
+@container kodza-team-photo (max-width: 599px) {
+  .kodza-team-photo__names:not(#_) {
+    display: flex;
+    margin: 0 -4px;
+    padding: 4px;
+  }
+}
+
+@container kodza-team-photo (max-width: 599px) {
+  .kodza-team-photo__button:not(#_) {
+    width: max-content;
+    white-space: nowrap;
+  }
+}
+
+@container kodza-team-photo (max-width: 599px) {
+  .kodza-team-photo.is-on .kodza-team-photo__button:not(#_) {
+    opacity: 1;
+  }
+}
+
+@container kodza-team-photo (max-width: 599px) {
+  .kodza-team-photo__button:focus-visible:not(#_) {
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-team-photo__lit:not(#_) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-team-photo__button:not(#_) {
+    transition: none;
+  }
+}

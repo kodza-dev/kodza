@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 336. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 337. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-336 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+337 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -614,12 +614,13 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Team & about</b> · 2</summary>
+<summary><b>Team & about</b> · 3</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Open Roles](components/open-roles/) | A careers section: open roles grouped by team with a count per team, each role a row link with its location and contract, an arrow that draws in on hover and focus, and an empty state with an email when nothing is open. | [Demo](https://kodza.dev/components/open-roles/) |
 | [Team Grid](components/team-grid/) | A team section: people grouped by team in 4:5 frames, name and role in mono, a second picture that opens from the top on hover and focus, or a bio that rises; initials with no portrait. | [Demo](https://kodza.dev/components/team-grid/) |
+| [Team Photo](components/team-photo/) | A group picture with its names: point at a person or a name, the rest dims and the whole person lights up, their name beside them. Without a mask, a circle on the face. On a phone, a swipe moves on. | [Demo](https://kodza.dev/components/team-photo/) |
 
 </details>
 
