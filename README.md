@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 348. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 349. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-348 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+349 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -264,12 +264,13 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Cards</b> · 11</summary>
+<summary><b>Cards</b> · 12</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Border Trace Card](components/hover-gradient-card/) | On hover a single line draws the card border from the exact point where the pointer came in. One way, both ways, or just the corners. | [Demo](https://kodza.dev/components/hover-gradient-card/) |
 | [Card](components/card/) | An editorial card, clickable as a whole through one link: the image drifts closer, the border firms up and an arrow slides in. | [Demo](https://kodza.dev/components/card/) |
+| [Estimate Calculator](components/estimate-calculator/) | A quote card with a native range, a row of radios and checkboxes: the total and its likely range roll digit by digit. The formula lives in data- attributes: amounts, factors or a loan's monthly payment. | [Demo](https://kodza.dev/components/estimate-calculator/) |
 | [Expandable Card](components/expandable-card/) | A row of cards where one is always open: click another and it widens while the others step back. Stacked on small screens. | [Demo](https://kodza.dev/components/expandable-card/) |
 | [Flip Card](components/flip-card/) | A two-sided card you take by an edge: it turns over from the side under the mouse, and the face that arrives lays its lines down one by one from behind a mask. Click or hover, reversible mid-turn. | [Demo](https://kodza.dev/components/flip-card/) |
 | [Listing Card](components/listing-card/) | A rental or property card: each photo sweeps over the last one with a slight depth, under the finger too, the dots stretch to the new photo, and the heart fills with ink and says Saved. | [Demo](https://kodza.dev/components/listing-card/) |
