@@ -1,0 +1,988 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Image Bridge
+   One picture for two sections. It stays in the middle of the screen while you scroll, slides from
+   the first section's column into the second's and changes frame on the way; the ground turns
+   from one tone to the other and the caption rolls. Scroll back up and it goes home.
+   Everything is tuned with the --kz-image-bridge-* variables: the two tones, the two frames,
+   the gap the picture crosses, the corner. Without the script, or with reduced motion, each
+   section keeps its own picture. */
+.kodza-image-bridge {
+  --kz-image-bridge-from: var(--kz-color-page, #f2f2f0);    /* the first section's ground… */
+  --kz-image-bridge-from-ink: var(--kz-color-ink, #0a0a0a); /* …and its text */
+  --kz-image-bridge-to: var(--kz-color-ink, #0a0a0a);       /* the second section's ground… */
+  --kz-image-bridge-to-ink: var(--kz-color-page, #f2f2f0);  /* …and its text */
+  --kz-image-bridge-from-ratio: 4 / 5;  /* the frame the picture leaves */
+  --kz-image-bridge-to-ratio: 3 / 2;    /* the frame it lands in */
+  --kz-image-bridge-gap: 168px;         /* the air on each side of the line between the sections */
+  --kz-image-bridge-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-image-bridge-duration: 0.35s;    /* the text changing ink */
+  --kz-image-bridge-roll: 0.55s;        /* the caption rolling */
+  --kz-image-bridge-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --kz-image-bridge-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+  /* Written by the script: the ink of the moment, and how far the ground has turned (0 to 1) */
+  --kz-image-bridge-ink: var(--kz-image-bridge-from-ink);
+  --kz-image-bridge-mix: 0;
+
+  position: relative;
+  isolation: isolate;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.kodza-image-bridge__part {
+  box-sizing: border-box;
+  padding-inline: max(var(--kz-page-gutter, clamp(16px, 4vw, 40px)), calc((100% - var(--kz-page-width, 1440px)) / 2));
+}
+
+.kodza-image-bridge__part--from {
+  padding-top: 176px;
+  padding-bottom: var(--kz-image-bridge-gap);
+  background: var(--kz-image-bridge-from);
+  color: var(--kz-image-bridge-from-ink);
+}
+
+.kodza-image-bridge__part--to {
+  padding-top: var(--kz-image-bridge-gap);
+  padding-bottom: 144px;
+  background: var(--kz-image-bridge-to);
+  color: var(--kz-image-bridge-to-ink);
+}
+
+.kodza-image-bridge__label,
+.kodza-image-bridge__caption,
+.kodza-image-bridge__legend {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-image-bridge-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 16px);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-image-bridge__label,
+.kodza-image-bridge__text,
+.kodza-image-bridge__note-text {
+  /* Mid-crossing the ground is grey: the muted text climbs to the full ink, then eases back */
+  color: color-mix(in srgb, currentColor calc(var(--kz-text-muted, 62%) + (100% - var(--kz-text-muted, 62%)) * clamp(0, 2.5 - 5 * max(var(--kz-image-bridge-mix) - 0.5, 0.5 - var(--kz-image-bridge-mix)), 1)), transparent);
+}
+
+.kodza-image-bridge__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: 40px;
+  align-items: end;
+  margin-top: 28px;
+}
+
+.kodza-image-bridge__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(44px, 6.4vw, 96px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.95;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-image-bridge__title--second {
+  margin-top: 20px;
+  font-size: calc(clamp(34px, 4vw, 60px) * var(--kz-font-display-scale, 1));
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+}
+
+.kodza-image-bridge__text {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.kodza-image-bridge__row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: end;
+}
+
+.kodza-image-bridge__part--from .kodza-image-bridge__row {
+  align-items: start;
+  margin-top: 112px;
+}
+
+.kodza-image-bridge__facts {
+  grid-column: 1 / span 4;
+  margin: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.kodza-image-bridge__fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.kodza-image-bridge__value {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.kodza-image-bridge__figure {
+  margin: 0;
+}
+
+/* Never taller than the screen it is pinned in: the width follows the height */
+.kodza-image-bridge__figure--from {
+  grid-column: 8 / span 5;
+  justify-self: end;
+  width: min(100%, 56vh);
+  width: min(100%, 56svh);
+}
+
+.kodza-image-bridge__figure--to {
+  grid-column: 1 / span 7;
+  width: min(100%, 105vh);
+  width: min(100%, 105svh);
+}
+
+/* A hairline holds the edge of the frame when the picture is as dark as the ground */
+.kodza-image-bridge__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--kz-image-bridge-from-ratio);
+  border-radius: var(--kz-image-bridge-radius);
+  outline: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  outline-offset: -1px;
+  object-fit: cover;
+}
+
+.kodza-image-bridge__figure--to .kodza-image-bridge__image {
+  aspect-ratio: var(--kz-image-bridge-to-ratio);
+}
+
+.kodza-image-bridge__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.kodza-image-bridge__copy {
+  grid-column: 9 / span 4;
+  padding-bottom: 28px;
+}
+
+.kodza-image-bridge__copy .kodza-image-bridge__text {
+  margin-top: 24px;
+}
+
+.kodza-image-bridge__notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 144px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-image-bridge__note {
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.kodza-image-bridge__note-title {
+  margin: 40px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.kodza-image-bridge__note-text {
+  max-width: 34ch;
+  margin: 10px 0 0;
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+/* From here on, the script is running: the two sections share one ground, which turns, and
+   the picture travels on a rail laid over them. Each section's own picture keeps its place,
+   unseen: the travelling frame is measured on it. */
+.kodza-image-bridge.is-bridging {
+  background: color-mix(in srgb, var(--kz-image-bridge-to) calc(var(--kz-image-bridge-mix) * 100%), var(--kz-image-bridge-from));
+}
+
+.kodza-image-bridge.is-bridging.is-shifted {
+  --kz-image-bridge-ink: var(--kz-image-bridge-to-ink);
+}
+
+.kodza-image-bridge.is-bridging .kodza-image-bridge__part {
+  background: transparent;
+  color: var(--kz-image-bridge-ink);
+}
+
+.kodza-image-bridge.is-bridging .kodza-image-bridge__image,
+.kodza-image-bridge.is-bridging .kodza-image-bridge__caption {
+  opacity: 0;
+}
+
+/* Set one frame after the start, so a page opened half-way down does not play the change of ink */
+.kodza-image-bridge.is-moving .kodza-image-bridge__part {
+  transition: color calc(var(--kz-image-bridge-duration) * var(--kz-motion-scale, 1)) var(--kz-image-bridge-ease);
+}
+
+/* The rail runs from the middle of the first frame to the middle of the second. The browser
+   pins the anchor in the middle of the screen along it; the script only writes the frame's
+   left edge and size. */
+.kodza-image-bridge__rail {
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  pointer-events: none;
+}
+
+.kodza-image-bridge__anchor {
+  position: sticky;
+  top: 50vh;
+  top: 50svh;
+  height: 0;
+}
+
+.kodza-image-bridge__frame {
+  position: absolute;
+  overflow: hidden;
+  border-radius: var(--kz-image-bridge-radius);
+}
+
+.kodza-image-bridge__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kz-image-bridge-ink) 14%, transparent);
+}
+
+.kodza-image-bridge.is-moving .kodza-image-bridge__frame::after {
+  transition: box-shadow calc(var(--kz-image-bridge-duration) * var(--kz-motion-scale, 1)) var(--kz-image-bridge-ease);
+}
+
+.kodza-image-bridge__shot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kodza-image-bridge__legend {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--kz-image-bridge-ink);
+}
+
+/* The old caption leaves by the top while the new one comes up from under it, each in the ink
+   of its own section: the caption never fades through grey on a ground that is turning grey */
+.kodza-image-bridge__roll {
+  display: grid;
+  overflow: hidden;
+}
+
+.kodza-image-bridge__roll:last-child {
+  justify-items: end;
+}
+
+.kodza-image-bridge__word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition: transform calc(var(--kz-image-bridge-roll) * var(--kz-motion-scale, 1)) var(--kz-image-bridge-ease);
+}
+
+.kodza-image-bridge__roll:last-child .kodza-image-bridge__word {
+  transition-delay: calc(0.07s * var(--kz-motion-scale, 1));
+}
+
+.kodza-image-bridge__word:first-child {
+  color: var(--kz-image-bridge-from-ink);
+}
+
+.kodza-image-bridge__word:last-child {
+  color: var(--kz-image-bridge-to-ink);
+  transform: translateY(100%);
+}
+
+.kodza-image-bridge.is-shifted .kodza-image-bridge__word:first-child {
+  transform: translateY(-100%);
+}
+
+.kodza-image-bridge.is-shifted .kodza-image-bridge__word:last-child {
+  transform: none;
+}
+
+@media (max-width: 760px) {
+  .kodza-image-bridge {
+    --kz-image-bridge-gap: 120px;
+  }
+
+  .kodza-image-bridge__part--from {
+    padding-top: 128px;
+  }
+
+  .kodza-image-bridge__part--to {
+    padding-bottom: 112px;
+  }
+
+  .kodza-image-bridge__head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .kodza-image-bridge__part--from .kodza-image-bridge__row {
+    row-gap: 56px;
+    margin-top: 64px;
+  }
+
+  .kodza-image-bridge__facts,
+  .kodza-image-bridge__figure--from,
+  .kodza-image-bridge__figure--to,
+  .kodza-image-bridge__copy {
+    grid-column: 1 / -1;
+  }
+
+  .kodza-image-bridge__figure--from,
+  .kodza-image-bridge__figure--to {
+    width: 100%;
+  }
+
+  .kodza-image-bridge__copy {
+    margin-top: 48px;
+    padding-bottom: 0;
+  }
+
+  .kodza-image-bridge__notes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 96px;
+  }
+
+  .kodza-image-bridge__note-title {
+    margin-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-image-bridge *,
+  .kodza-image-bridge *::before,
+  .kodza-image-bridge *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard 9dca0bfc99e0 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-image-bridge__label):not(#_),
+:where(.kodza-image-bridge__title):not(#_),
+:where(.kodza-image-bridge__text):not(#_),
+:where(.kodza-image-bridge__facts):not(#_),
+:where(.kodza-image-bridge__value):not(#_),
+:where(.kodza-image-bridge__figure):not(#_),
+:where(.kodza-image-bridge__image):not(#_),
+:where(.kodza-image-bridge__caption):not(#_),
+:where(.kodza-image-bridge__notes):not(#_),
+:where(.kodza-image-bridge__note):not(#_),
+:where(.kodza-image-bridge__note-title):not(#_),
+:where(.kodza-image-bridge__note-text):not(#_),
+:where(.kodza-image-bridge__shot):not(#_) {
+  transition-duration: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-image-bridge:not(#_),
+.kodza-image-bridge__head:not(#_),
+.kodza-image-bridge__row:not(#_),
+.kodza-image-bridge__fact:not(#_),
+.kodza-image-bridge__copy:not(#_),
+.kodza-image-bridge__rail:not(#_),
+.kodza-image-bridge__anchor:not(#_),
+.kodza-image-bridge__frame:not(#_),
+.kodza-image-bridge__legend:not(#_),
+.kodza-image-bridge__roll:not(#_),
+.kodza-image-bridge__word:not(#_),
+.kodza-image-bridge__caption span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-image-bridge__label:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__title:not(#_),
+.kodza-image-bridge__caption:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__facts:not(#_) {
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__value:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__figure:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__image:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__notes:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__note:not(#_) {
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  padding-right: revert;
+  padding-bottom: revert;
+  padding-left: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__note-title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__note-text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__shot:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-image-bridge__label:not(#_):where(:not([hidden])),
+.kodza-image-bridge__title:not(#_):where(:not([hidden])),
+.kodza-image-bridge__text:not(#_):where(:not([hidden])),
+.kodza-image-bridge__facts:not(#_):where(:not([hidden])),
+.kodza-image-bridge__value:not(#_):where(:not([hidden])),
+.kodza-image-bridge__figure:not(#_):where(:not([hidden])),
+.kodza-image-bridge__note:not(#_):where(:not([hidden])),
+.kodza-image-bridge__note-title:not(#_):where(:not([hidden])),
+.kodza-image-bridge__note-text:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-image-bridge__label:not(#_):where([hidden]),
+.kodza-image-bridge__title:not(#_):where([hidden]),
+.kodza-image-bridge__text:not(#_):where([hidden]),
+.kodza-image-bridge__facts:not(#_):where([hidden]),
+.kodza-image-bridge__value:not(#_):where([hidden]),
+.kodza-image-bridge__figure:not(#_):where([hidden]),
+.kodza-image-bridge__note:not(#_):where([hidden]),
+.kodza-image-bridge__note-title:not(#_):where([hidden]),
+.kodza-image-bridge__note-text:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-image-bridge__frame:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-image-bridge__label:not(#_),
+.kodza-image-bridge__caption:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-image-bridge-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 16px);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-image-bridge__label:not(#_),
+.kodza-image-bridge__text:not(#_),
+.kodza-image-bridge__note-text:not(#_) {
+  color: color-mix(in srgb, currentColor calc(var(--kz-text-muted, 62%) + (100% - var(--kz-text-muted, 62%)) * clamp(0, 2.5 - 5 * max(var(--kz-image-bridge-mix) - 0.5, 0.5 - var(--kz-image-bridge-mix)), 1)), transparent);
+}
+
+.kodza-image-bridge__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(44px, 6.4vw, 96px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.95;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-image-bridge__title--second:not(#_) {
+  margin-top: 20px;
+  font-size: calc(clamp(34px, 4vw, 60px) * var(--kz-font-display-scale, 1));
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+}
+
+.kodza-image-bridge__text:not(#_) {
+  margin: 0;
+}
+
+.kodza-image-bridge__facts:not(#_) {
+  margin: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.kodza-image-bridge__value:not(#_) {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.kodza-image-bridge__figure:not(#_) {
+  margin: 0;
+}
+
+.kodza-image-bridge__image:not(#_) {
+  display: block;
+  border-radius: var(--kz-image-bridge-radius);
+  outline: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  outline-offset: -1px;
+}
+
+.kodza-image-bridge__caption:not(#_) {
+  display: flex;
+  margin-top: 12px;
+}
+
+.kodza-image-bridge__copy .kodza-image-bridge__text:not(#_) {
+  margin-top: 24px;
+}
+
+.kodza-image-bridge__notes:not(#_) {
+  display: grid;
+  margin: 144px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-image-bridge__note:not(#_) {
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.kodza-image-bridge__note-title:not(#_) {
+  margin: 40px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.kodza-image-bridge__note-text:not(#_) {
+  max-width: 34ch;
+  margin: 10px 0 0;
+  font-size: 15px;
+}
+
+.kodza-image-bridge__shot:not(#_) {
+  position: absolute;
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .kodza-image-bridge__notes:not(#_) {
+    margin-top: 96px;
+  }
+}
+
+@media (max-width: 760px) {
+  .kodza-image-bridge__note-title:not(#_) {
+    margin-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-image-bridge *:where(p, h2, dl, dt, dd, figure, img, figcaption, ul, li, h3):not(#_) {
+    transition-duration: 0.01ms !important;
+  }
+}

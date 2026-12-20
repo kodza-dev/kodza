@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 353. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 354. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-353 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+354 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -377,13 +377,14 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Scroll</b> · 17</summary>
+<summary><b>Scroll</b> · 18</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Back to Top](components/back-to-top/) | A round button that shows up a screen down, its ring filling as you read. Its label unrolls on hover, the arrow takes off when you click. | [Demo](https://kodza.dev/components/back-to-top/) |
 | [Diagram Steps](components/diagram-steps/) | A diagram of your own, explained step by step while the section stays pinned: boxes light up, links draw themselves, loops march, a bar jumps to any step. | [Demo](https://kodza.dev/components/diagram-steps/) |
 | [Horizontal Scroll](components/horizontal-scroll/) | A section that pins itself while its cards slide sideways as you scroll down. Pictures drift in their frames, the counter rolls. A swipe on touch. | [Demo](https://kodza.dev/components/horizontal-scroll/) |
+| [Image Bridge](components/image-bridge/) | One picture for two sections. Pinned mid-screen while you scroll, it slides from one column to the other and reframes from 4:5 to 3:2 as the ground turns from one tone to the next. Plays back on the way up. | [Demo](https://kodza.dev/components/image-bridge/) |
 | [Image Split Cards](components/image-split-cards/) | One image laid over a row of cards. Pinned while you scroll, it splits along the gaps, then each piece turns over to show its card, one after the other. Scroll back and the picture comes back together. | [Demo](https://kodza.dev/components/image-split-cards/) |
 | [Infinite Scroll](components/infinite-scroll/) | Placeholders the size of a post shimmer in, then turn into the posts without a jump. Two loads on their own, then a button, so the footer stays reachable. | [Demo](https://kodza.dev/components/infinite-scroll/) |
 | [Infinite Zoom](components/infinite-zoom/) | Your pictures drawn one inside the window of the last on one canvas: scroll and the camera dives from room to room while the section holds the screen. Optional loop, or an autoplay card with a pause button. | [Demo](https://kodza.dev/components/infinite-zoom/) |
