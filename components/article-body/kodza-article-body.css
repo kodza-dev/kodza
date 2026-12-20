@@ -1,0 +1,807 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Article Body: the body of a blog post in one block, on the content WordPress already writes.
+   Put the class on the container of the post (Post Content's "Additional CSS class", or a Group
+   around it). Every child sits in a reading column; .alignwide and .alignfull pictures leave it.
+   Only what the article owns is styled: tags without a class or with WordPress's own classes.
+   A Kodza component or a block the site classed itself keeps its style, and only gets the column. */
+.kodza-article-body {
+  --kz-article-body-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-article-body-text: color-mix(in srgb, var(--kz-article-body-ink) 80%, transparent);
+  --kz-article-body-muted: color-mix(in srgb, var(--kz-article-body-ink) var(--kz-text-muted, 62%), transparent);
+  --kz-article-body-rule: color-mix(in srgb, var(--kz-article-body-ink) 12%, transparent);
+  --kz-article-body-tint: color-mix(in srgb, var(--kz-article-body-ink) 6%, transparent);
+  --kz-article-body-code-bg: var(--kz-article-body-ink); /* code blocks, inverted */
+  --kz-article-body-code-fg: var(--kz-color-paper, #fff);
+  --kz-article-body-size: 18px; /* body text */
+  --kz-article-body-leading: 1.65;
+  --kz-article-body-measure: calc(var(--kz-article-body-size) * 29); /* about 64 characters a line */
+  --kz-article-body-wide-width: min(1080px, var(--kz-page-width, 1440px)); /* .alignwide pictures */
+  --kz-article-body-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px)); /* air at the screen edges */
+  --kz-article-body-flow: calc(var(--kz-article-body-size) * 1.25); /* space between paragraphs */
+  --kz-article-body-radius: calc(12px * var(--kz-radius-scale, 1));
+  --kz-article-body-figure: "Fig. "; /* the word before a caption's number */
+  --kz-article-body-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace);
+
+  display: flow-root;
+  counter-reset: kodza-article-body-figure;
+  color: var(--kz-article-body-text);
+  font-size: var(--kz-article-body-size);
+  line-height: var(--kz-article-body-leading);
+  text-wrap: pretty;
+}
+
+/* The column: every child, whatever it is, centred at the measure with air at the edges */
+.kodza-article-body > * {
+  box-sizing: border-box;
+  max-width: min(var(--kz-article-body-measure), 100% - 2 * var(--kz-article-body-gutter));
+  margin-inline: auto;
+  margin-block: 0;
+}
+
+.kodza-article-body > * + * {
+  margin-top: var(--kz-article-body-flow);
+}
+
+.kodza-article-body > .alignwide {
+  max-width: min(var(--kz-article-body-wide-width), 100% - 2 * var(--kz-article-body-gutter));
+}
+
+.kodza-article-body > .alignfull {
+  max-width: none;
+}
+
+/* A picture floated in the text stays on the column's edge, not the screen's */
+.kodza-article-body > .alignleft {
+  float: left;
+  max-width: min(50%, var(--kz-article-body-measure) / 2);
+  margin: 0.4em 1.5em 1em max(var(--kz-article-body-gutter), (100% - var(--kz-article-body-measure)) / 2);
+}
+
+.kodza-article-body > .alignright {
+  float: right;
+  max-width: min(50%, var(--kz-article-body-measure) / 2);
+  margin: 0.4em max(var(--kz-article-body-gutter), (100% - var(--kz-article-body-measure)) / 2) 1em 1.5em;
+}
+
+.kodza-article-body > :is(figure, pre, blockquote, hr, .wp-block-table) {
+  margin-block: calc(var(--kz-article-body-flow) * 2);
+}
+
+.kodza-article-body > :is(h2, h3, h4) {
+  margin-top: calc(var(--kz-article-body-flow) * 2.6);
+}
+
+.kodza-article-body > :is(h2, h3, h4) + * {
+  margin-top: calc(var(--kz-article-body-flow) * 0.6);
+}
+
+.kodza-article-body > :first-child {
+  margin-top: 0;
+}
+
+.kodza-article-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Text. What the article owns: no class, or only WordPress's (wp-, has-, is-, align, size-),
+   outside any Kodza component. The filter weighs nothing. */
+.kodza-article-body :is(h2, h3, h4):where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  padding: 0;
+  border: 0;
+  color: var(--kz-article-body-ink);
+  font-family: var(--kz-font-display, inherit);
+  font-weight: var(--kz-font-display-weight, 600);
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  text-transform: var(--kz-font-display-case, none);
+  text-wrap: balance;
+}
+
+.kodza-article-body h2:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  font-size: calc(28px * var(--kz-font-display-scale, 1));
+  line-height: 1.2;
+}
+
+.kodza-article-body h3:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  font-size: calc(22px * var(--kz-font-display-scale, 1));
+  line-height: 1.25;
+}
+
+.kodza-article-body h4:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  font-size: calc(18px * var(--kz-font-display-scale, 1));
+  line-height: 1.35;
+}
+
+.kodza-article-body :is(p, li):where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.kodza-article-body strong:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)) {
+  color: var(--kz-article-body-ink);
+  font-weight: 600;
+}
+
+.kodza-article-body a:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)) {
+  color: var(--kz-article-body-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--kz-article-body-ink) 35%, transparent);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color calc(0.2s * var(--kz-motion-scale, 1));
+}
+
+.kodza-article-body a:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)):hover {
+  color: var(--kz-article-body-ink);
+  text-decoration-color: var(--kz-article-body-ink);
+}
+
+.kodza-article-body a:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)):focus-visible {
+  outline: 2px solid var(--kz-article-body-ink);
+  outline-offset: 2px;
+  border-radius: calc(2px * var(--kz-radius-scale, 1));
+}
+
+.kodza-article-body :is(ul, ol):where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  padding-left: 1.3em;
+  list-style-position: outside;
+}
+
+.kodza-article-body ul:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  list-style-type: disc;
+}
+
+.kodza-article-body ol:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  list-style-type: decimal;
+}
+
+.kodza-article-body li:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)) {
+  box-sizing: border-box;
+  margin: 0;
+  padding-left: 0.3em;
+}
+
+.kodza-article-body li:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)) + li {
+  margin-top: 0.45em;
+}
+
+.kodza-article-body li:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *))::marker {
+  color: var(--kz-article-body-muted);
+}
+
+/* Inline code, and code blocks */
+.kodza-article-body code:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)) {
+  padding: 0.12em 0.36em;
+  border-radius: calc(6px * var(--kz-radius-scale, 1));
+  background: var(--kz-article-body-tint);
+  color: var(--kz-article-body-ink);
+  font-family: var(--kz-article-body-mono);
+  font-size: 0.86em;
+  line-height: inherit;
+}
+
+.kodza-article-body pre:where(:not([class]), [class^="wp-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  overflow-x: auto;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: var(--kz-article-body-radius);
+  background: var(--kz-article-body-code-bg);
+  color: var(--kz-article-body-code-fg);
+  font-family: var(--kz-article-body-mono);
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.kodza-article-body pre:where(:not([class]), [class^="wp-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) code {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Quotes: a rule of ink on the left, the words a step up */
+.kodza-article-body blockquote:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  position: relative;
+  padding: 2px 0 2px 24px;
+  border: 0;
+  border-left: 1px solid var(--kz-article-body-ink);
+  background: none;
+  color: var(--kz-article-body-ink);
+  font-size: 1em;
+  font-style: normal;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+/* Themes hang their own quotation mark on a quote: the rule of ink already says it */
+.kodza-article-body blockquote:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *))::before,
+.kodza-article-body blockquote:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *))::after {
+  content: none;
+}
+
+.kodza-article-body blockquote:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) p {
+  margin: 0;
+  font-size: calc(22px * var(--kz-font-display-scale, 1));
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.kodza-article-body blockquote:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) cite {
+  display: block;
+  margin-top: 14px;
+  color: var(--kz-article-body-muted);
+  font-family: var(--kz-font-label, var(--kz-article-body-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-style: normal;
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-article-body hr:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  width: auto;
+  height: 0;
+  border: 0;
+  border-top: 1px solid var(--kz-article-body-rule);
+  background: none;
+  opacity: 1;
+}
+
+/* Pictures, numbered in their captions by a CSS counter (works without the script) */
+.kodza-article-body figure:where(:not([class]), [class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  padding: 0;
+  counter-increment: kodza-article-body-figure;
+}
+
+.kodza-article-body figure:where(:not([class]), [class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--kz-article-body-radius);
+}
+
+.kodza-article-body figure.alignfull:where([class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) img,
+.kodza-article-body figure.alignfull:where([class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) .kodza-article-body__mask {
+  border-radius: 0;
+}
+
+.kodza-article-body figure:where(:not([class]), [class^="wp-block-image"], [class^="wp-block-table"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) figcaption {
+  display: flex;
+  gap: 12px;
+  margin: 14px 0 0;
+  color: var(--kz-article-body-muted);
+  font-family: var(--kz-font-label, var(--kz-article-body-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-style: normal;
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-align: left;
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-article-body figure:where(:not([class]), [class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) figcaption::before {
+  content: var(--kz-article-body-figure) counter(kodza-article-body-figure, decimal-leading-zero);
+  flex: none;
+  color: var(--kz-article-body-ink);
+}
+
+/* A wide picture's caption comes back to the column's edge (a full one's, inside the gutter too) */
+.kodza-article-body figure:is(.alignwide, .alignfull):where([class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) figcaption {
+  max-width: min(var(--kz-article-body-measure), 100%);
+  margin-inline: auto;
+}
+
+.kodza-article-body figure.alignfull:where([class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) figcaption {
+  max-width: min(var(--kz-article-body-measure), 100% - 2 * var(--kz-article-body-gutter));
+}
+
+/* The mask the script puts around a picture, opened when it scrolls into view */
+.kodza-article-body__mask {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--kz-article-body-radius);
+}
+
+/* Tables: a ruled grid, numbers in tabular figures, a scroll of their own on a phone */
+.kodza-article-body figure:where([class^="wp-block-table"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) {
+  overflow-x: auto;
+  padding: 0;
+}
+
+.kodza-article-body table:where(:not([class]), [class^="wp-"], [class^="has-"]):where(:not(.kodza-article-body [class*="kodza-"] *)) {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  font-size: 0.89em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-article-body table:where(:not([class]), [class^="wp-"], [class^="has-"]):where(:not(.kodza-article-body [class*="kodza-"] *)) :is(th, td) {
+  box-sizing: border-box;
+  padding: 12px 16px 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--kz-article-body-rule);
+  background: none;
+  line-height: inherit;
+  text-align: left;
+  vertical-align: top;
+}
+
+.kodza-article-body table:where(:not([class]), [class^="wp-"], [class^="has-"]):where(:not(.kodza-article-body [class*="kodza-"] *)) th {
+  border-bottom-color: color-mix(in srgb, var(--kz-article-body-ink) 32%, transparent);
+  color: var(--kz-article-body-muted);
+  font-family: var(--kz-font-label, var(--kz-article-body-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-article-body table:where(:not([class]), [class^="wp-"], [class^="has-"]):where(:not(.kodza-article-body [class*="kodza-"] *)) td:first-child {
+  color: var(--kz-article-body-ink);
+}
+
+/* Waiting for its turn: the script marks the mask, then opens it in the same frame */
+@media (prefers-reduced-motion: no-preference) {
+  .kodza-article-body__mask.is-waiting {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .kodza-article-body figure:has(> .kodza-article-body__mask.is-waiting, > a > .kodza-article-body__mask.is-waiting) > figcaption {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-article-body a {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* kodza-guard 1b77a39466fa — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-article-body p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_),
+:where(.kodza-article-body h2:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  border: revert;
+  padding: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  list-style-position: revert;
+}
+
+:where(.kodza-article-body code:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  background-color: revert;
+  background-image: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  list-style-position: revert;
+}
+
+:where(.kodza-article-body a:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  outline-offset: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  list-style-position: revert;
+}
+
+:where(.kodza-article-body__mask img:where(:not([class*="kodza-"]))):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  max-width: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  list-style-position: revert;
+}
+
+:where(.kodza-article-body__mask img:where(:not([class*="kodza-"]))):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-article-body__mask img:where(:not([class*="kodza-"]))):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-article-body__mask:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-article-body p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_),
+.kodza-article-body h2:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  list-style-type: revert;
+  vertical-align: revert;
+}
+
+.kodza-article-body code:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  margin: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  list-style-type: revert;
+  vertical-align: revert;
+}
+
+.kodza-article-body a:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  margin: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  list-style-type: revert;
+  vertical-align: revert;
+}
+
+.kodza-article-body__mask img:where(:not([class*="kodza-"])):not(#_) {
+  margin: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  list-style-type: revert;
+  vertical-align: revert;
+}
+
+.kodza-article-body p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-article-body code:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-article-body a:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-article-body h2:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-article-body p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-article-body code:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-article-body a:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-article-body h2:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-article-body :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-article-body > *:not(#_) {
+  box-sizing: border-box;
+  max-width: min(var(--kz-article-body-measure), 100% - 2 * var(--kz-article-body-gutter));
+  margin-inline: auto;
+  margin-block: 0;
+}
+
+.kodza-article-body > * + *:not(#_) {
+  margin-top: var(--kz-article-body-flow);
+}
+
+.kodza-article-body > .alignwide:not(#_) {
+  max-width: min(var(--kz-article-body-wide-width), 100% - 2 * var(--kz-article-body-gutter));
+}
+
+.kodza-article-body > .alignfull:not(#_) {
+  max-width: none;
+}
+
+.kodza-article-body > :is(figure, pre, blockquote, hr, .wp-block-table):not(#_) {
+  margin-block: calc(var(--kz-article-body-flow) * 2);
+}
+
+.kodza-article-body > :is(h2, h3, h4):not(#_) {
+  margin-top: calc(var(--kz-article-body-flow) * 2.6);
+}
+
+.kodza-article-body > :is(h2, h3, h4) + *:not(#_) {
+  margin-top: calc(var(--kz-article-body-flow) * 0.6);
+}
+
+.kodza-article-body > :first-child:not(#_) {
+  margin-top: 0;
+}
+
+.kodza-article-body > :last-child:not(#_) {
+  margin-bottom: 0;
+}
+
+.kodza-article-body :is(h2, h3, h4):where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):where(a, p, figure, figcaption, h2, ul, li, blockquote, pre, table, thead, tr, th, tbody, td, code, img, cite, hr):not(#_) {
+  padding: 0;
+  border: 0;
+  color: var(--kz-article-body-ink);
+  font-family: var(--kz-font-display, inherit);
+  font-weight: var(--kz-font-display-weight, 600);
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  text-transform: var(--kz-font-display-case, none);
+  text-wrap: balance;
+}
+
+.kodza-article-body h2:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):not(#_) {
+  font-size: calc(28px * var(--kz-font-display-scale, 1));
+  line-height: 1.2;
+}
+
+.kodza-article-body :is(p, li):where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):where(p, code, a, figure, img, figcaption, h2, ul, li, blockquote, cite, pre, table, thead, tr, th, tbody, td, hr):not(#_) {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.kodza-article-body a:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)):not(#_) {
+  color: var(--kz-article-body-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--kz-article-body-ink) 35%, transparent);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color calc(0.2s * var(--kz-motion-scale, 1));
+}
+
+.kodza-article-body a:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)):hover:not(#_) {
+  color: var(--kz-article-body-ink);
+  text-decoration-color: var(--kz-article-body-ink);
+}
+
+.kodza-article-body a:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)):focus-visible:not(#_) {
+  outline: 2px solid var(--kz-article-body-ink);
+  outline-offset: 2px;
+  border-radius: calc(2px * var(--kz-radius-scale, 1));
+}
+
+.kodza-article-body :is(ul, ol):where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):where(p, figure, figcaption, h2, ul, li, blockquote, pre, table, thead, tr, th, tbody, td, code, a, img, cite, hr):not(#_) {
+  padding-left: 1.3em;
+  list-style-position: outside;
+}
+
+.kodza-article-body ul:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):not(#_) {
+  list-style-type: disc;
+}
+
+.kodza-article-body li:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)):not(#_) {
+  box-sizing: border-box;
+  margin: 0;
+  padding-left: 0.3em;
+}
+
+.kodza-article-body li:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)) + li:not(#_) {
+  margin-top: 0.45em;
+}
+
+.kodza-article-body code:where(:not([class])):where(:not(.kodza-article-body [class*="kodza-"] *)):not(#_) {
+  padding: 0.12em 0.36em;
+  border-radius: calc(6px * var(--kz-radius-scale, 1));
+  background: var(--kz-article-body-tint);
+  color: var(--kz-article-body-ink);
+  font-family: var(--kz-article-body-mono);
+  font-size: 0.86em;
+  line-height: inherit;
+}
+
+.kodza-article-body pre:where(:not([class]), [class^="wp-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):not(#_) {
+  padding: 20px 24px;
+  border: 0;
+  border-radius: var(--kz-article-body-radius);
+  background: var(--kz-article-body-code-bg);
+  color: var(--kz-article-body-code-fg);
+  font-family: var(--kz-article-body-mono);
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre;
+}
+
+.kodza-article-body pre:where(:not([class]), [class^="wp-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) code:not(#_) {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.kodza-article-body blockquote:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):not(#_) {
+  position: relative;
+  padding: 2px 0 2px 24px;
+  border: 0;
+  border-left: 1px solid var(--kz-article-body-ink);
+  background: none;
+  color: var(--kz-article-body-ink);
+  font-size: 1em;
+  font-style: normal;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.kodza-article-body blockquote:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) p:not(#_) {
+  margin: 0;
+  font-size: calc(22px * var(--kz-font-display-scale, 1));
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.kodza-article-body blockquote:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) cite:not(#_) {
+  display: block;
+  margin-top: 14px;
+  color: var(--kz-article-body-muted);
+  font-family: var(--kz-font-label, var(--kz-article-body-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-style: normal;
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-article-body hr:where(:not([class]), [class^="wp-"], [class^="has-"], [class^="is-"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):not(#_) {
+  border: 0;
+  border-top: 1px solid var(--kz-article-body-rule);
+  background: none;
+}
+
+.kodza-article-body figure:where(:not([class]), [class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):not(#_) {
+  padding: 0;
+}
+
+.kodza-article-body figure:where(:not([class]), [class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) img:not(#_) {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--kz-article-body-radius);
+}
+
+.kodza-article-body figure.alignfull:where([class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) img:not(#_) {
+  border-radius: 0;
+}
+
+.kodza-article-body figure:where(:not([class]), [class^="wp-block-image"], [class^="wp-block-table"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) figcaption:not(#_) {
+  display: flex;
+  margin: 14px 0 0;
+  color: var(--kz-article-body-muted);
+  font-family: var(--kz-font-label, var(--kz-article-body-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-style: normal;
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-align: left;
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-article-body figure:is(.alignwide, .alignfull):where([class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) figcaption:not(#_) {
+  max-width: min(var(--kz-article-body-measure), 100%);
+  margin-inline: auto;
+}
+
+.kodza-article-body figure.alignfull:where([class^="wp-block-image"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)) figcaption:not(#_) {
+  max-width: min(var(--kz-article-body-measure), 100% - 2 * var(--kz-article-body-gutter));
+}
+
+.kodza-article-body figure:where([class^="wp-block-table"]):where(:not([class*="kodza-"], .kodza-article-body [class*="kodza-"] *)):not(#_) {
+  padding: 0;
+}
+
+.kodza-article-body table:where(:not([class]), [class^="wp-"], [class^="has-"]):where(:not(.kodza-article-body [class*="kodza-"] *)):not(#_) {
+  margin: 0;
+  border: 0;
+  font-size: 0.89em;
+}
+
+.kodza-article-body table:where(:not([class]), [class^="wp-"], [class^="has-"]):where(:not(.kodza-article-body [class*="kodza-"] *)) :is(th, td):not(#_) {
+  box-sizing: border-box;
+  padding: 12px 16px 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--kz-article-body-rule);
+  background: none;
+  line-height: inherit;
+  text-align: left;
+  vertical-align: top;
+}
+
+.kodza-article-body table:where(:not([class]), [class^="wp-"], [class^="has-"]):where(:not(.kodza-article-body [class*="kodza-"] *)) th:not(#_) {
+  border-bottom-color: color-mix(in srgb, var(--kz-article-body-ink) 32%, transparent);
+  color: var(--kz-article-body-muted);
+  font-family: var(--kz-font-label, var(--kz-article-body-mono));
+  font-size: var(--kz-font-label-size, 12.5px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0.02em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-article-body table:where(:not([class]), [class^="wp-"], [class^="has-"]):where(:not(.kodza-article-body [class*="kodza-"] *)) td:first-child:not(#_) {
+  color: var(--kz-article-body-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-article-body a:not(#_) {
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,0 +1,448 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Reading Badge
+   A pill in the bottom corner of a long article: a ring that fills as you read, the percentage
+   rolling digit by digit, and the article's title. It rises once the article has started, unrolls
+   from its ring, then folds back and drops away after the last line. A click goes back up to the
+   title. Everything is tuned with the --kz-reading-badge-* variables; data-side="left" moves it to
+   the left corner. */
+.kodza-reading-badge {
+  --kz-reading-badge-bg: var(--kz-color-accent, var(--kz-color-ink, #0a0a0a));
+  --kz-reading-badge-fg: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-reading-badge-muted: color-mix(in srgb, var(--kz-reading-badge-fg) var(--kz-text-muted, 62%), transparent);
+  --kz-reading-badge-track: color-mix(in srgb, var(--kz-reading-badge-fg) 24%, transparent);
+  --kz-reading-badge-shadow: drop-shadow(0 10px 16px rgba(10, 10, 10, 0.22));
+  --kz-reading-badge-size: 44px; /* the pill's height, and the ring's box */
+  --kz-reading-badge-gutter: clamp(16px, 2.4vw, 28px); /* from the edges of the screen */
+  --kz-reading-badge-title-width: 260px; /* a longer title ends in an ellipsis */
+  --kz-reading-badge-layer: 40;
+  --kz-reading-badge-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* the rise */
+  --kz-reading-badge-ease: cubic-bezier(0.22, 1, 0.36, 1); /* the unroll */
+  --kz-reading-badge-leave: cubic-bezier(0.65, 0, 0.35, 1); /* folding back and dropping away */
+
+  position: relative;
+  height: 0;
+}
+
+/* The button carries the rise and the shadow; the pill inside unrolls, so the shadow and the
+   focus ring are never cut by the unroll */
+.kodza-reading-badge__button {
+  position: fixed;
+  right: var(--kz-reading-badge-gutter);
+  bottom: var(--kz-reading-badge-gutter);
+  z-index: var(--kz-reading-badge-layer);
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: none;
+  color: var(--kz-reading-badge-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  filter: var(--kz-reading-badge-shadow);
+  -webkit-tap-highlight-color: transparent;
+  transform: translateY(calc(100% + var(--kz-reading-badge-gutter) + 16px));
+  visibility: hidden;
+  transition:
+    transform calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-reading-badge-leave) calc(0.24s * var(--kz-motion-scale, 1)),
+    visibility 0s linear calc(0.69s * var(--kz-motion-scale, 1));
+}
+
+.kodza-reading-badge[data-side="left"] .kodza-reading-badge__button {
+  right: auto;
+  left: var(--kz-reading-badge-gutter);
+}
+
+.kodza-reading-badge.is-shown .kodza-reading-badge__button {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-reading-badge-spring),
+    visibility 0s;
+}
+
+.kodza-reading-badge__button:focus {
+  outline: none;
+}
+
+.kodza-reading-badge__button:focus-visible {
+  outline: 2px solid var(--kz-reading-badge-bg);
+  outline-offset: 3px;
+}
+
+.kodza-reading-badge__pill {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: var(--kz-reading-badge-size);
+  padding-left: 18px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-reading-badge-bg);
+  clip-path: inset(0 0 0 calc(100% - var(--kz-reading-badge-size)) round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))));
+  transition: clip-path calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-reading-badge-leave);
+}
+
+.kodza-reading-badge[data-side="left"] .kodza-reading-badge__pill {
+  flex-direction: row;
+  padding-right: 18px;
+  padding-left: 0;
+  clip-path: inset(0 calc(100% - var(--kz-reading-badge-size)) 0 0 round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))));
+}
+
+.kodza-reading-badge.is-shown .kodza-reading-badge__pill {
+  clip-path: inset(0 round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))));
+  transition: clip-path calc(0.55s * var(--kz-motion-scale, 1)) var(--kz-reading-badge-ease) calc(0.16s * var(--kz-motion-scale, 1));
+}
+
+.kodza-reading-badge__ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--kz-reading-badge-size);
+  height: var(--kz-reading-badge-size);
+  margin-left: -6px;
+}
+
+.kodza-reading-badge[data-side="left"] .kodza-reading-badge__ring {
+  margin-right: -6px;
+  margin-left: 0;
+}
+
+.kodza-reading-badge__dial {
+  grid-area: 1 / 1;
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.kodza-reading-badge__track,
+.kodza-reading-badge__fill {
+  fill: none;
+  stroke-width: 2;
+}
+
+.kodza-reading-badge__track {
+  stroke: var(--kz-reading-badge-track);
+}
+
+/* The script writes --kz-reading-badge-value (0 to 1) on the root as you read; at 0 the round
+   cap would leave a dot, so the fill only shows from the first percent */
+.kodza-reading-badge__fill {
+  stroke: var(--kz-reading-badge-fg);
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--kz-reading-badge-value, 0));
+  stroke-linecap: round;
+  opacity: min(1, calc(var(--kz-reading-badge-value, 0) * 100));
+}
+
+.kodza-reading-badge__arrow {
+  grid-area: 1 / 1;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-reading-badge-ease);
+}
+
+@media (hover: hover) {
+  .kodza-reading-badge__button:hover .kodza-reading-badge__arrow {
+    transform: translateY(-2px);
+  }
+}
+
+.kodza-reading-badge__percent {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--kz-reading-badge-fg);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  white-space: nowrap;
+}
+
+/* One window per digit, a strip of 0–9 twice inside: the strip slides, so a digit rolls on to the
+   next one in the direction of the scroll. A leading zero closes its window. */
+.kodza-reading-badge__digit {
+  display: block;
+  overflow: hidden;
+  width: 1ch;
+  height: 1.2em;
+}
+
+.kodza-reading-badge__digit.is-off {
+  width: 0;
+}
+
+.kodza-reading-badge__strip {
+  display: block;
+}
+
+.kodza-reading-badge__strip > span,
+.kodza-reading-badge__sign {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
+  text-align: center;
+}
+
+.kodza-reading-badge__rule {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  background: var(--kz-reading-badge-track);
+}
+
+.kodza-reading-badge__title {
+  overflow: hidden;
+  max-width: var(--kz-reading-badge-title-width);
+  padding-block: 0.2em;
+  color: var(--kz-reading-badge-muted);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-overflow: ellipsis;
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+}
+
+/* No title found (and no data-title): the pill keeps the ring and the number */
+.kodza-reading-badge.is-untitled .kodza-reading-badge__rule,
+.kodza-reading-badge.is-untitled .kodza-reading-badge__title {
+  display: none;
+}
+
+/* On a phone too */
+@media (max-width: 559px) {
+  .kodza-reading-badge__rule,
+  .kodza-reading-badge__title {
+    display: none;
+  }
+
+  .kodza-reading-badge__pill {
+    padding-left: 14px;
+  }
+
+  .kodza-reading-badge[data-side="left"] .kodza-reading-badge__pill {
+    padding-right: 14px;
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-reading-badge *,
+  .kodza-reading-badge *::before,
+  .kodza-reading-badge *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard 88b73618308a — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-reading-badge__button):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-reading-badge__dial):not(#_) {
+  transition-duration: revert;
+  transition-delay: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-reading-badge:not(#_),
+.kodza-reading-badge__ring:not(#_),
+.kodza-reading-badge__track:not(#_),
+.kodza-reading-badge__fill:not(#_),
+.kodza-reading-badge__percent:not(#_),
+.kodza-reading-badge__digit:not(#_),
+.kodza-reading-badge__strip:not(#_),
+.kodza-reading-badge__sign:not(#_),
+.kodza-reading-badge__rule:not(#_),
+.kodza-reading-badge__title:not(#_),
+.kodza-reading-badge__strip span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-reading-badge__button:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-reading-badge__dial:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-reading-badge__arrow:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-reading-badge__dial:not(#_):where(:not([hidden])),
+.kodza-reading-badge__arrow:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-reading-badge__dial:not(#_):where([hidden]),
+.kodza-reading-badge__arrow:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-reading-badge__button:not(#_) {
+  position: fixed;
+  right: var(--kz-reading-badge-gutter);
+  bottom: var(--kz-reading-badge-gutter);
+  z-index: var(--kz-reading-badge-layer);
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: none;
+  color: var(--kz-reading-badge-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  filter: var(--kz-reading-badge-shadow);
+  -webkit-tap-highlight-color: transparent;
+  transform: translateY(calc(100% + var(--kz-reading-badge-gutter) + 16px));
+  visibility: hidden;
+  transition: transform calc(0.45s * var(--kz-motion-scale, 1)) var(--kz-reading-badge-leave) calc(0.24s * var(--kz-motion-scale, 1)),
+    visibility 0s linear calc(0.69s * var(--kz-motion-scale, 1));
+}
+
+.kodza-reading-badge[data-side="left"] .kodza-reading-badge__button:not(#_) {
+  right: auto;
+  left: var(--kz-reading-badge-gutter);
+}
+
+.kodza-reading-badge.is-shown .kodza-reading-badge__button:not(#_) {
+  transform: none;
+  visibility: visible;
+  transition: transform calc(0.6s * var(--kz-motion-scale, 1)) var(--kz-reading-badge-spring),
+    visibility 0s;
+}
+
+.kodza-reading-badge__button:focus:not(#_) {
+  outline: none;
+}
+
+.kodza-reading-badge__button:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-reading-badge-bg);
+  outline-offset: 3px;
+}
+
+.kodza-reading-badge.is-shown .kodza-reading-badge__pill:not(#_) {
+  transition: clip-path calc(0.55s * var(--kz-motion-scale, 1)) var(--kz-reading-badge-ease) calc(0.16s * var(--kz-motion-scale, 1));
+}
+
+.kodza-reading-badge__arrow:not(#_) {
+  transition: transform calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-reading-badge-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-reading-badge *:not(#_),
+  .kodza-reading-badge *:not(#_)::before,
+  .kodza-reading-badge *:not(#_)::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 349. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 353. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-349 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+353 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -612,12 +612,16 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Blog & news</b> · 2</summary>
+<summary><b>Blog & news</b> · 6</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
+| [Article Body](components/article-body/) | The body of a blog post styled in one block: a reading column, headings, lists, quotes, code and tables, wide and full pictures that leave the column, numbered captions, pictures that open as they scroll in. | [Demo](https://kodza.dev/components/article-body/) |
+| [Article Hero](components/article-hero/) | The top of a blog post: title rising line by line, standfirst, author, date, a reading time counted from the article, share buttons and a cover that opens. | [Demo](https://kodza.dev/components/article-hero/) |
 | [Journal List](components/journal-list/) | A blog or news section: the latest post in large, the others in rows with date, category and reading time, a picture that follows the pointer over a row, and categories in a sliding pill that filter the rows. | [Demo](https://kodza.dev/components/journal-list/) |
 | [Post Navigation](components/post-navigation/) | Previous and next post links for the end of an article: on hover or focus the title slides inwards, the thumbnail opens from the outer edge and the arrow steps on. Pure CSS, stacks on narrow screens. | [Demo](https://kodza.dev/components/post-navigation/) |
+| [Reading Badge](components/reading-badge/) | A pill in the bottom corner that appears once the article title has scrolled away: a ring fills as you read, the percentage rolls digit by digit beside the title, and a click goes back up to it. | [Demo](https://kodza.dev/components/reading-badge/) |
+| [Related Posts](components/related-posts/) | The end of an article: related posts as titles on thin rules, with a group of three pictures beside them that wipes to the post you point at, one picture after the other. | [Demo](https://kodza.dev/components/related-posts/) |
 
 </details>
 

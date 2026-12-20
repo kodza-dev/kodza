@@ -1,0 +1,50 @@
+<div class="kodza-article-body">
+  <p>The site had forty pages, a blog and a contact form. It also had a webpack config older than two of the people working on it, a second bundler for the CSS, and a cache folder nobody dared to delete. A cold build took four minutes. So did fixing a typo.</p>
+  <p>On a Friday we tried the obvious thing: serve the files. HTML that is HTML, one stylesheet, scripts as <code>type="module"</code> the browser already knows how to load. No transpiling, because <a href="#">every browser our visitors use</a> reads the syntax we write.</p>
+  <figure class="wp-block-image size-large">
+    <img src="https://kodza.dev/media/kz-steps-1400.webp" srcset="https://kodza.dev/media/kz-steps-1400.webp 1400w, https://kodza.dev/media/kz-steps-2400.webp 2400w" sizes="(max-width: 700px) 100vw, 680px" width="1400" height="933" alt="Wide concrete steps climbing a slope, each one casting a sharp shadow" loading="lazy" decoding="async">
+    <figcaption class="wp-element-caption">Four steps from file to visitor. We used to have eleven.</figcaption>
+  </figure>
+  <h2>What we expected to break</h2>
+  <p>We wrote the list before touching anything, so nobody could pretend afterwards that it went fine by design.</p>
+  <ul class="wp-block-list">
+    <li>The fonts, loaded through a plugin of a plugin.</li>
+    <li>The images, resized at build time into six sizes.</li>
+    <li>The carousel on the home page, which nobody had opened in two years.</li>
+  </ul>
+  <p>None of them did. The carousel was eighty lines of vanilla JS hiding under three plugins. The images were already WebP. The fonts had been a link tag all along.</p>
+  <blockquote class="wp-block-quote">
+    <p>The build step was not doing anything. It was just taking four minutes to do it.</p>
+    <cite>Inès Caradec, in the Monday review</cite>
+  </blockquote>
+  <h2>The deploy is a copy now</h2>
+  <p>What goes to the server is what is in the folder. The whole pipeline fits in one line, and it has not changed since.</p>
+  <pre class="wp-block-code"><code>rsync -az --delete ./site/ deploy@origin:/var/www/site/</code></pre>
+  <figure class="wp-block-image alignwide size-full">
+    <img src="https://kodza.dev/media/kz-span-1400.webp" srcset="https://kodza.dev/media/kz-span-1400.webp 1400w, https://kodza.dev/media/kz-span-2400.webp 2400w" sizes="(max-width: 1120px) 100vw, 1080px" width="1400" height="700" alt="Long span roof over an open hall" loading="lazy" decoding="async">
+    <figcaption class="wp-element-caption">One roof, no columns in the way. Same idea for the page.</figcaption>
+  </figure>
+  <p>We measured the same five pages before and after, on the same phone, on the same bad connection.</p>
+  <figure class="wp-block-table">
+    <table>
+      <thead>
+        <tr><th>Measure</th><th>Before</th><th>After</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cold build</td><td>4 min 12 s</td><td>None</td></tr>
+        <tr><td>First paint</td><td>1.9 s</td><td>1.6 s</td></tr>
+        <tr><td>JavaScript shipped</td><td>214 KB</td><td>9 KB</td></tr>
+        <tr><td>Config files</td><td>7</td><td>0</td></tr>
+      </tbody>
+    </table>
+  </figure>
+  <h2>What we kept</h2>
+  <p>A formatter, because arguing about commas is not a hobby. A link checker that runs before the copy. And one rule: if the browser can do it, the browser does it.</p>
+  <figure class="wp-block-image alignfull size-full">
+    <img src="https://kodza.dev/media/kz-gap-1400.webp" srcset="https://kodza.dev/media/kz-gap-1400.webp 1400w, https://kodza.dev/media/kz-gap-2400.webp 2400w" sizes="100vw" width="1400" height="583" alt="Two concrete walls with a narrow gap between them, light falling through" loading="lazy" decoding="async">
+    <figcaption class="wp-element-caption">The gap where the build used to run.</figcaption>
+  </figure>
+  <p>The first page paints 300 ms earlier, mostly because nothing ships that the page does not use. The build step is gone, and so is the meeting about upgrading it.</p>
+  <hr class="wp-block-separator">
+  <p>Next week: the contact form, and why it never needed a framework either.</p>
+</div>
