@@ -1,0 +1,541 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Floor Plan
+   A floor plan you browse room by room: point at a room and it inks in, then its photo grows out
+   of the room's own shape (an L stays an L) and flies into the frame beside the plan.
+   Everything is tuned with the --kz-floor-plan-* variables; the flight's timings sit at the top
+   of component.js. */
+.kodza-floor-plan {
+  --kz-floor-plan-ink: var(--kz-color-ink, #0a0a0a);
+  /* Labels on an inked room */
+  --kz-floor-plan-on-ink: var(--kz-color-page, #f2f2f0);
+  --kz-floor-plan-hover: color-mix(in srgb, var(--kz-floor-plan-ink) 6%, transparent);
+  --kz-floor-plan-muted: color-mix(in srgb, var(--kz-floor-plan-ink) var(--kz-text-muted, 62%), transparent);
+  /* The empty frame, before its picture has loaded */
+  --kz-floor-plan-tint: color-mix(in srgb, var(--kz-floor-plan-ink) 6%, transparent);
+  /* Plan column and photo column */
+  --kz-floor-plan-columns: minmax(0, 7fr) minmax(0, 5fr);
+  --kz-floor-plan-gap: clamp(24px, 4vw, 48px);
+  --kz-floor-plan-ratio: 4 / 5;
+  --kz-floor-plan-ratio-narrow: 4 / 3;
+  --kz-floor-plan-radius: calc(16px * var(--kz-radius-scale, 1));
+  /* Wall, partition and fine line widths, in plan units (the plan is 600 wide) */
+  --kz-floor-plan-wall: 6;
+  --kz-floor-plan-partition: 2.5;
+  --kz-floor-plan-line: 1.25;
+  /* Room names inside the plan, in plan units: bigger on a phone, where the plan is half size */
+  --kz-floor-plan-name-size: 12px;
+  --kz-floor-plan-name-size-narrow: 20px;
+  --kz-floor-plan-duration: 0.25s;
+  --kz-floor-plan-roll: 0.55s;
+  --kz-floor-plan-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --kz-floor-plan-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--kz-floor-plan-columns);
+  gap: var(--kz-floor-plan-gap);
+  align-items: start;
+  color: var(--kz-floor-plan-ink);
+}
+
+.kodza-floor-plan__legend,
+.kodza-floor-plan__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.kodza-floor-plan__legend {
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--kz-floor-plan-ink) 14%, transparent);
+  margin-bottom: 18px;
+}
+
+.kodza-floor-plan__legend,
+.kodza-floor-plan__caption > :first-child {
+  font-family: var(--kz-font-label, var(--kz-floor-plan-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 16px);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-floor-plan__legend > :last-child,
+.kodza-floor-plan__caption > :first-child {
+  color: var(--kz-floor-plan-muted);
+}
+
+.kodza-floor-plan__drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.kodza-floor-plan__room {
+  cursor: pointer;
+  outline: none;
+  /* The focus ring is the room's own dashed outline, drawn in the room's colour */
+  color: transparent;
+}
+
+.kodza-floor-plan__room:focus-visible {
+  color: var(--kz-floor-plan-ink);
+}
+
+.kodza-floor-plan__room[aria-checked="true"]:focus-visible {
+  color: var(--kz-floor-plan-on-ink);
+}
+
+.kodza-floor-plan__shape {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+.kodza-floor-plan__room[aria-checked="true"] .kodza-floor-plan__shape {
+  fill: var(--kz-floor-plan-ink);
+}
+
+.kodza-floor-plan__name {
+  pointer-events: none;
+  fill: var(--kz-floor-plan-ink);
+  font-family: var(--kz-font-label, var(--kz-floor-plan-mono));
+  font-size: var(--kz-floor-plan-name-size);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-floor-plan__area {
+  fill: var(--kz-floor-plan-muted);
+  text-transform: none;
+}
+
+.kodza-floor-plan__room[aria-checked="true"] .kodza-floor-plan__name,
+.kodza-floor-plan__room[aria-checked="true"] .kodza-floor-plan__area {
+  fill: var(--kz-floor-plan-on-ink);
+}
+
+.kodza-floor-plan__lines {
+  pointer-events: none;
+  fill: none;
+  stroke: var(--kz-floor-plan-ink);
+}
+
+.kodza-floor-plan__wall {
+  stroke-width: var(--kz-floor-plan-wall);
+  stroke-linecap: square;
+}
+
+.kodza-floor-plan__partition {
+  stroke-width: var(--kz-floor-plan-partition);
+}
+
+.kodza-floor-plan__thin {
+  stroke-width: var(--kz-floor-plan-line);
+}
+
+.kodza-floor-plan__mark {
+  fill: var(--kz-floor-plan-muted);
+  stroke: none;
+  font-family: var(--kz-font-label, var(--kz-floor-plan-mono));
+  font-size: 11px;
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+}
+
+.kodza-floor-plan__view {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.kodza-floor-plan__frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--kz-floor-plan-ratio);
+  border-radius: var(--kz-floor-plan-radius);
+  background: var(--kz-floor-plan-tint);
+}
+
+.kodza-floor-plan__photo,
+.kodza-floor-plan__flight {
+  display: block;
+  object-fit: cover;
+}
+
+.kodza-floor-plan__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.kodza-floor-plan__flight {
+  position: absolute;
+  z-index: 2;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+  will-change: clip-path, left, top, width, height;
+}
+
+.kodza-floor-plan__caption {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.kodza-floor-plan__roll {
+  display: inline-grid;
+  overflow: hidden;
+  justify-items: start;
+}
+
+.kodza-floor-plan__roll + .kodza-floor-plan__roll {
+  justify-items: end;
+  text-align: right;
+}
+
+.kodza-floor-plan__word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.kodza-floor-plan__word.is-out {
+  animation: kodza-floor-plan-roll-out calc(var(--kz-floor-plan-roll) * var(--kz-motion-scale, 1)) var(--kz-floor-plan-ease) forwards;
+}
+
+.kodza-floor-plan__word.is-in {
+  animation: kodza-floor-plan-roll-in calc(var(--kz-floor-plan-roll) * var(--kz-motion-scale, 1)) var(--kz-floor-plan-ease) both;
+}
+
+@keyframes kodza-floor-plan-roll-out {
+  to { transform: translateY(-100%); }
+}
+
+@keyframes kodza-floor-plan-roll-in {
+  from { transform: translateY(100%); }
+}
+
+/* Motion starts once the script is ready, so nothing jumps on load */
+.kodza-floor-plan.is-ready .kodza-floor-plan__shape,
+.kodza-floor-plan.is-ready .kodza-floor-plan__name,
+.kodza-floor-plan.is-ready .kodza-floor-plan__area {
+  transition: fill calc(var(--kz-floor-plan-duration) * var(--kz-motion-scale, 1)) var(--kz-floor-plan-ease);
+}
+
+@media (hover: hover) {
+  .kodza-floor-plan__room:hover .kodza-floor-plan__shape {
+    fill: var(--kz-floor-plan-hover);
+  }
+
+  .kodza-floor-plan__room[aria-checked="true"]:hover .kodza-floor-plan__shape {
+    fill: var(--kz-floor-plan-ink);
+  }
+}
+
+@media (max-width: 760px) {
+  .kodza-floor-plan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kodza-floor-plan__name {
+    font-size: var(--kz-floor-plan-name-size-narrow);
+  }
+
+  .kodza-floor-plan__mark {
+    font-size: 18px;
+  }
+
+  .kodza-floor-plan__frame {
+    aspect-ratio: var(--kz-floor-plan-ratio-narrow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-floor-plan *,
+  .kodza-floor-plan *::before,
+  .kodza-floor-plan *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* kodza-guard d31d4b6f5279 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-floor-plan__legend):not(#_),
+:where(.kodza-floor-plan__drawing):not(#_),
+:where(.kodza-floor-plan__view):not(#_),
+:where(.kodza-floor-plan__photo):not(#_),
+:where(.kodza-floor-plan__caption):not(#_) {
+  transition-duration: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-floor-plan:not(#_),
+.kodza-floor-plan__plan:not(#_),
+.kodza-floor-plan__shape:not(#_),
+.kodza-floor-plan__name:not(#_),
+.kodza-floor-plan__area:not(#_),
+.kodza-floor-plan__lines:not(#_),
+.kodza-floor-plan__wall:not(#_),
+.kodza-floor-plan__partition:not(#_),
+.kodza-floor-plan__thin:not(#_),
+.kodza-floor-plan__mark:not(#_),
+.kodza-floor-plan__frame:not(#_),
+.kodza-floor-plan__roll:not(#_),
+.kodza-floor-plan__word:not(#_),
+.kodza-floor-plan__legend span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-floor-plan__legend:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  padding-top: revert;
+  padding-right: revert;
+  padding-left: revert;
+  border-top-width: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-top-style: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-top-color: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-floor-plan__drawing:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-floor-plan__room:not(#_) {
+  box-sizing: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+}
+
+.kodza-floor-plan__view:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-floor-plan__photo:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+.kodza-floor-plan__caption:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+  transition-delay: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-floor-plan__legend:not(#_),
+.kodza-floor-plan__caption:not(#_) {
+  display: flex;
+  margin: 0;
+}
+
+.kodza-floor-plan__legend:not(#_) {
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--kz-floor-plan-ink) 14%, transparent);
+  margin-bottom: 18px;
+}
+
+.kodza-floor-plan__legend:not(#_) {
+  font-family: var(--kz-font-label, var(--kz-floor-plan-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 16px);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-floor-plan__drawing:not(#_) {
+  display: block;
+}
+
+.kodza-floor-plan__room:not(#_) {
+  outline: none;
+}
+
+.kodza-floor-plan__view:not(#_) {
+  display: grid;
+  margin: 0;
+}
+
+.kodza-floor-plan__photo:not(#_) {
+  display: block;
+}
+
+.kodza-floor-plan__photo:not(#_) {
+  position: absolute;
+  max-width: none;
+}
+
+.kodza-floor-plan__caption:not(#_) {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-floor-plan *:where(p, svg, figure, img, figcaption):not(#_) {
+    transition-duration: 0.01ms !important;
+  }
+}

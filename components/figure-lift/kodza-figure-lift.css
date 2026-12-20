@@ -1,0 +1,479 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Figure Lift
+   The figure a sentence ends on leaves it as you scroll: it grows on its way down and lands, very
+   big, in the next section, where its caption and its months arrive. Scroll back up and it goes
+   home, into its sentence. The motion follows the scroll, so it plays at the reader's pace.
+   Everything is tuned with the --kz-figure-lift-* variables; when the flight starts and ends is
+   set at the top of component.js. The chart's bars take their height from
+   --kz-figure-lift-value (0 to 1), written on each bar. Without the script, or with reduced
+   motion, the figure simply sits in both places. */
+.kodza-figure-lift {
+  --kz-figure-lift-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-figure-lift-muted: color-mix(in srgb, var(--kz-figure-lift-ink) var(--kz-text-muted, 62%), transparent);
+  --kz-figure-lift-rule: color-mix(in srgb, var(--kz-figure-lift-ink) 12%, transparent);
+  --kz-figure-lift-gap: 260px;     /* the air the figure crosses between the two sections */
+  --kz-figure-lift-chart: 96px;    /* the height of the tallest bar */
+  --kz-figure-lift-duration: 0.5s; /* the caption and the bars arriving once it has landed */
+  --kz-figure-lift-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --kz-figure-lift-mono: var(--kz-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+
+  position: relative;
+  box-sizing: border-box;
+  padding-inline: max(var(--kz-page-gutter, clamp(16px, 4vw, 40px)), calc((100% - var(--kz-page-width, 1440px)) / 2));
+  color: var(--kz-figure-lift-ink);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.kodza-figure-lift__lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 40px;
+  padding-bottom: var(--kz-figure-lift-gap);
+}
+
+.kodza-figure-lift__label,
+.kodza-figure-lift__caption,
+.kodza-figure-lift__month {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-figure-lift-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 16px);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-figure-lift__label {
+  padding-top: 12px;
+  color: var(--kz-figure-lift-muted);
+}
+
+.kodza-figure-lift__text {
+  max-width: 760px;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(24px, 2.6vw, 34px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.kodza-figure-lift__source,
+.kodza-figure-lift__figure,
+.kodza-figure-lift__flyer {
+  display: inline-block;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kodza-figure-lift__source {
+  letter-spacing: -0.03em;
+}
+
+.kodza-figure-lift__result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px 56px;
+  align-items: end;
+  padding-top: 40px;
+  border-top: 1px solid var(--kz-figure-lift-rule);
+}
+
+.kodza-figure-lift__figure,
+.kodza-figure-lift__flyer {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(88px, 13vw, 184px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-figure-lift__side {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  padding-bottom: 14px;
+}
+
+.kodza-figure-lift__caption {
+  color: var(--kz-figure-lift-muted);
+}
+
+.kodza-figure-lift__note {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.kodza-figure-lift__chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: var(--kz-figure-lift-chart);
+  margin: 8px 0 22px;
+}
+
+.kodza-figure-lift__bar {
+  position: relative;
+  flex: 1;
+  max-width: 22px;
+  height: 100%;
+}
+
+.kodza-figure-lift__bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(2px * var(--kz-radius-scale, 1)) calc(2px * var(--kz-radius-scale, 1)) 0 0;
+  background: var(--kz-figure-lift-ink);
+  transform: scaleY(var(--kz-figure-lift-value, 1));
+  transform-origin: bottom;
+}
+
+.kodza-figure-lift__month {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 10px;
+  color: var(--kz-figure-lift-muted);
+}
+
+/* The copy that flies, written by the script */
+.kodza-figure-lift__flyer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.kodza-figure-lift.is-live .kodza-figure-lift__figure { visibility: hidden; }
+.kodza-figure-lift.is-live .kodza-figure-lift__flyer { visibility: visible; }
+.kodza-figure-lift.is-lifted .kodza-figure-lift__source { opacity: 0.2; }
+
+/* Until it lands, the caption, the note and the bars wait */
+.kodza-figure-lift.is-ready .kodza-figure-lift__caption,
+.kodza-figure-lift.is-ready .kodza-figure-lift__note,
+.kodza-figure-lift.is-ready .kodza-figure-lift__chart {
+  transition:
+    opacity calc(0.45s * var(--kz-motion-scale, 1)),
+    translate calc(var(--kz-figure-lift-duration) * var(--kz-motion-scale, 1)) var(--kz-figure-lift-ease);
+}
+
+.kodza-figure-lift.is-ready .kodza-figure-lift__bar::before {
+  transition: transform calc(var(--kz-figure-lift-duration) * var(--kz-motion-scale, 1)) var(--kz-figure-lift-ease);
+}
+
+.kodza-figure-lift.is-ready:not(.is-landed) .kodza-figure-lift__caption,
+.kodza-figure-lift.is-ready:not(.is-landed) .kodza-figure-lift__note,
+.kodza-figure-lift.is-ready:not(.is-landed) .kodza-figure-lift__chart {
+  opacity: 0;
+  translate: 0 14px;
+}
+
+.kodza-figure-lift.is-ready:not(.is-landed) .kodza-figure-lift__bar::before {
+  transform: scaleY(0);
+}
+
+.kodza-figure-lift.is-landed .kodza-figure-lift__note { transition-delay: calc(0.08s * var(--kz-motion-scale, 1)); }
+.kodza-figure-lift.is-landed .kodza-figure-lift__chart { transition-delay: calc(0.14s * var(--kz-motion-scale, 1)); }
+.kodza-figure-lift.is-landed .kodza-figure-lift__bar::before {
+  transition-delay: calc((0.18s + var(--kz-figure-lift-i, 0) * 0.03s) * var(--kz-motion-scale, 1));
+}
+
+@media (max-width: 720px) {
+  .kodza-figure-lift__lead,
+  .kodza-figure-lift__result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kodza-figure-lift__lead {
+    gap: 16px;
+    padding-bottom: calc(var(--kz-figure-lift-gap) * 0.7);
+  }
+
+  .kodza-figure-lift__label {
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-figure-lift *,
+  .kodza-figure-lift *::before,
+  .kodza-figure-lift *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* kodza-guard e62e97c8151e — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-figure-lift__label):not(#_),
+:where(.kodza-figure-lift__text):not(#_),
+:where(.kodza-figure-lift__figure):not(#_) {
+  transition-duration: revert;
+  transition-delay: revert;
+}
+
+:where(.kodza-figure-lift__caption):not(#_),
+:where(.kodza-figure-lift__note):not(#_) {
+  transition: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-figure-lift__lead:not(#_),
+.kodza-figure-lift__source:not(#_),
+.kodza-figure-lift__result:not(#_),
+.kodza-figure-lift__side:not(#_),
+.kodza-figure-lift__chart:not(#_),
+.kodza-figure-lift__bar:not(#_),
+.kodza-figure-lift__month:not(#_),
+.kodza-figure-lift__flyer:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-figure-lift__label:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  padding-right: revert;
+  padding-bottom: revert;
+  padding-left: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-figure-lift__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-figure-lift__figure:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  transition-property: revert;
+  transition-timing-function: revert;
+}
+
+.kodza-figure-lift__caption:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-figure-lift__note:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-figure-lift__label:not(#_):where(:not([hidden])),
+.kodza-figure-lift__text:not(#_):where(:not([hidden])),
+.kodza-figure-lift__caption:not(#_):where(:not([hidden])),
+.kodza-figure-lift__note:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-figure-lift__label:not(#_):where([hidden]),
+.kodza-figure-lift__text:not(#_):where([hidden]),
+.kodza-figure-lift__caption:not(#_):where([hidden]),
+.kodza-figure-lift__note:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-figure-lift__bar:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-figure-lift__label:not(#_),
+.kodza-figure-lift__caption:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-figure-lift-mono));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 16px);
+  letter-spacing: var(--kz-font-label-tracking, 0.04em);
+  text-transform: var(--kz-font-label-case, uppercase);
+}
+
+.kodza-figure-lift__label:not(#_) {
+  padding-top: 12px;
+  color: var(--kz-figure-lift-muted);
+}
+
+.kodza-figure-lift__text:not(#_) {
+  max-width: 760px;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(24px, 2.6vw, 34px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+
+.kodza-figure-lift__figure:not(#_) {
+  display: inline-block;
+  line-height: 1;
+}
+
+.kodza-figure-lift__figure:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(88px, 13vw, 184px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-figure-lift__caption:not(#_) {
+  color: var(--kz-figure-lift-muted);
+}
+
+.kodza-figure-lift__note:not(#_) {
+  margin: 0;
+}
+
+.kodza-figure-lift.is-ready .kodza-figure-lift__caption:not(#_),
+.kodza-figure-lift.is-ready .kodza-figure-lift__note:not(#_) {
+  transition: opacity calc(0.45s * var(--kz-motion-scale, 1)),
+    translate calc(var(--kz-figure-lift-duration) * var(--kz-motion-scale, 1)) var(--kz-figure-lift-ease);
+}
+
+.kodza-figure-lift.is-landed .kodza-figure-lift__note:not(#_) {
+  transition-delay: calc(0.08s * var(--kz-motion-scale, 1));
+}
+
+@media (max-width: 720px) {
+  .kodza-figure-lift__label:not(#_) {
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-figure-lift *:where(p):not(#_) {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

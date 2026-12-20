@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 354. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 356. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-354 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+356 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -284,13 +284,14 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Media</b> · 13</summary>
+<summary><b>Media</b> · 14</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Before / After](components/before-after/) | Two pictures in one frame and a handle between them: drag it, click and it glides, or use the arrow keys. It nudges once when first seen; the labels step aside. | [Demo](https://kodza.dev/components/before-after/) |
 | [Carousel](components/carousel/) | A native scroll-snap carousel that works before the script loads. Then: page buttons, a rolling count, a progress bar or dots, and mouse drag with a throw. Never steals the wheel. | [Demo](https://kodza.dev/components/carousel/) |
 | [Curved Strip](components/curved-strip/) | A row of photos set inside a curved wall in native WebGL: it rises in from the middle, glides on its own, follows a drag with inertia, and the middle photo's caption rolls in underneath. | [Demo](https://kodza.dev/components/curved-strip/) |
+| [Floor Plan](components/floor-plan/) | A floor plan you browse room by room. Point at a room: it inks in, and its photo grows out of the room's own outline before flying into the frame beside the plan, while the caption rolls to its name and size. | [Demo](https://kodza.dev/components/floor-plan/) |
 | [Fullscreen Slider](components/slider-horizontal-fullscreen/) | Full-bleed slides that change with a curtain while the title rises from a mask. Horizontal or vertical, buttons, arrow keys and swipe. No GSAP. | [Demo](https://kodza.dev/components/slider-horizontal-fullscreen/) |
 | [Hover Scrub](components/hover-scrub/) | A project card whose video follows the pointer instead of playing. A ▶ pill with the length rolls to a counter, the track fills, and the video eases back to the start on leave. | [Demo](https://kodza.dev/components/hover-scrub/) |
 | [Image Gallery](components/image-gallery/) | An editorial image grid: each image grows into a fullscreen viewer in one continuous motion, with curtain transitions between images and keyboard and swipe support. | [Demo](https://kodza.dev/components/image-gallery/) |
@@ -377,12 +378,13 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Scroll</b> · 18</summary>
+<summary><b>Scroll</b> · 19</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Back to Top](components/back-to-top/) | A round button that shows up a screen down, its ring filling as you read. Its label unrolls on hover, the arrow takes off when you click. | [Demo](https://kodza.dev/components/back-to-top/) |
 | [Diagram Steps](components/diagram-steps/) | A diagram of your own, explained step by step while the section stays pinned: boxes light up, links draw themselves, loops march, a bar jumps to any step. | [Demo](https://kodza.dev/components/diagram-steps/) |
+| [Figure Lift](components/figure-lift/) | The figure a sentence ends on leaves it as you scroll, grows on its way down and lands, very big, in the next section, where its caption and monthly bars arrive. | [Demo](https://kodza.dev/components/figure-lift/) |
 | [Horizontal Scroll](components/horizontal-scroll/) | A section that pins itself while its cards slide sideways as you scroll down. Pictures drift in their frames, the counter rolls. A swipe on touch. | [Demo](https://kodza.dev/components/horizontal-scroll/) |
 | [Image Bridge](components/image-bridge/) | One picture for two sections. Pinned mid-screen while you scroll, it slides from one column to the other and reframes from 4:5 to 3:2 as the ground turns from one tone to the next. Plays back on the way up. | [Demo](https://kodza.dev/components/image-bridge/) |
 | [Image Split Cards](components/image-split-cards/) | One image laid over a row of cards. Pinned while you scroll, it splits along the gaps, then each piece turns over to show its card, one after the other. Scroll back and the picture comes back together. | [Demo](https://kodza.dev/components/image-split-cards/) |
