@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 356. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 359. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-356 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+359 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -225,7 +225,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Data display</b> · 31</summary>
+<summary><b>Data display</b> · 32</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -260,6 +260,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Store Locator](components/store-locator/) | A list of places with the map of the one you pick: open or closed right now from each place's hours, filters by service, and Near me sorting by distance. | [Demo](https://kodza.dev/components/store-locator/) |
 | [Table](components/table/) | A data table that sorts when you click a column: rows glide to their new place, the sorted column gets a soft band, the header stays on top and the edges fade while it scrolls. | [Demo](https://kodza.dev/components/table/) |
 | [Timeline](components/timeline-component/) | Dated steps along a rail that fills as you scroll: each dot fills when the ink reaches it, each step rises into place the first time it is seen, the last one reached stays marked. | [Demo](https://kodza.dev/components/timeline-component/) |
+| [Unit Chart](components/unit-chart/) | A unit chart drawn from a real table: one square per unit, and when the year changes only the squares that change hands travel, one by one, to their new block. The table is one click away. | [Demo](https://kodza.dev/components/unit-chart/) |
 
 </details>
 
@@ -592,10 +593,11 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>CTA & Newsletter</b> · 5</summary>
+<summary><b>CTA & Newsletter</b> · 6</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
+| [CTA Dock](components/cta-dock/) | One button for the whole page: it leaves the hero, follows the reading at the bottom of the screen, takes each section's word and lands in the last section, in its colours. | [Demo](https://kodza.dev/components/cta-dock/) |
 | [CTA Split](components/cta-split/) | A call to action on the page's columns: a tight title on the left, a sentence, the button and a second link on the right. As it comes into view, a hairline draws and the title rises line by line. | [Demo](https://kodza.dev/components/cta-split/) |
 | [CTA Wordmark](components/cta-wordmark/) | The call at the end of a page, set across the whole width: two or three words sized to fill the line, rising one by one, a picture laid over the foot of the letters, and a button or an email field below. | [Demo](https://kodza.dev/components/cta-wordmark/) |
 | [Lead Magnet](components/lead-magnet/) | An email-gated download card: the document cover (its first page, in type alone or a picture), what it contains in three points, and an email field whose button turns into the download link once sent. | [Demo](https://kodza.dev/components/lead-magnet/) |
@@ -629,7 +631,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Team & about</b> · 4</summary>
+<summary><b>Team & about</b> · 5</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -637,6 +639,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Open Roles](components/open-roles/) | A careers section: open roles grouped by team with a count per team, each role a row link with its location and contract, an arrow that draws in on hover and focus, and an empty state with an email when nothing is open. | [Demo](https://kodza.dev/components/open-roles/) |
 | [Team Grid](components/team-grid/) | A team section: people grouped by team in 4:5 frames, name and role in mono, a second picture that opens from the top on hover and focus, or a bio that rises; initials with no portrait. | [Demo](https://kodza.dev/components/team-grid/) |
 | [Team Photo](components/team-photo/) | A group picture with its names: point at a person or a name, the rest dims and the whole person lights up, their name beside them. Without a mask, a circle on the face. On a phone, a swipe moves on. | [Demo](https://kodza.dev/components/team-photo/) |
+| [Team Tree](components/team-tree/) | An org chart drawn in SVG under the lead: pick a team and the old branch drains back while the new line runs from the lead to each person, who opens where it touches them. Stacks under a spine on phones. | [Demo](https://kodza.dev/components/team-tree/) |
 
 </details>
 
