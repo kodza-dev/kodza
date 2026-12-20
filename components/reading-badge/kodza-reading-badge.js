@@ -128,7 +128,7 @@
       queued = 0;
       if (!geo) return;
       const y = window.scrollY;
-      const progress = clamp((y - geo.top) / (geo.end - geo.top), 0, 1);
+      const progress = clamp((y - geo.start) / (geo.end - geo.start), 0, 1);
       const fill = progress.toFixed(4);
       if (fill !== filled) root.style.setProperty('--kz-reading-badge-value', (filled = fill));
       const shown = geo.long && y > geo.from && y < geo.end + window.innerHeight * STAY;
@@ -138,10 +138,14 @@
     const measure = () => {
       const box = article.getBoundingClientRect();
       const top = box.top + window.scrollY;
-      const end = Math.max(top + 1, top + box.height - window.innerHeight);
+      const titleBox = heading?.getBoundingClientRect();
+      // The count starts at the title, which often sits above the article (a header outside it): the
+      // pill comes in with the title and the lead already counted, and moves from the first pixel
+      const start = titleBox ? Math.min(top, titleBox.top + window.scrollY) : top;
+      const end = Math.max(start + 1, top + box.height - window.innerHeight);
       // It shows once the title has gone above the screen, or the top of the article without one
-      const from = heading ? heading.getBoundingClientRect().bottom + window.scrollY : top;
-      geo = { top, end, from: Math.min(from, end), long: box.height > window.innerHeight * LONG };
+      const from = titleBox ? titleBox.bottom + window.scrollY : top;
+      geo = { start, end, from: Math.min(from, end), long: box.height > window.innerHeight * LONG };
       update();
     };
     const queue = () => {
