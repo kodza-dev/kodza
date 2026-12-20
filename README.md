@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 359. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 364. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-359 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+364 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -307,7 +307,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Text effects</b> · 28</summary>
+<summary><b>Text effects</b> · 29</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -330,6 +330,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Scroll Text Reveal](components/animated-text-reveal/) | Words light up one after the other as a paragraph scrolls by, and dim again on the way back. Fade, blur or rise. No GSAP. | [Demo](https://kodza.dev/components/animated-text-reveal/) |
 | [Shimmer Text](components/text-shimmer/) | A band of light that sweeps across text, the way a busy interface says "still working on it". Looping, on hover, or following the pointer. | [Demo](https://kodza.dev/components/text-shimmer/) |
 | [Spoiler](components/spoiler/) | Hides an answer inside a sentence under a bar of ink, line by line, at its real width. A click, a tap or Enter parts the ink from the point touched; again, and it closes back. | [Demo](https://kodza.dev/components/spoiler/) |
+| [Stretch Letters](components/stretch-letters/) | The brand name at the end of the page, set across the width, that stretches as you scroll: the tops go up, the feet go down, and only the stems are left, top to bottom of the screen. | [Demo](https://kodza.dev/components/stretch-letters/) |
 | [Strike Reveal](components/strike-reveal/) | A hand-drawn stroke strikes a word in a heading, the word dims, then the line opens and the right word rises from its mask. Real <del> and <ins>. | [Demo](https://kodza.dev/components/strike-reveal/) |
 | [Text Block Reveal](components/text-block-reveal/) | A block of ink runs along each line of a heading, covers it and pulls away to leave the words written. Real line breaks, lines in cascade. | [Demo](https://kodza.dev/components/text-block-reveal/) |
 | [Text Fit](components/text-fit/) | Each line of a heading fills its column exactly, like a poster: every line, split at each <br>, gets the font size that reaches both edges, refitted when the column changes or the font loads. A ceiling holds short lines. | [Demo](https://kodza.dev/components/text-fit/) |
@@ -343,7 +344,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Image effects</b> · 11</summary>
+<summary><b>Image effects</b> · 12</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -355,6 +356,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Image Reveal](components/image-reveal/) | A picture that unveils itself when it comes into view: a curtain opens from below, from the side or like an iris while the picture settles from a slight zoom. | [Demo](https://kodza.dev/components/image-reveal/) |
 | [Ken Burns Slider](components/ken-burns-slider/) | A background slideshow behind fixed words: each photo drifts slowly toward its point of interest, and the next is uncovered by a slow curtain in the same direction. A thin line counts the time, with a pause button. | [Demo](https://kodza.dev/components/ken-burns-slider/) |
 | [Make Way Grid](components/make-way-grid/) | A grid of pictures where the one you click takes two by two cells and the others slide out of its way, then its caption card unfolds from the name pill. Two columns in narrow containers. | [Demo](https://kodza.dev/components/make-way-grid/) |
+| [Photo Letters](components/photo-letters/) | A name across the width, one project per letter: point at, tab to or tap a letter and the project's photo takes its place, cut to its size. | [Demo](https://kodza.dev/components/photo-letters/) |
 | [Pixel Reveal](components/pixel-reveal/) | Lazy images come into focus: a flat placeholder holds their place, then the decoded image is drawn on a canvas in four pixel steps before turning sharp. Cached images show at once. | [Demo](https://kodza.dev/components/pixel-reveal/) |
 | [Progressive Blur](components/progressive-blur/) | A blur that builds up toward an edge with no hard line, eight backdrop-filter layers deep. Under a photo caption, under a bar on top of a list, at the bottom of what scrolls. CSS only. | [Demo](https://kodza.dev/components/progressive-blur/) |
 | [Roll Away](components/roll-away/) | A project poster that rolls itself up from its bottom edge as the page scrolls, shows its paper back and casts a shadow on the brief it was hiding. Native WebGL, printed from the real poster. | [Demo](https://kodza.dev/components/roll-away/) |
@@ -435,7 +437,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>SVG & Drawing</b> · 6</summary>
+<summary><b>SVG & Drawing</b> · 9</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -444,7 +446,10 @@ Written like it's going live tomorrow. Because it probably is.
 | [Morph Icons](components/morph-icons/) | Icon buttons whose strokes travel into the other icon: play to pause, sound to mute, plus to close, list to grid. They follow aria-pressed or aria-expanded and fire kodza:morph-icons. | [Demo](https://kodza.dev/components/morph-icons/) |
 | [Path Draw](components/path-draw/) | Any SVG drawn with strokes draws itself stroke by stroke at a steady pen speed, then fills in. Once on entering the screen, or tied to the scroll. | [Demo](https://kodza.dev/components/path-draw/) |
 | [Scroll Path](components/scroll-path/) | A line drawn through the steps of a section as you read: it swings from step to step, fills each marker it reaches and ends with a ring around the button. | [Demo](https://kodza.dev/components/scroll-path/) |
+| [Section Arch](components/section-arch/) | A section that comes in through a doorway: a narrow arch on its top edge opens to the screen's edges, then lowers flat as it lands, tied to the scroll; scroll back up and it closes again. | [Demo](https://kodza.dev/components/section-arch/) |
 | [Section Curve](components/section-curve/) | A section whose top edge comes up curved and pulls flat as it lands, tied to the scroll; scroll back up and it bends again. | [Demo](https://kodza.dev/components/section-curve/) |
+| [Section Steps](components/section-steps/) | A section whose top edge comes up in steps that sink into the ground one by one as it lands, tied to the scroll; scroll back up and the stair rises again. | [Demo](https://kodza.dev/components/section-steps/) |
+| [Section Tab](components/section-tab/) | A section that comes up like a folder: a tab on its top edge carries the label, then flattens as it lands while the label drops over the title; scroll back up and the tab rises again. | [Demo](https://kodza.dev/components/section-tab/) |
 
 </details>
 
