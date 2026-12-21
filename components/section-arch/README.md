@@ -11,7 +11,7 @@ A section that comes in through a doorway: a narrow arch on its top edge opens t
 | File | Size | What it is |
 | --- | ---: | --- |
 | [`kodza-section-arch.html`](kodza-section-arch.html) | 0.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
-| [`kodza-section-arch.css`](kodza-section-arch.css) | 8.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
+| [`kodza-section-arch.css`](kodza-section-arch.css) | 7.9 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-section-arch.js`](kodza-section-arch.js) | 10.0 KB | The script. One copy per page runs every instance. |
 
 Byte for byte what the Copy button on kodza.dev gives you.

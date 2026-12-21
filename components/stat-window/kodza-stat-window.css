@@ -1,0 +1,316 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Stat Window
+   Big figures in columns. Point at one and a photo rises into its column from the bottom; the
+   figure and its words turn light exactly at the photo's edge, because a light copy of them is
+   clipped with it. Move to the next column and the photo leaves through the top while the next
+   one comes in from below. On a touch screen, the column in the middle of the screen opens as
+   you scroll. The photos are decoration (alt=""): the figures read the same without them. The
+   colours, the height of a column and the veil over the photos are tuned with the
+   --kz-stat-window-* variables, the timing with the constants at the top of component.js. */
+.kodza-stat-window {
+  --kz-stat-window-bg: var(--kz-color-page, #f2f2f0); /* the background of the section */
+  --kz-stat-window-fg: var(--kz-color-ink, #0a0a0a); /* the figures, the words and the rules */
+  --kz-stat-window-muted: var(--kz-text-muted, 62%); /* the share of ink in the label and the words */
+  --kz-stat-window-on-photo: #f2f2f0; /* the figure and its words over a photo */
+  --kz-stat-window-veil: rgba(10, 10, 10, 0.62); /* the shade at the foot of a photo, under the words (a lighter one at the top, under the label) */
+  --kz-stat-window-height: 460px; /* the height of a column */
+  --kz-stat-window-height-small: 340px; /* …when the columns stack, on a narrow screen */
+  --kz-stat-window-width: var(--kz-page-width, 1440px); /* the widest the row gets */
+  --kz-stat-window-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px)); /* the space kept at the screen edges */
+
+  display: block;
+  box-sizing: border-box;
+  padding: 0 max(var(--kz-stat-window-gutter), calc((100% - var(--kz-stat-window-width)) / 2));
+  background: var(--kz-stat-window-bg);
+  color: var(--kz-stat-window-fg);
+}
+
+.kodza-stat-window__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid color-mix(in srgb, var(--kz-stat-window-fg) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--kz-stat-window-fg) 14%, transparent);
+}
+
+.kodza-stat-window__col {
+  position: relative;
+  height: var(--kz-stat-window-height);
+  overflow: hidden;
+}
+
+.kodza-stat-window__col + .kodza-stat-window__col {
+  border-left: 1px solid color-mix(in srgb, var(--kz-stat-window-fg) 14%, transparent);
+}
+
+.kodza-stat-window__face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 8px;
+  padding: 24px clamp(16px, 2vw, 28px) 28px;
+}
+
+.kodza-stat-window__label {
+  grid-row: 1;
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  text-transform: var(--kz-font-label-case, none);
+  color: color-mix(in srgb, currentColor var(--kz-stat-window-muted), transparent);
+}
+
+.kodza-stat-window__value {
+  grid-row: 3;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(88px, 10vw, 148px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 0.9;
+  letter-spacing: var(--kz-font-display-tracking, -0.06em);
+  text-transform: var(--kz-font-display-case, none);
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-stat-window__text {
+  grid-row: 4;
+  max-width: 280px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: color-mix(in srgb, currentColor var(--kz-stat-window-muted), transparent);
+  text-wrap: pretty;
+}
+
+/* The photo waits below its column; the script opens it, and puts the light copy of the face in it */
+.kodza-stat-window__photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(100% 0 0 0);
+  color: var(--kz-stat-window-on-photo);
+  --kz-stat-window-muted: 86%; /* the words stay readable over a busy photo */
+}
+
+.kodza-stat-window__photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform: scale(1.12);
+}
+
+.kodza-stat-window__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--kz-stat-window-veil), var(--kz-stat-window-veil) 22%, transparent 62%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--kz-stat-window-veil) 70%, transparent), transparent 28%);
+}
+
+.kodza-stat-window__photo .kodza-stat-window__face {
+  z-index: 1;
+}
+
+@media (max-width: 720px) {
+  .kodza-stat-window__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kodza-stat-window__col {
+    height: var(--kz-stat-window-height-small);
+  }
+
+  .kodza-stat-window__col + .kodza-stat-window__col {
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--kz-stat-window-fg) 14%, transparent);
+  }
+}
+
+/* kodza-guard 362e9843e045 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-stat-window__grid:not(#_),
+.kodza-stat-window__col:not(#_),
+.kodza-stat-window__photo:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-stat-window__label:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-stat-window__value:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-stat-window__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-stat-window__photo img:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-stat-window__label:not(#_):where(:not([hidden])),
+.kodza-stat-window__value:not(#_):where(:not([hidden])),
+.kodza-stat-window__text:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-stat-window__label:not(#_):where([hidden]),
+.kodza-stat-window__value:not(#_):where([hidden]),
+.kodza-stat-window__text:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-stat-window__photo:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-stat-window__label:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  text-transform: var(--kz-font-label-case, none);
+  color: color-mix(in srgb, currentColor var(--kz-stat-window-muted), transparent);
+}
+
+.kodza-stat-window__value:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(88px, 10vw, 148px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 0.9;
+  letter-spacing: var(--kz-font-display-tracking, -0.06em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-stat-window__text:not(#_) {
+  max-width: 280px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: color-mix(in srgb, currentColor var(--kz-stat-window-muted), transparent);
+}
+
+.kodza-stat-window__photo img:not(#_) {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
