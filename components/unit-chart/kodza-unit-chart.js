@@ -424,11 +424,24 @@
       units.forEach((u) => u.el.classList.toggle('is-on', u.g === g));
       items.forEach((item, i) => item.classList.toggle('is-on', i === g));
     };
+    // A block is read from where the pointer is, not from the square under it: the gaps between its
+    // squares belong to it, so running the pointer down a column never switches it off and on.
+    // Screen pixels are divided by the plot's scale, for a parent enlarged by a transform.
+    const blockAt = (event) => {
+      if (!pitch) return -1;
+      const box = plot.getBoundingClientRect();
+      const scale = box.width / plot.offsetWidth || 1;
+      const half = (pitch - Math.round(pitch * (1 - GAP))) / 2;
+      const col = Math.floor(((event.clientX - box.left) / scale + half) / pitch);
+      const row = ROWS - 1 - Math.floor(((event.clientY - box.top) / scale + half) / pitch - LANE);
+      if (row < 0 || row >= ROWS) return -1;
+      return counts[series].findIndex((n, g) => col >= starts[g] && col < starts[g] + Math.ceil(n / ROWS) && row < Math.min(n, ROWS));
+    };
     const pointed = (event) => {
       if (event.pointerType === 'touch') return;
-      const unit = event.target.closest?.('.kodza-unit-chart__unit, .kodza-unit-chart__item');
-      if (!unit) return read(-1);
-      read(unit.classList.contains('kodza-unit-chart__item') ? Number(unit.dataset.g) : units.find((u) => u.el === unit)?.g ?? -1);
+      const item = event.target.closest?.('.kodza-unit-chart__item');
+      if (item) return read(Number(item.dataset.g));
+      read(plot.contains(event.target) ? blockAt(event) : -1);
     };
     chart.addEventListener('pointermove', pointed, { signal });
     chart.addEventListener('pointerleave', () => {
