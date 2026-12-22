@@ -1,0 +1,1266 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Lead Time
+   The settings are the variables below. The bars are drawn by the script over the background of the
+   section, so --kz-lead-page has to be that background. */
+.kodza-lead-time {
+  --kz-lead-ink: var(--kz-color-ink, #0a0a0a);
+  --kz-lead-page: var(--kz-color-page, #f2f2f0); /* the background the component sits on */
+  --kz-lead-fill: var(--kz-color-accent, var(--kz-lead-ink)); /* bars, switch, link */
+  --kz-lead-on-fill: var(--kz-color-on-accent, var(--kz-lead-page)); /* text on them */
+  --kz-lead-muted: color-mix(in srgb, var(--kz-lead-ink) var(--kz-text-muted, 62%), transparent);
+  --kz-lead-line: color-mix(in srgb, var(--kz-lead-ink) 14%, var(--kz-lead-page));
+  --kz-lead-radius: calc(10px * var(--kz-radius-scale, 1)); /* corner of a day */
+  --kz-lead-width: var(--kz-page-width, 1440px);
+  --kz-lead-step: 116px; /* height of a step, on a computer and on a tablet */
+  --kz-lead-step-small: 137px; /* the same on a phone */
+  --kz-lead-height: max(calc(var(--kz-lead-count, 4) * var(--kz-lead-step)), var(--kz-lead-fit, 0px));
+  container-type: inline-size;
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  max-width: var(--kz-lead-width);
+  margin-inline: auto;
+  color: var(--kz-lead-ink);
+  font-family: inherit;
+  text-align: left;
+}
+.kodza-lead-time *,
+.kodza-lead-time *::before,
+.kodza-lead-time *::after {
+  box-sizing: border-box;
+}
+.kodza-lead-time button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kodza-lead-time :focus-visible {
+  outline: 2px solid var(--kz-lead-ink);
+  outline-offset: 2px;
+}
+.kodza-lead-time__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+  margin-bottom: 48px;
+}
+.kodza-lead-time__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(42px, 5.4cqi, 72px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+}
+.kodza-lead-time__answer {
+  white-space: nowrap;
+}
+.kodza-lead-time__roll {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.kodza-lead-time__roll > span {
+  grid-area: 1 / 1;
+  justify-self: start;
+}
+.kodza-lead-time__title .kodza-lead-time__roll {
+  margin: -0.12em -0.06em -0.2em;
+  padding: 0 0.06em;
+}
+.kodza-lead-time__title .kodza-lead-time__roll > span {
+  padding: 0.12em 0 0.2em;
+}
+
+.kodza-lead-time__switch,
+.kodza-lead-time__when,
+.kodza-lead-time__cols,
+.kodza-lead-time__field,
+.kodza-lead-time__foot,
+.kodza-lead-time__ask {
+  font-family: var(--kz-font-label, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+.kodza-lead-time__switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: none;
+  width: 248px;
+  height: 52px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  box-shadow: inset 0 0 0 1px var(--kz-lead-line);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+}
+.kodza-lead-time .kodza-lead-time__choice {
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+}
+.kodza-lead-time__pill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  background: var(--kz-lead-fill);
+  color: var(--kz-lead-on-fill);
+  pointer-events: none;
+}
+
+.kodza-lead-time__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 56px;
+}
+.kodza-lead-time__steps {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kodza-lead-time__steps > li {
+  margin: 0;
+  padding: 0;
+}
+.kodza-lead-time__name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+}
+.kodza-lead-time__text {
+  margin: 6px 0 0;
+  color: var(--kz-lead-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.kodza-lead-time__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.kodza-lead-time__when {
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.kodza-lead-time__when > span {
+  justify-self: end;
+}
+.kodza-lead-time.is-live .kodza-lead-time__steps {
+  grid-template-rows: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0;
+  height: var(--kz-lead-height);
+  margin-top: 36px;
+}
+.kodza-lead-time.is-live .kodza-lead-time__steps > li {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-top: 1px solid var(--kz-lead-line);
+}
+.kodza-lead-time.is-live .kodza-lead-time__steps > li:last-child {
+  border-bottom: 1px solid var(--kz-lead-line);
+}
+.kodza-lead-time__inner {
+  width: 100%;
+}
+
+.kodza-lead-time__board {
+  position: relative;
+  min-width: 0;
+}
+.kodza-lead-time__cols {
+  position: relative;
+  height: 36px;
+  overflow: hidden;
+  color: var(--kz-lead-muted);
+  font-size: var(--kz-font-label-size, 13px);
+  line-height: 36px;
+  white-space: nowrap;
+}
+.kodza-lead-time__col {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 36px;
+  padding-left: 12px;
+  overflow: hidden;
+}
+.kodza-lead-time__col span {
+  display: block;
+  height: 36px;
+}
+.kodza-lead-time__field {
+  position: relative;
+  height: var(--kz-lead-height);
+  overflow: hidden;
+  cursor: pointer;
+}
+.kodza-lead-time.is-open .kodza-lead-time__field {
+  cursor: default;
+}
+.kodza-lead-time__drawing,
+.kodza-lead-time__under,
+.kodza-lead-time__ink,
+.kodza-lead-time__finish,
+.kodza-lead-time__days {
+  position: absolute;
+  inset: 0;
+}
+.kodza-lead-time__drawing {
+  pointer-events: none;
+}
+.kodza-lead-time__ink {
+  background: var(--kz-lead-fill);
+  color: var(--kz-lead-on-fill);
+}
+.kodza-lead-time__finish {
+  background: var(--kz-lead-page);
+}
+.kodza-lead-time__v,
+.kodza-lead-time__h,
+.kodza-lead-time__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.kodza-lead-time__v {
+  width: 1px;
+  height: 100%;
+  background: var(--kz-lead-line);
+}
+.kodza-lead-time__h {
+  width: 100%;
+  height: 1px;
+  background: var(--kz-lead-line);
+}
+.kodza-lead-time__ring {
+  border: 2px solid var(--kz-lead-fill);
+  border-radius: var(--kz-lead-radius);
+}
+.kodza-lead-time__row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--kz-lead-row);
+}
+.kodza-lead-time__nums,
+.kodza-lead-time__notes {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: 100%;
+  height: 20px;
+  overflow: hidden;
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.kodza-lead-time__notes {
+  top: auto;
+  bottom: 9px;
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 400);
+}
+.kodza-lead-time__row .kodza-lead-time__strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: 20px;
+}
+.kodza-lead-time__row .kodza-lead-time__strip > span {
+  padding-left: 12px;
+  white-space: nowrap;
+}
+.kodza-lead-time__row .is-off,
+.kodza-lead-time__notes span {
+  color: var(--kz-lead-muted);
+}
+.kodza-lead-time__row .is-shut {
+  color: var(--kz-lead-muted);
+  text-decoration: line-through;
+}
+.kodza-lead-time__tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 20px;
+  overflow: hidden;
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 20px;
+  white-space: nowrap;
+}
+.kodza-lead-time__tag > span {
+  display: block;
+}
+
+.kodza-lead-time .kodza-lead-time__days .kodza-lead-time__row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.kodza-lead-time .kodza-lead-time__day {
+  position: relative;
+  margin: 3px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--kz-lead-radius);
+  background: var(--kz-lead-fill);
+  color: var(--kz-lead-on-fill);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 20px;
+  text-align: left;
+  opacity: 0;
+  transition: opacity calc(0.18s * var(--kz-motion-scale, 1));
+}
+.kodza-lead-time .kodza-lead-time__day.is-inked {
+  background: var(--kz-lead-page);
+  color: var(--kz-lead-ink);
+}
+.kodza-lead-time .kodza-lead-time__day:disabled {
+  visibility: hidden;
+}
+.kodza-lead-time .kodza-lead-time__day:focus-visible {
+  opacity: 1;
+  outline-offset: -2px;
+  outline-color: var(--kz-lead-ink);
+}
+.kodza-lead-time__day-n,
+.kodza-lead-time__day-start {
+  position: absolute;
+  left: 9px;
+}
+.kodza-lead-time__day-n {
+  top: 6px;
+}
+.kodza-lead-time__day-start {
+  bottom: 6px;
+}
+@media (hover: hover) {
+  .kodza-lead-time.is-open:not(.is-moving) .kodza-lead-time__day:hover {
+    opacity: 1;
+  }
+}
+
+.kodza-lead-time__foot {
+  display: grid;
+  align-items: center;
+  height: 52px;
+  margin-top: 28px;
+}
+.kodza-lead-time__mask {
+  grid-area: 1 / 1;
+  display: grid;
+  align-items: center;
+  height: 60px;
+  margin: 0 -4px;
+  padding: 4px;
+  overflow: hidden;
+}
+.kodza-lead-time__mask[inert] {
+  pointer-events: none;
+}
+.kodza-lead-time__note {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  margin: 0;
+  color: var(--kz-lead-muted);
+  font-size: var(--kz-font-label-size, 15px);
+}
+.kodza-lead-time__tools {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 52px;
+  font-size: var(--kz-font-label-size, 15px);
+}
+.kodza-lead-time__picker {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 4px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  box-shadow: inset 0 0 0 1px var(--kz-lead-line);
+  font-weight: var(--kz-font-label-weight, 500);
+}
+.kodza-lead-time__chosen {
+  display: flex;
+  gap: 6px;
+  padding: 0 6px;
+}
+.kodza-lead-time__word,
+.kodza-lead-time__hint {
+  color: var(--kz-lead-muted);
+}
+.kodza-lead-time__hint {
+  margin-right: auto;
+}
+.kodza-lead-time__date {
+  min-width: 9.4em;
+  font-variant-numeric: tabular-nums;
+}
+.kodza-lead-time .kodza-lead-time__arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: background-color calc(0.18s * var(--kz-motion-scale, 1)), color calc(0.18s * var(--kz-motion-scale, 1)), opacity calc(0.18s * var(--kz-motion-scale, 1));
+}
+.kodza-lead-time .kodza-lead-time__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.kodza-lead-time__arrow svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kodza-lead-time .kodza-lead-time__ask {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0 26px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-lead-fill);
+  color: var(--kz-lead-on-fill);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color calc(0.18s * var(--kz-motion-scale, 1));
+}
+@media (hover: hover) {
+  .kodza-lead-time .kodza-lead-time__arrow:not(:disabled):hover {
+    background: var(--kz-lead-fill);
+    color: var(--kz-lead-on-fill);
+  }
+  .kodza-lead-time .kodza-lead-time__ask:hover {
+    background: color-mix(in srgb, var(--kz-lead-fill) 78%, var(--kz-lead-page));
+  }
+}
+.kodza-lead-time__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (max-width: 860px) {
+  .kodza-lead-time__head {
+    margin-bottom: 28px;
+  }
+  .kodza-lead-time__title .kodza-lead-time__answer {
+    display: grid;
+    margin-top: 0;
+  }
+  .kodza-lead-time__title .kodza-lead-time__roll > span {
+    padding-top: 0;
+  }
+  .kodza-lead-time__switch {
+    width: 100%;
+  }
+  .kodza-lead-time__stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .kodza-lead-time.is-live .kodza-lead-time__steps,
+  .kodza-lead-time__board {
+    grid-area: 1 / 1;
+  }
+  .kodza-lead-time.is-live .kodza-lead-time__steps {
+    z-index: 1;
+    pointer-events: none;
+  }
+  .kodza-lead-time.is-live .kodza-lead-time__steps > li {
+    align-items: flex-start;
+    border-color: transparent;
+  }
+  .kodza-lead-time__inner {
+    width: calc(100% - 2px);
+    height: calc(100% - 54px);
+    margin: 0 1px;
+    padding: 12px 11px 0;
+    background: var(--kz-lead-page);
+  }
+  .kodza-lead-time__name {
+    font-size: 19px;
+    line-height: 24px;
+  }
+  .kodza-lead-time__text {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .kodza-lead-time__col {
+    padding-left: 8px;
+  }
+  .kodza-lead-time__nums,
+  .kodza-lead-time__notes {
+    font-size: var(--kz-font-label-size, 13px);
+  }
+  .kodza-lead-time__row .kodza-lead-time__strip > span {
+    padding-left: 10px;
+  }
+  .kodza-lead-time__notes {
+    font-size: var(--kz-font-label-size, 11px);
+  }
+  .kodza-lead-time__row .kodza-lead-time__notes .kodza-lead-time__strip > span {
+    padding-left: 7px;
+  }
+  .kodza-lead-time__foot {
+    margin-top: 20px;
+  }
+  .kodza-lead-time__tools {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .kodza-lead-time__hint {
+    display: none;
+  }
+}
+@container (max-width: 560px) {
+  .kodza-lead-time__field,
+  .kodza-lead-time.is-live .kodza-lead-time__steps {
+    height: max(calc(var(--kz-lead-count, 4) * var(--kz-lead-step-small)), var(--kz-lead-fit, 0px));
+  }
+  .kodza-lead-time__word {
+    display: none;
+  }
+  .kodza-lead-time__date {
+    min-width: 5.6em;
+  }
+  .kodza-lead-time__chosen {
+    padding: 0;
+  }
+  .kodza-lead-time .kodza-lead-time__arrow {
+    width: 38px;
+  }
+  .kodza-lead-time .kodza-lead-time__ask {
+    padding: 0 18px;
+  }
+}
+@container (max-width: 330px) {
+  .kodza-lead-time__picker {
+    padding: 0 2px;
+  }
+  .kodza-lead-time__date {
+    min-width: 5.2em;
+    white-space: nowrap;
+  }
+  .kodza-lead-time .kodza-lead-time__arrow {
+    width: 30px;
+  }
+  .kodza-lead-time .kodza-lead-time__ask {
+    padding: 0 12px;
+    font-size: var(--kz-font-label-size, 14px);
+  }
+  .kodza-lead-time__notes {
+    font-size: var(--kz-font-label-size, 10px);
+  }
+  .kodza-lead-time__row .kodza-lead-time__notes .kodza-lead-time__strip > span {
+    padding-left: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kodza-lead-time *,
+  .kodza-lead-time *::before {
+    transition: none !important;
+  }
+}
+
+/* kodza-guard c5a0b3e1f3bb — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-lead-time__title):not(#_),
+:where(.kodza-lead-time__choice):not(#_),
+:where(.kodza-lead-time__steps):not(#_),
+:where(.kodza-lead-time__name):not(#_),
+:where(.kodza-lead-time__text):not(#_),
+:where(.kodza-lead-time__v):not(#_),
+:where(.kodza-lead-time__h):not(#_),
+:where(.kodza-lead-time__ring):not(#_),
+:where(.kodza-lead-time__note):not(#_),
+:where(.kodza-lead-time__status):not(#_),
+:where(.kodza-lead-time__arrow svg:where(:not([class*="kodza-"]))):not(#_) {
+  outline: revert;
+  transition: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-lead-time__day):not(#_) {
+  outline: revert;
+  text-decoration: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-lead-time__arrow):not(#_),
+:where(.kodza-lead-time__ask):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-lead-time__steps li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lead-time__steps :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  border-color: revert;
+  outline: revert;
+  transition: revert;
+  border-top-width: revert;
+  border-bottom-width: revert;
+  border-top-style: revert;
+  border-bottom-style: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-lead-time__steps li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lead-time__steps :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-lead-time__steps li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lead-time__steps :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-lead-time__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__choice:not(#_),
+.kodza-lead-time__arrow:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-lead-time__steps:not(#_) {
+  border: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__name:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__v:not(#_),
+.kodza-lead-time__h:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__ring:not(#_) {
+  margin: revert;
+  padding: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__day:not(#_) {
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-lead-time__note:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__ask:not(#_) {
+  border: revert;
+  margin: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  line-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__status:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__steps li:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-lead-time__steps :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__arrow svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-lead-time__title:not(#_):where(:not([hidden])),
+.kodza-lead-time__choice:not(#_):where(:not([hidden])),
+.kodza-lead-time__name:not(#_):where(:not([hidden])),
+.kodza-lead-time__text:not(#_):where(:not([hidden])),
+.kodza-lead-time__v:not(#_):where(:not([hidden])),
+.kodza-lead-time__h:not(#_):where(:not([hidden])),
+.kodza-lead-time__ring:not(#_):where(:not([hidden])),
+.kodza-lead-time__day:not(#_):where(:not([hidden])),
+.kodza-lead-time__status:not(#_):where(:not([hidden])),
+.kodza-lead-time__arrow svg:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-lead-time__title:not(#_):where([hidden]),
+.kodza-lead-time__choice:not(#_):where([hidden]),
+.kodza-lead-time__name:not(#_):where([hidden]),
+.kodza-lead-time__text:not(#_):where([hidden]),
+.kodza-lead-time__v:not(#_):where([hidden]),
+.kodza-lead-time__h:not(#_):where([hidden]),
+.kodza-lead-time__ring:not(#_):where([hidden]),
+.kodza-lead-time__day:not(#_):where([hidden]),
+.kodza-lead-time__status:not(#_):where([hidden]),
+.kodza-lead-time__arrow svg:where(:not([class*="kodza-"])):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-lead-time:not(#_) {
+  width: min(100%, var(--kz-lead-width));
+}
+
+.kodza-lead-time *:not(#_),
+.kodza-lead-time *:not(#_)::before,
+.kodza-lead-time *:not(#_)::after {
+  box-sizing: border-box;
+}
+
+.kodza-lead-time button:not(#_) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-lead-time :focus-visible:not(#_) {
+  outline: 2px solid var(--kz-lead-ink);
+  outline-offset: 2px;
+}
+
+.kodza-lead-time__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(42px, 5.4cqi, 72px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-lead-time__ask:not(#_) {
+  font-family: var(--kz-font-label, inherit);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+.kodza-lead-time .kodza-lead-time__choice:not(#_) {
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+}
+
+.kodza-lead-time__steps:not(#_) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-lead-time__steps > li:not(#_) {
+  margin: 0;
+  padding: 0;
+}
+
+.kodza-lead-time__name:not(#_) {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+}
+
+.kodza-lead-time__text:not(#_) {
+  margin: 6px 0 0;
+  color: var(--kz-lead-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.kodza-lead-time.is-live .kodza-lead-time__steps:not(#_) {
+  margin-top: 36px;
+}
+
+.kodza-lead-time.is-live .kodza-lead-time__steps > li:not(#_) {
+  display: flex;
+  border-top: 1px solid var(--kz-lead-line);
+}
+
+.kodza-lead-time.is-live .kodza-lead-time__steps > li:last-child:not(#_) {
+  border-bottom: 1px solid var(--kz-lead-line);
+}
+
+.kodza-lead-time__v:not(#_),
+.kodza-lead-time__h:not(#_),
+.kodza-lead-time__ring:not(#_) {
+  position: absolute;
+}
+
+.kodza-lead-time__v:not(#_) {
+  background: var(--kz-lead-line);
+}
+
+.kodza-lead-time__h:not(#_) {
+  background: var(--kz-lead-line);
+}
+
+.kodza-lead-time__ring:not(#_) {
+  border: 2px solid var(--kz-lead-fill);
+  border-radius: var(--kz-lead-radius);
+}
+
+.kodza-lead-time__row .is-off:not(#_) {
+  color: var(--kz-lead-muted);
+}
+
+.kodza-lead-time__row .is-shut:not(#_) {
+  color: var(--kz-lead-muted);
+  text-decoration: line-through;
+}
+
+.kodza-lead-time .kodza-lead-time__day:not(#_) {
+  position: relative;
+  margin: 3px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--kz-lead-radius);
+  background: var(--kz-lead-fill);
+  color: var(--kz-lead-on-fill);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 20px;
+  text-align: left;
+  opacity: 0;
+  transition: opacity calc(0.18s * var(--kz-motion-scale, 1));
+}
+
+.kodza-lead-time .kodza-lead-time__day.is-inked:not(#_) {
+  background: var(--kz-lead-page);
+  color: var(--kz-lead-ink);
+}
+
+.kodza-lead-time .kodza-lead-time__day:disabled:not(#_) {
+  visibility: hidden;
+}
+
+.kodza-lead-time .kodza-lead-time__day:focus-visible:not(#_) {
+  opacity: 1;
+  outline-offset: -2px;
+  outline-color: var(--kz-lead-ink);
+}
+
+@media (hover: hover) {
+  .kodza-lead-time.is-open:not(.is-moving) .kodza-lead-time__day:hover:not(#_) {
+    opacity: 1;
+  }
+}
+
+.kodza-lead-time__note:not(#_) {
+  display: flex;
+  margin: 0;
+  color: var(--kz-lead-muted);
+  font-size: var(--kz-font-label-size, 15px);
+}
+
+.kodza-lead-time .kodza-lead-time__arrow:not(#_) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: background-color calc(0.18s * var(--kz-motion-scale, 1)), color calc(0.18s * var(--kz-motion-scale, 1)), opacity calc(0.18s * var(--kz-motion-scale, 1));
+}
+
+.kodza-lead-time .kodza-lead-time__arrow:disabled:not(#_) {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.kodza-lead-time .kodza-lead-time__ask:not(#_) {
+  display: inline-flex;
+  padding: 0 26px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-lead-fill);
+  color: var(--kz-lead-on-fill);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  text-decoration: none;
+  transition: background-color calc(0.18s * var(--kz-motion-scale, 1));
+}
+
+@media (hover: hover) {
+  .kodza-lead-time .kodza-lead-time__arrow:not(:disabled):hover:not(#_) {
+    background: var(--kz-lead-fill);
+    color: var(--kz-lead-on-fill);
+  }
+}
+
+@media (hover: hover) {
+  .kodza-lead-time .kodza-lead-time__ask:hover:not(#_) {
+    background: color-mix(in srgb, var(--kz-lead-fill) 78%, var(--kz-lead-page));
+  }
+}
+
+.kodza-lead-time__status:not(#_) {
+  position: absolute;
+  margin: 0;
+}
+
+@container (max-width: 860px) {
+  .kodza-lead-time.is-live .kodza-lead-time__steps > li:not(#_) {
+    border-color: transparent;
+  }
+}
+
+@container (max-width: 860px) {
+  .kodza-lead-time__name:not(#_) {
+    font-size: 19px;
+    line-height: 24px;
+  }
+}
+
+@container (max-width: 860px) {
+  .kodza-lead-time__text:not(#_) {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+@container (max-width: 560px) {
+  .kodza-lead-time .kodza-lead-time__arrow:not(#_) {
+    width: 38px;
+  }
+}
+
+@container (max-width: 560px) {
+  .kodza-lead-time .kodza-lead-time__ask:not(#_) {
+    padding: 0 18px;
+  }
+}
+
+@container (max-width: 330px) {
+  .kodza-lead-time .kodza-lead-time__arrow:not(#_) {
+    width: 30px;
+  }
+}
+
+@container (max-width: 330px) {
+  .kodza-lead-time .kodza-lead-time__ask:not(#_) {
+    padding: 0 12px;
+    font-size: var(--kz-font-label-size, 14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-lead-time *:not(#_),
+  .kodza-lead-time *:not(#_)::before {
+    transition: none !important;
+  }
+}

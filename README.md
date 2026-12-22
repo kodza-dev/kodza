@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 372. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 373. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-372 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+373 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -522,7 +522,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Feature sections</b> · 9</summary>
+<summary><b>Feature sections</b> · 10</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -532,6 +532,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Feature Compare](components/feature-compare/) | Without and with on one grid, each line level with its answer, yours on a card of ink. A phone switch rolls the lines over. --table: columns, yours in an ink pill. | [Demo](https://kodza.dev/components/feature-compare/) |
 | [Feature Grid](components/feature-grid/) | Features in 3 or 4 columns on hairlines that never double up or hang loose, at any width. A linked cell is a link as a whole, its arrow passing through. Cells rise row by row; --cards sets them apart. | [Demo](https://kodza.dev/components/feature-grid/) |
 | [Feature List](components/feature-list/) | Everything a product includes, in groups set out in columns: a tick, a label and a Pro or Soon tag. Each group shows its first lines, one button unfolds them all at their real height. | [Demo](https://kodza.dev/components/feature-list/) |
+| [Lead Time](components/lead-time/) | The steps of a project as bars drawn to scale. Click When and they cut themselves into a real calendar: pick the start day, the title gives the day it ends, weekends and closed days skipped. | [Demo](https://kodza.dev/components/lead-time/) |
 | [Screen Callouts](components/screen-callouts/) | A picture and its numbered features, each with its zone in %. Picking one veils the rest, the cut-out glides from zone to zone and the picture leans in. | [Demo](https://kodza.dev/components/screen-callouts/) |
 | [Service Index](components/service-index/) | An agency's services all in sight: large numbered rows on hairlines, each a link to its service page with a ↗, the deliverables as pills on the right. | [Demo](https://kodza.dev/components/service-index/) |
 | [Service List](components/service-list/) | An agency's services as large numbered rows on hairlines. A row opens to two lines, its deliverables, a starting price and a lead time, and a link. Native details underneath, one row open at a time. | [Demo](https://kodza.dev/components/service-list/) |
