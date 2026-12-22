@@ -10,7 +10,7 @@ A person you can reach: portrait, role, the time where they are rolling on the m
 
 | File | Size | What it is |
 | --- | ---: | --- |
-| [`kodza-profile-card.html`](kodza-profile-card.html) | 3.4 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
+| [`kodza-profile-card.html`](kodza-profile-card.html) | 3.5 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-profile-card.css`](kodza-profile-card.css) | 31.0 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-profile-card.js`](kodza-profile-card.js) | 21.1 KB | The script. One copy per page runs every instance. |
 
