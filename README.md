@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 370. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 371. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-370 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+371 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -586,7 +586,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Contact</b> · 10</summary>
+<summary><b>Contact</b> · 11</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -597,6 +597,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Contact Panel](components/contact-panel/) | A Let's talk button that flows to the side like a drop of ink and spreads into a contact panel, a sheet from the bottom on phones. Closed halfway, what was typed stays and the button says Your draft. | [Demo](https://kodza.dev/components/contact-panel/) |
 | [Contact Router](components/contact-router/) | A contact section that asks what it is about first: Sales, Support, Press or Jobs. The fields become the ones that desk needs, the button names who reads it, Support links to help. Sent, it rolls into a receipt. | [Demo](https://kodza.dev/components/contact-router/) |
 | [Contact Split](components/contact-split/) | A contact section: the email to copy, phone, address and a status worked out from the opening hours; a short form that rolls into the thanks. A variant for a place shows the week of hours. | [Demo](https://kodza.dev/components/contact-split/) |
+| [Fold-Out Map](components/fold-out-map/) | An address that unfolds into a paper map, panel by panel, down to the pin on your door. The map is a picture you bring (an OpenStreetMap export works, with its credit), not a live map. A second click folds it back. | [Demo](https://kodza.dev/components/fold-out-map/) |
 | [Natural Language Form](components/natural-language-form/) | A contact form written as one sentence: blanks that grow with what is typed, words over real selects whose list opens in place. Sent, the sentence turns into the reply, the visitor's words travelling into it. | [Demo](https://kodza.dev/components/natural-language-form/) |
 | [Places List](components/places-list/) | Cities written large in grey: the one crossing the middle of the screen turns to ink, and a dot map glides to it, drawing the route from the last one. | [Demo](https://kodza.dev/components/places-list/) |
 | [Quote Request](components/quote-request/) | A quote request form for a trade: the job on cards, a postcode checked against the service area as you type, photos dropped as thumbnails, a timing, then contact details. Sent, it folds into the receipt. | [Demo](https://kodza.dev/components/quote-request/) |

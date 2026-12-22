@@ -1,0 +1,755 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Fold-Out Map
+   The settings are the variables below: colours, column, details. The markup sets the rest:
+   data-place is the name printed across the paper, --x and --y on the pin its place on your
+   picture, in %. The picture is yours: any map export, 4:3 or close, 1800 px wide. */
+.kodza-fold-out-map {
+  --kz-fold-out-map-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-fold-out-map-bg: var(--kz-color-paper, #ffffff); /* the edge of the paper, the ring of the pin */
+  --kz-fold-out-map-accent: var(--kz-color-accent, var(--kz-fold-out-map-fg)); /* button and pin */
+  --kz-fold-out-map-on-accent: var(--kz-color-on-accent, var(--kz-fold-out-map-bg));
+  --kz-fold-out-map-cover: var(--kz-color-ink, #121212); /* the printed back of the paper */
+  --kz-fold-out-map-cover-fg: var(--kz-color-page, #f7f7f5);
+  --kz-fold-out-map-line: color-mix(in srgb, var(--kz-fold-out-map-fg) 27%, var(--kz-fold-out-map-bg)); /* the folded sheets under the cover */
+  --kz-fold-out-map-crease: 0.075; /* how dark the creases stay, 0 to 1 */
+  --kz-fold-out-map-shadow: rgba(10, 10, 10, 0.34);
+  --kz-fold-out-map-width: min(1200px, var(--kz-page-width, 1440px));
+  --kz-fold-out-map-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-fold-out-map-pad-y: clamp(56px, 8vw, 88px);
+  --kz-fold-out-map-details: 244px; /* the column of the address */
+  --kz-fold-out-map-gap: 44px;
+  --kz-fold-out-map-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--kz-fold-out-map-width) + 2 * var(--kz-fold-out-map-gutter));
+  margin: 0 auto;
+  padding: var(--kz-fold-out-map-pad-y) max(var(--kz-fold-out-map-gutter), env(safe-area-inset-right, 0px)) var(--kz-fold-out-map-pad-y) max(var(--kz-fold-out-map-gutter), env(safe-area-inset-left, 0px));
+  overflow-x: clip;
+  color: var(--kz-fold-out-map-fg);
+  font-family: inherit;
+  text-align: left;
+}
+
+.kodza-fold-out-map__head { margin: 0 0 56px; text-align: center; }
+.kodza-fold-out-map__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(64px, 10cqw, 124px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 0.92;
+  letter-spacing: var(--kz-font-display-tracking, -0.06em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+.kodza-fold-out-map__intro {
+  margin: 20px 0 0;
+  color: color-mix(in srgb, var(--kz-fold-out-map-fg) var(--kz-text-muted, 62%), transparent);
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.kodza-fold-out-map__duo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--kz-fold-out-map-details);
+  column-gap: var(--kz-fold-out-map-gap);
+  align-items: start;
+}
+.kodza-fold-out-map__sheet { position: relative; aspect-ratio: 900 / 680; }
+.kodza-fold-out-map__map { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.kodza-fold-out-map__details { display: flex; flex-direction: column; box-sizing: border-box; min-height: var(--map-row, 0); }
+.kodza-fold-out-map__address { margin: 0; font-size: 21px; font-style: normal; font-weight: 500; line-height: 1.28; letter-spacing: -0.028em; }
+.kodza-fold-out-map__hours { margin: 20px 0 28px; font-size: 14px; line-height: 1.7; letter-spacing: -0.005em; }
+.kodza-fold-out-map__hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  border-top: 1px solid color-mix(in srgb, var(--kz-fold-out-map-fg) 14%, transparent);
+}
+.kodza-fold-out-map__hours dt { margin: 0; color: color-mix(in srgb, var(--kz-fold-out-map-fg) var(--kz-text-muted, 62%), transparent); font-weight: inherit; }
+.kodza-fold-out-map__hours dd { margin: 0; font-variant-numeric: tabular-nums; }
+.kodza-fold-out-map__actions { display: flex; align-items: center; gap: 20px; margin-top: auto; }
+.kodza-fold-out-map__button {
+  flex: none;
+  height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-fold-out-map-accent);
+  color: var(--kz-fold-out-map-on-accent);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, -0.012em);
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+  transition: scale calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-fold-out-map-ease);
+}
+.kodza-fold-out-map__button:active { scale: 0.97; }
+.kodza-fold-out-map__words { display: grid; overflow: hidden; line-height: 20px; white-space: nowrap; }
+.kodza-fold-out-map__words span { grid-area: 1 / 1; transition: translate calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-fold-out-map-ease); }
+.kodza-fold-out-map__words span + span { translate: 0 110%; }
+.kodza-fold-out-map__button[aria-expanded="true"] .kodza-fold-out-map__words span { translate: 0 -110%; }
+.kodza-fold-out-map__button[aria-expanded="true"] .kodza-fold-out-map__words span + span { translate: 0 0; }
+.kodza-fold-out-map__link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, -0.012em);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+  transition: background-size calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-fold-out-map-ease);
+}
+.kodza-fold-out-map :is(a, button):focus-visible { outline: 2px solid var(--kz-fold-out-map-fg); outline-offset: 4px; border-radius: calc(4px * var(--kz-radius-scale, 1)); }
+.kodza-fold-out-map .kodza-fold-out-map__button:focus-visible { border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))); }
+
+.kodza-fold-out-map__pin { position: absolute; left: calc(var(--px, var(--x)) * 1%); top: calc(var(--py, var(--y)) * 1%); width: 0; height: 0; }
+.kodza-fold-out-map__pin::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--kz-fold-out-map-accent);
+  border-radius: 50%;
+  background: var(--kz-fold-out-map-on-accent);
+  box-shadow: 0 0 0 3px var(--kz-fold-out-map-on-accent);
+  scale: var(--pin-dot, 1);
+}
+.kodza-fold-out-map__tag {
+  position: absolute;
+  left: 20px;
+  top: -17px;
+  clip-path: inset(0 calc(100% - 100% * var(--pin-tag, 1)) 0 0 round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))));
+}
+.kodza-fold-out-map__tag > span {
+  display: block;
+  padding: 0 14px;
+  background: var(--kz-fold-out-map-accent);
+  color: var(--kz-fold-out-map-on-accent);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 34px;
+  letter-spacing: var(--kz-font-label-tracking, -0.012em);
+  text-transform: var(--kz-font-label-case, inherit);
+  white-space: nowrap;
+}
+.kodza-fold-out-map__credit {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  color: color-mix(in srgb, var(--kz-fold-out-map-fg) var(--kz-text-muted, 62%), transparent);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 16px);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: var(--pin-tag, 1);
+}
+@media (hover: hover) {
+  .kodza-fold-out-map__link:hover { background-size: 0 1px; background-position: 100% 100%; }
+  .kodza-fold-out-map__credit:hover { color: var(--kz-fold-out-map-fg); }
+}
+
+/* Without the script the map stays open. With it, the sheets below fold it: two layers of the
+   same picture, each panel a piece of it, gone once the map lies flat. */
+.kodza-fold-out-map.is-ready .kodza-fold-out-map__sheet { aspect-ratio: auto; width: var(--map-w); height: var(--map-now); }
+.kodza-fold-out-map.is-ready .kodza-fold-out-map__map { position: absolute; inset: 0; width: var(--map-w); height: var(--map-h); max-width: none; }
+.kodza-fold-out-map.is-ready:not(.is-open) :is(.kodza-fold-out-map__map, .kodza-fold-out-map__creases) { visibility: hidden; }
+.kodza-fold-out-map.is-ready:not(.has-pin) :is(.kodza-fold-out-map__pin, .kodza-fold-out-map__credit) { visibility: hidden; }
+.kodza-fold-out-map.is-open .kodza-fold-out-map__facet { display: none; }
+.kodza-fold-out-map__cast { position: absolute; left: 0; top: 0; box-shadow: 0 1px 2px var(--kz-fold-out-map-shadow), 0 26px 44px -18px var(--kz-fold-out-map-shadow); pointer-events: none; }
+.kodza-fold-out-map__creases { position: absolute; inset: 0; width: var(--map-w); height: var(--map-h); pointer-events: none; }
+.kodza-fold-out-map__facet { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--kz-fold-out-map-bg); transform-origin: 0 0; backface-visibility: hidden; pointer-events: none; will-change: transform; }
+.kodza-fold-out-map__facet--back { background: var(--kz-fold-out-map-cover); color: var(--kz-fold-out-map-cover-fg); }
+.kodza-fold-out-map__facet--cover { overflow: visible; cursor: pointer; pointer-events: auto; }
+.kodza-fold-out-map__piece { position: absolute; display: block; max-width: none; object-fit: cover; }
+.kodza-fold-out-map__fold { position: absolute; inset: 0; }
+.kodza-fold-out-map__light { position: absolute; inset: 0; }
+.kodza-fold-out-map__print { position: absolute; inset: 0; overflow: hidden; }
+.kodza-fold-out-map__word {
+  position: absolute;
+  bottom: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 0.74;
+  letter-spacing: var(--kz-font-display-tracking, -0.065em);
+  text-transform: var(--kz-font-display-case, inherit);
+  white-space: nowrap;
+  user-select: none;
+}
+.kodza-fold-out-map__small {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 16px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.35);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, inherit);
+}
+
+@container (max-width: 859px) {
+  .kodza-fold-out-map__head { margin-bottom: 36px; }
+  .kodza-fold-out-map__title { font-size: calc(clamp(64px, 21cqw, 120px) * var(--kz-font-display-scale, 1)); }
+  .kodza-fold-out-map__duo { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+  .kodza-fold-out-map__sheet { aspect-ratio: 358 / 600; }
+  .kodza-fold-out-map__details { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-fold-out-map__button,
+  .kodza-fold-out-map__words span,
+  .kodza-fold-out-map__link { transition: none; }
+}
+
+/* kodza-guard f2d9ce07cf06 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-fold-out-map__head):not(#_),
+:where(.kodza-fold-out-map__title):not(#_),
+:where(.kodza-fold-out-map__intro):not(#_),
+:where(.kodza-fold-out-map__credit):not(#_),
+:where(.kodza-fold-out-map__piece):not(#_),
+:where(.kodza-fold-out-map__address):not(#_),
+:where(.kodza-fold-out-map__hours):not(#_),
+:where(.kodza-fold-out-map__link):not(#_),
+:where(.kodza-fold-out-map__hours dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-fold-out-map__hours :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_),
+:where(.kodza-fold-out-map__hours dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-fold-out-map__hours :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-fold-out-map__map):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  position: revert;
+  outline-offset: revert;
+  max-width: revert;
+}
+
+:where(.kodza-fold-out-map__button):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-fold-out-map__head:not(#_) {
+  border: revert;
+  padding: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__title:not(#_) {
+  border: revert;
+  padding: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__intro:not(#_) {
+  border: revert;
+  padding: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__duo:not(#_),
+.kodza-fold-out-map__sheet:not(#_),
+.kodza-fold-out-map__cast:not(#_),
+.kodza-fold-out-map__creases:not(#_),
+.kodza-fold-out-map__fold:not(#_),
+.kodza-fold-out-map__pin:not(#_),
+.kodza-fold-out-map__tag:not(#_),
+.kodza-fold-out-map__facet:not(#_),
+.kodza-fold-out-map__light:not(#_),
+.kodza-fold-out-map__print:not(#_),
+.kodza-fold-out-map__word:not(#_),
+.kodza-fold-out-map__small:not(#_),
+.kodza-fold-out-map__actions:not(#_),
+.kodza-fold-out-map__words:not(#_),
+.kodza-fold-out-map__tag span:where(:not([class*="kodza-"])):not(#_),
+.kodza-fold-out-map__hours div:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-fold-out-map__hours :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_),
+.kodza-fold-out-map__words span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-fold-out-map__map:not(#_),
+.kodza-fold-out-map__piece:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__credit:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__address:not(#_) {
+  border: revert;
+  padding: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__hours:not(#_) {
+  border: revert;
+  padding: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__button:not(#_) {
+  margin: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  line-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-fold-out-map__link:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  line-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__hours dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-fold-out-map__hours :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  padding: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__hours dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-fold-out-map__hours :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  padding: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-fold-out-map__head:not(#_):where(:not([hidden])),
+.kodza-fold-out-map__title:not(#_):where(:not([hidden])),
+.kodza-fold-out-map__intro:not(#_):where(:not([hidden])),
+.kodza-fold-out-map__credit:not(#_):where(:not([hidden])),
+.kodza-fold-out-map__address:not(#_):where(:not([hidden])),
+.kodza-fold-out-map__hours:not(#_):where(:not([hidden])),
+.kodza-fold-out-map__button:not(#_):where(:not([hidden])),
+.kodza-fold-out-map__link:not(#_):where(:not([hidden])),
+.kodza-fold-out-map__hours dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-fold-out-map__hours :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-fold-out-map__hours dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-fold-out-map__hours :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-fold-out-map__head:not(#_):where([hidden]),
+.kodza-fold-out-map__title:not(#_):where([hidden]),
+.kodza-fold-out-map__intro:not(#_):where([hidden]),
+.kodza-fold-out-map__credit:not(#_):where([hidden]),
+.kodza-fold-out-map__address:not(#_):where([hidden]),
+.kodza-fold-out-map__hours:not(#_):where([hidden]),
+.kodza-fold-out-map__button:not(#_):where([hidden]),
+.kodza-fold-out-map__link:not(#_):where([hidden]),
+.kodza-fold-out-map__hours dt:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-fold-out-map__hours :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-fold-out-map__hours dd:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-fold-out-map__hours :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-fold-out-map:not(#_) {
+  width: min(100%, calc(var(--kz-fold-out-map-width) + 2 * var(--kz-fold-out-map-gutter)));
+}
+
+.kodza-fold-out-map__head:not(#_) {
+  margin: 0 0 56px;
+  text-align: center;
+}
+
+.kodza-fold-out-map__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(64px, 10cqw, 124px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 0.92;
+  letter-spacing: var(--kz-font-display-tracking, -0.06em);
+  text-transform: var(--kz-font-display-case, inherit);
+}
+
+.kodza-fold-out-map__intro:not(#_) {
+  margin: 20px 0 0;
+  color: color-mix(in srgb, var(--kz-fold-out-map-fg) var(--kz-text-muted, 62%), transparent);
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+}
+
+.kodza-fold-out-map__map:not(#_) {
+  display: block;
+}
+
+.kodza-fold-out-map__address:not(#_) {
+  margin: 0;
+  font-size: 21px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.028em;
+}
+
+.kodza-fold-out-map__hours:not(#_) {
+  margin: 20px 0 28px;
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: -0.005em;
+}
+
+.kodza-fold-out-map__hours dt:not(#_) {
+  margin: 0;
+  color: color-mix(in srgb, var(--kz-fold-out-map-fg) var(--kz-text-muted, 62%), transparent);
+  font-weight: inherit;
+}
+
+.kodza-fold-out-map__hours dd:not(#_) {
+  margin: 0;
+}
+
+.kodza-fold-out-map__button:not(#_) {
+  flex: none;
+  height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-fold-out-map-accent);
+  color: var(--kz-fold-out-map-on-accent);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, -0.012em);
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+  transition: scale calc(0.2s * var(--kz-motion-scale, 1)) var(--kz-fold-out-map-ease);
+}
+
+.kodza-fold-out-map__button:active:not(#_) {
+  scale: 0.97;
+}
+
+.kodza-fold-out-map__link:not(#_) {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, -0.012em);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+  transition: background-size calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-fold-out-map-ease);
+}
+
+.kodza-fold-out-map :is(a, button):focus-visible:not(#_) {
+  outline: 2px solid var(--kz-fold-out-map-fg);
+  outline-offset: 4px;
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-fold-out-map .kodza-fold-out-map__button:focus-visible:not(#_) {
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+}
+
+.kodza-fold-out-map__credit:not(#_) {
+  position: absolute;
+  color: color-mix(in srgb, var(--kz-fold-out-map-fg) var(--kz-text-muted, 62%), transparent);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, inherit);
+  line-height: var(--kz-font-label-leading, 16px);
+  letter-spacing: var(--kz-font-label-tracking, inherit);
+  text-transform: var(--kz-font-label-case, inherit);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .kodza-fold-out-map__link:hover:not(#_) {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+}
+
+@media (hover: hover) {
+  .kodza-fold-out-map__credit:hover:not(#_) {
+    color: var(--kz-fold-out-map-fg);
+  }
+}
+
+.kodza-fold-out-map.is-ready .kodza-fold-out-map__map:not(#_) {
+  position: absolute;
+  max-width: none;
+}
+
+.kodza-fold-out-map.is-ready:not(.is-open) :is(.kodza-fold-out-map__map, .kodza-fold-out-map__creases):not(#_) {
+  visibility: hidden;
+}
+
+.kodza-fold-out-map.is-ready:not(.has-pin) :is(.kodza-fold-out-map__pin, .kodza-fold-out-map__credit):not(#_) {
+  visibility: hidden;
+}
+
+.kodza-fold-out-map__piece:not(#_) {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+@container (max-width: 859px) {
+  .kodza-fold-out-map__head:not(#_) {
+    margin-bottom: 36px;
+  }
+}
+
+@container (max-width: 859px) {
+  .kodza-fold-out-map__title:not(#_) {
+    font-size: calc(clamp(64px, 21cqw, 120px) * var(--kz-font-display-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-fold-out-map__button:not(#_) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-fold-out-map__link:not(#_) {
+    transition: none;
+  }
+}
