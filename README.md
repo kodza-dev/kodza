@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 369. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 370. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-369 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+370 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -586,10 +586,11 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Contact</b> · 9</summary>
+<summary><b>Contact</b> · 10</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
+| [Air Mail](components/air-mail/) | A contact form written on a sheet of paper. Send folds it into a plane, the text still on its wings, that flies off behind the headline. An optional Undo holds the message and brings the plane back. | [Demo](https://kodza.dev/components/air-mail/) |
 | [Book a Visit](components/book-a-visit/) | A booking form: the coming days, the free times worked out from the opening hours, name and email. On send it rolls up into the answer, with Add to calendar as an .ics file. | [Demo](https://kodza.dev/components/book-a-visit/) |
 | [Callback Request](components/callback-request/) | A callback form: the next days drawn as lines of time from the opening hours, the past hatched, a window picked in ink, a phone number grouped as typed. Sent, the window flies into the reply. | [Demo](https://kodza.dev/components/callback-request/) |
 | [Contact Brief](components/contact-brief/) | A project request section: tags for what is needed, a budget and a time frame picked on a sliding pill, name and email. A summary of the brief writes itself as you pick; sent, the form rolls into a receipt. | [Demo](https://kodza.dev/components/contact-brief/) |

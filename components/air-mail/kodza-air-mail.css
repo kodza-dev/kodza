@@ -1,0 +1,1061 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+.kodza-air-mail {
+  /* The section: the same column as the rest of the page */
+  --kz-air-mail-width: var(--kz-page-width, 1440px);
+  --kz-air-mail-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px));
+  --kz-air-mail-pad-y: clamp(56px, 7vw, 96px);
+  --kz-air-mail-gap: 72px;
+  /* The sheet */
+  --kz-air-mail-sheet-width: 460px;
+  --kz-air-mail-sheet-height: 580px;
+  --kz-air-mail-paper: var(--kz-color-paper, #ffffff);
+  --kz-air-mail-fg: var(--kz-color-ink, #0a0a0a); /* what is written on the paper */
+  --kz-air-mail-error: var(--kz-color-error, var(--kz-air-mail-fg));
+  --kz-air-mail-button: var(--kz-color-accent, var(--kz-air-mail-fg));
+  --kz-air-mail-on-button: var(--kz-color-on-accent, var(--kz-air-mail-paper));
+  --kz-air-mail-shadow: 1; /* 0: no shadow under the plane */
+  /* Around it: the headline, and the place the sheet leaves empty */
+  --kz-air-mail-page-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-air-mail-slot: color-mix(in srgb, var(--kz-air-mail-page-fg) 4.5%, transparent);
+  --kz-air-mail-undo: var(--kz-color-accent, var(--kz-air-mail-page-fg));
+  --kz-air-mail-on-undo: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+
+  box-sizing: border-box;
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--kz-air-mail-width) + 2 * var(--kz-air-mail-gutter));
+  margin: 0 auto;
+  padding: var(--kz-air-mail-pad-y) max(var(--kz-air-mail-gutter), env(safe-area-inset-right, 0px)) var(--kz-air-mail-pad-y) max(var(--kz-air-mail-gutter), env(safe-area-inset-left, 0px));
+  color: var(--kz-air-mail-page-fg);
+  font-family: inherit;
+  text-align: left;
+}
+
+.kodza-air-mail__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--kz-air-mail-sheet-width);
+  gap: var(--kz-air-mail-gap);
+  align-items: center;
+}
+
+.kodza-air-mail__label,
+.kodza-air-mail__meta {
+  margin: 0;
+  color: color-mix(in srgb, currentColor var(--kz-text-muted, 62%), transparent);
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 12px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  line-height: var(--kz-font-label-leading, 1.4);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-air-mail__title {
+  margin: 28px 0;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(46px, 6.6vw, 96px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  line-height: 0.98;
+  text-transform: var(--kz-font-display-case, none);
+  text-wrap: balance;
+}
+
+.kodza-air-mail__intro {
+  max-width: 400px;
+  margin: 0;
+  color: color-mix(in srgb, currentColor var(--kz-text-muted, 62%), transparent);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.kodza-air-mail__desk {
+  position: relative;
+  height: var(--kz-air-mail-sheet-height);
+}
+
+.kodza-air-mail__desk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(3px * var(--kz-radius-scale, 1));
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.08), 0 14px 34px -18px rgba(10, 10, 10, 0.22);
+  opacity: var(--kz-air-mail-lying, 1);
+  pointer-events: none;
+}
+
+.kodza-air-mail__form {
+  position: relative;
+  height: 100%;
+  margin: 0;
+}
+
+.kodza-air-mail__sheet,
+.kodza-air-mail__after {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px 28px;
+  border-radius: calc(3px * var(--kz-radius-scale, 1));
+}
+
+.kodza-air-mail__sheet {
+  background: var(--kz-air-mail-paper);
+  color: var(--kz-air-mail-fg);
+  will-change: transform;
+}
+
+.kodza-air-mail.is-away .kodza-air-mail__form .kodza-air-mail__sheet {
+  visibility: hidden;
+}
+
+.kodza-air-mail__meta {
+  display: flex;
+  justify-content: space-between;
+}
+
+.kodza-air-mail__message {
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin: 10px 0 18px;
+  padding: 8px 0 0;
+  overflow: auto;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(30px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  line-height: calc(35px * var(--kz-font-display-scale, 1));
+  resize: none;
+  scrollbar-width: none;
+}
+
+.kodza-air-mail__message:focus {
+  box-shadow: 0 -1px 0 0 currentColor;
+}
+
+.kodza-air-mail__from {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 15px;
+}
+
+.kodza-air-mail__from span {
+  color: color-mix(in srgb, currentColor var(--kz-text-muted, 62%), transparent);
+}
+
+.kodza-air-mail__from input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.kodza-air-mail__from:focus-within {
+  box-shadow: 0 -1px 0 0 currentColor;
+}
+
+.kodza-air-mail__message::placeholder,
+.kodza-air-mail__from input::placeholder {
+  color: color-mix(in srgb, currentColor var(--kz-text-muted, 62%), transparent);
+  opacity: 1;
+}
+
+.kodza-air-mail__trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kodza-air-mail__trap input {
+  box-sizing: border-box;
+}
+
+.kodza-air-mail__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 52px;
+  margin-top: 12px;
+}
+
+.kodza-air-mail__hint {
+  display: grid;
+  align-items: center;
+  text-align: right;
+}
+
+.kodza-air-mail__note,
+.kodza-air-mail__error {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  line-height: var(--kz-font-label-leading, 1.35);
+  text-transform: var(--kz-font-label-case, none);
+  transition: opacity calc(0.25s * var(--kz-motion-scale, 1)), transform calc(0.35s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-air-mail__note {
+  color: color-mix(in srgb, currentColor var(--kz-text-muted, 62%), transparent);
+}
+
+.kodza-air-mail__error {
+  color: var(--kz-air-mail-error);
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(8px);
+  text-wrap: balance;
+}
+
+.kodza-air-mail__form[data-error] .kodza-air-mail__note {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.kodza-air-mail__form[data-error] .kodza-air-mail__error {
+  opacity: 1;
+  transform: none;
+}
+
+.kodza-air-mail__button {
+  box-sizing: border-box;
+  flex: none;
+  height: 52px;
+  margin: 0;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-air-mail-button);
+  color: var(--kz-air-mail-on-button);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 16px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  line-height: 1;
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+}
+
+.kodza-air-mail__button:focus-visible {
+  outline: 2px solid var(--kz-air-mail-button);
+  outline-offset: 3px;
+}
+
+.kodza-air-mail__after {
+  visibility: hidden;
+  overflow: hidden;
+  background: var(--kz-air-mail-slot);
+  color: var(--kz-air-mail-page-fg);
+}
+
+.kodza-air-mail.is-away .kodza-air-mail__after {
+  visibility: visible;
+}
+
+.kodza-air-mail__say {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 28px;
+}
+
+.kodza-air-mail__line {
+  display: grid;
+  overflow: hidden;
+}
+
+.kodza-air-mail__line > span {
+  grid-area: 1 / 1;
+  transform: translateY(105%);
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i) * 70ms * var(--kz-motion-scale, 1));
+}
+
+.kodza-air-mail__line--title {
+  padding-bottom: 0.12em;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(56px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  line-height: 1;
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-air-mail__line--text {
+  color: color-mix(in srgb, currentColor var(--kz-text-muted, 62%), transparent);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.kodza-air-mail__line--title + .kodza-air-mail__line--text {
+  margin-top: 10px;
+}
+
+.kodza-air-mail.is-said .kodza-air-mail__line > span:first-child {
+  transform: none;
+}
+
+.kodza-air-mail.is-landed .kodza-air-mail__line > span:first-child {
+  transform: translateY(-105%);
+  transition-duration: calc(0.38s * var(--kz-motion-scale, 1));
+  transition-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  transition-delay: 0s;
+}
+
+/* The new line waits for the old one to clear its mask: on two lines, they would read as one blur */
+.kodza-air-mail.is-landed.is-said .kodza-air-mail__line > span:last-child {
+  transform: none;
+  transition-delay: calc((0.3s + var(--i) * 70ms) * var(--kz-motion-scale, 1));
+}
+
+.kodza-air-mail__undo {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: var(--kz-air-mail-undo);
+  color: var(--kz-air-mail-on-undo);
+  transform: translateY(calc(100% + 28px));
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1), width calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.kodza-air-mail__undo:focus-visible {
+  outline-color: var(--kz-air-mail-undo);
+}
+
+.kodza-air-mail.is-offered .kodza-air-mail__undo {
+  transform: none;
+  transition-delay: calc(210ms * var(--kz-motion-scale, 1)), 0s;
+}
+
+.kodza-air-mail.is-called .kodza-air-mail__undo {
+  transform: translateY(calc(100% + 28px));
+  transition-delay: 0s;
+}
+
+.kodza-air-mail__undo > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 28px;
+  white-space: nowrap;
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.kodza-air-mail__undo > span + span {
+  transform: translateY(100%);
+}
+
+.kodza-air-mail.is-landed .kodza-air-mail__undo > span {
+  transform: translateY(-100%);
+}
+
+.kodza-air-mail.is-landed .kodza-air-mail__undo > span + span {
+  transform: none;
+}
+
+.kodza-air-mail__ring {
+  width: 18px;
+  height: 18px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.kodza-air-mail__ring circle:first-child {
+  opacity: 0.28;
+}
+
+.kodza-air-mail__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.kodza-air-mail__sky {
+  position: fixed;
+  z-index: 9999;
+  box-sizing: border-box;
+  display: none;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  perspective: 1400px;
+  pointer-events: none;
+}
+
+.kodza-air-mail__sky.is-open {
+  display: block;
+}
+
+.kodza-air-mail__front {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  color: var(--kz-air-mail-fg);
+}
+
+.kodza-air-mail__world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.kodza-air-mail__facet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.kodza-air-mail__facet .kodza-air-mail__sheet {
+  inset: auto;
+}
+
+.kodza-air-mail__facet .kodza-air-mail__sheet > * {
+  opacity: var(--kz-air-mail-print, 1);
+}
+
+.kodza-air-mail__back {
+  position: absolute;
+  border-radius: calc(3px * var(--kz-radius-scale, 1));
+  background: var(--kz-air-mail-paper);
+  color: var(--kz-air-mail-fg);
+}
+
+.kodza-air-mail__back svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 5 5;
+  stroke-opacity: 0.3;
+}
+
+.kodza-air-mail__back path:nth-child(1) {
+  opacity: var(--kz-air-mail-crease-1, 1);
+}
+
+.kodza-air-mail__back path:nth-child(2) {
+  opacity: var(--kz-air-mail-crease-2, 1);
+}
+
+.kodza-air-mail__back path:nth-child(3) {
+  opacity: var(--kz-air-mail-crease-3, 1);
+}
+
+.kodza-air-mail__shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: calc(0.26 * var(--kz-air-mail-shadow));
+}
+
+/* One column as soon as the headline has no room beside the sheet */
+@container (max-width: 880px) {
+  .kodza-air-mail__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .kodza-air-mail__title {
+    margin: 18px 0;
+  }
+
+  .kodza-air-mail__desk {
+    height: min(var(--kz-air-mail-sheet-height), 500px);
+  }
+}
+
+@container (max-width: 460px) {
+  .kodza-air-mail__sheet,
+  .kodza-air-mail__after {
+    padding: 20px;
+  }
+
+  .kodza-air-mail__message {
+    font-size: calc(26px * var(--kz-font-display-scale, 1));
+    line-height: calc(30px * var(--kz-font-display-scale, 1));
+  }
+
+  .kodza-air-mail__line--title {
+    font-size: calc(48px * var(--kz-font-display-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-air-mail__note,
+  .kodza-air-mail__error,
+  .kodza-air-mail__line > span,
+  .kodza-air-mail__undo,
+  .kodza-air-mail__undo > span {
+    transition: none;
+  }
+}
+
+/* kodza-guard 6bfb5845ea56 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-air-mail__button):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-air-mail__message):not(#_),
+:where(.kodza-air-mail__from):not(#_) {
+  box-shadow: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-air-mail__inner:not(#_),
+.kodza-air-mail__head:not(#_),
+.kodza-air-mail__desk:not(#_),
+.kodza-air-mail__say:not(#_),
+.kodza-air-mail__line:not(#_),
+.kodza-air-mail__foot:not(#_),
+.kodza-air-mail__meta:not(#_),
+.kodza-air-mail__hint:not(#_),
+.kodza-air-mail__world:not(#_),
+.kodza-air-mail__line span:where(:not([class*="kodza-"])):not(#_),
+.kodza-air-mail__button span:where(:not([class*="kodza-"])):not(#_),
+.kodza-air-mail__meta span:where(:not([class*="kodza-"])):not(#_),
+.kodza-air-mail__from span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-air-mail__label:not(#_),
+.kodza-air-mail__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-air-mail__intro:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-air-mail__button:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-air-mail__ring:not(#_),
+.kodza-air-mail__trap:not(#_),
+.kodza-air-mail__shade:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-air-mail__form:not(#_),
+.kodza-air-mail__status:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-air-mail__message:not(#_) {
+  border-radius: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+}
+
+.kodza-air-mail__from:not(#_) {
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-air-mail__note:not(#_),
+.kodza-air-mail__error:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-air-mail__from input:where(:not([class*="kodza-"])):not(#_) {
+  margin: revert;
+  border-radius: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-air-mail__trap input:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-air-mail__label:not(#_):where(:not([hidden])),
+.kodza-air-mail__title:not(#_):where(:not([hidden])),
+.kodza-air-mail__intro:not(#_):where(:not([hidden])),
+.kodza-air-mail__button:not(#_):where(:not([hidden])),
+.kodza-air-mail__ring:not(#_):where(:not([hidden])),
+.kodza-air-mail__form:not(#_):where(:not([hidden])),
+.kodza-air-mail__message:not(#_):where(:not([hidden])),
+.kodza-air-mail__trap:not(#_):where(:not([hidden])),
+.kodza-air-mail__note:not(#_):where(:not([hidden])),
+.kodza-air-mail__error:not(#_):where(:not([hidden])),
+.kodza-air-mail__status:not(#_):where(:not([hidden])),
+.kodza-air-mail__shade:not(#_):where(:not([hidden])),
+.kodza-air-mail__from input:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])),
+.kodza-air-mail__trap input:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-air-mail__label:not(#_):where([hidden]),
+.kodza-air-mail__title:not(#_):where([hidden]),
+.kodza-air-mail__intro:not(#_):where([hidden]),
+.kodza-air-mail__button:not(#_):where([hidden]),
+.kodza-air-mail__ring:not(#_):where([hidden]),
+.kodza-air-mail__form:not(#_):where([hidden]),
+.kodza-air-mail__message:not(#_):where([hidden]),
+.kodza-air-mail__trap:not(#_):where([hidden]),
+.kodza-air-mail__note:not(#_):where([hidden]),
+.kodza-air-mail__error:not(#_):where([hidden]),
+.kodza-air-mail__status:not(#_):where([hidden]),
+.kodza-air-mail__shade:not(#_):where([hidden]),
+.kodza-air-mail__from input:where(:not([class*="kodza-"])):not(#_):where([hidden]),
+.kodza-air-mail__trap input:where(:not([class*="kodza-"])):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-air-mail__desk:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-air-mail:not(#_) {
+  width: min(100%, calc(var(--kz-air-mail-width) + 2 * var(--kz-air-mail-gutter)));
+}
+
+.kodza-air-mail__label:not(#_) {
+  margin: 0;
+}
+
+.kodza-air-mail__title:not(#_) {
+  margin: 28px 0;
+}
+
+.kodza-air-mail__intro:not(#_) {
+  margin: 0;
+}
+
+.kodza-air-mail__message:not(#_) {
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin: 10px 0 18px;
+  padding: 8px 0 0;
+  overflow: auto;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(30px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  letter-spacing: var(--kz-font-display-tracking, -0.035em);
+  line-height: calc(35px * var(--kz-font-display-scale, 1));
+  resize: none;
+  scrollbar-width: none;
+}
+
+.kodza-air-mail__message:focus:not(#_) {
+  box-shadow: 0 -1px 0 0 currentColor;
+}
+
+.kodza-air-mail__from input:not(#_) {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.kodza-air-mail__from:focus-within:not(#_) {
+  box-shadow: 0 -1px 0 0 currentColor;
+}
+
+.kodza-air-mail__message:not(#_)::placeholder,
+.kodza-air-mail__from input:not(#_)::placeholder {
+  color: color-mix(in srgb, currentColor var(--kz-text-muted, 62%), transparent);
+  opacity: 1;
+}
+
+.kodza-air-mail__trap input:not(#_) {
+  box-sizing: border-box;
+}
+
+.kodza-air-mail__note:not(#_),
+.kodza-air-mail__error:not(#_) {
+  margin: 0;
+}
+
+.kodza-air-mail__button:not(#_) {
+  box-sizing: border-box;
+  flex: none;
+  height: 52px;
+  margin: 0;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-air-mail-button);
+  color: var(--kz-air-mail-on-button);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 16px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  line-height: 1;
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+}
+
+.kodza-air-mail__button:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-air-mail-button);
+  outline-offset: 3px;
+}
+
+.kodza-air-mail__undo:not(#_) {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: var(--kz-air-mail-undo);
+  color: var(--kz-air-mail-on-undo);
+  transform: translateY(calc(100% + 28px));
+  transition: transform calc(0.7s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1), width calc(0.5s * var(--kz-motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.kodza-air-mail__undo:focus-visible:not(#_) {
+  outline-color: var(--kz-air-mail-undo);
+}
+
+.kodza-air-mail.is-offered .kodza-air-mail__undo:not(#_) {
+  transform: none;
+  transition-delay: calc(210ms * var(--kz-motion-scale, 1)), 0s;
+}
+
+.kodza-air-mail.is-called .kodza-air-mail__undo:not(#_) {
+  transform: translateY(calc(100% + 28px));
+  transition-delay: 0s;
+}
+
+.kodza-air-mail__status:not(#_) {
+  margin: 0;
+}
+
+.kodza-air-mail__facet .kodza-air-mail__sheet > *:not(#_) {
+  opacity: var(--kz-air-mail-print, 1);
+}
+
+@container (max-width: 880px) {
+  .kodza-air-mail__title:not(#_) {
+    margin: 18px 0;
+  }
+}
+
+@container (max-width: 460px) {
+  .kodza-air-mail__message:not(#_) {
+    font-size: calc(26px * var(--kz-font-display-scale, 1));
+    line-height: calc(30px * var(--kz-font-display-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-air-mail__undo:not(#_) {
+    transition: none;
+  }
+}
