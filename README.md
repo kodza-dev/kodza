@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 371. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 372. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-371 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+372 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -571,12 +571,13 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Testimonials & logos</b> · 7</summary>
+<summary><b>Testimonials & logos</b> · 8</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Awards List](components/awards-list/) | Awards, selections and press in grouped lists with totals in mono: prize, jury, project and year per row, a row that inks with its arrow, the rest folded behind Show more. | [Demo](https://kodza.dev/components/awards-list/) |
 | [Logo Grid](components/logo-grid/) | Client logos in a hairline grid, grey and all the same weight. A cell can link to its case study: on hover or focus the logo rolls up and the result rises in. Tiers for sponsors. | [Demo](https://kodza.dev/components/logo-grid/) |
+| [Logo Stories](components/logo-stories/) | A wall of client logos that opens. Click one with a plus: the rules slide apart and its cell becomes the client's story, with a quote, a figure, a photo and a link. The other logos make room. | [Demo](https://kodza.dev/components/logo-stories/) |
 | [Logo Swap](components/logo-swap/) | More customer logos than cells: every few seconds one cell swaps its logo, the old one leaving upwards as the next rises in. Every logo weighs the same; hover or pause holds them. | [Demo](https://kodza.dev/components/logo-swap/) |
 | [Quote Spotlight](components/quote-spotlight/) | One big quote at a time, faces or press logos as tabs under it: a ring fills while it is read, then the next quote rises line by line. Click, swipe or arrow keys pick one; hover or pause holds it. | [Demo](https://kodza.dev/components/quote-spotlight/) |
 | [Result Quote](components/result-quote/) | A case study in one block: the result very large, its digits rolling up to the value, then the quote rising line by line, the person and a link to the full story. Played once, on scroll. | [Demo](https://kodza.dev/components/result-quote/) |
