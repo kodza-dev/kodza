@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 373. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 374. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-373 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+374 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -684,7 +684,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>E-commerce</b> · 12</summary>
+<summary><b>E-commerce</b> · 13</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -700,6 +700,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Quick View](components/quick-view/) | Shop card whose photo grows into a window with a short buy form: colour, size, Add to cart. Escape or the veil send it back into its card, which keeps the chosen colour. A sheet on phones. | [Demo](https://kodza.dev/components/quick-view/) |
 | [Size Guide](components/size-guide/) | A size guide link that opens the size chart in a drawer, with cm and inches that roll from one to the other and the size picked in the product form underlined. | [Demo](https://kodza.dev/components/size-guide/) |
 | [Sticky Buy Bar](components/sticky-buy-bar/) | A bar that comes up from the bottom once the page's Add to cart has scrolled away, never over the footer or the open cart. A call variant carries one link (Book a table) and a close it remembers. | [Demo](https://kodza.dev/components/sticky-buy-bar/) |
+| [True Size](components/true-size/) | Equal product cards, then one button puts them all at true scale on one ground line, next to a person. You bring a cut-out photo of each product, cropped to its edges, and its real height. Click again to go back. | [Demo](https://kodza.dev/components/true-size/) |
 
 </details>
 
