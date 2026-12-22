@@ -10,7 +10,7 @@ An address that unfolds into a paper map, panel by panel, down to the pin on you
 
 | File | Size | What it is |
 | --- | ---: | --- |
-| [`kodza-fold-out-map.html`](kodza-fold-out-map.html) | 1.6 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
+| [`kodza-fold-out-map.html`](kodza-fold-out-map.html) | 1.7 KB | The markup. Adapt the text and links, paste it where the component goes, as many times as you need. |
 | [`kodza-fold-out-map.css`](kodza-fold-out-map.css) | 27.1 KB | The styles. It only touches `kodza-` classes. The lines at the end with `:not(#_)` are the theme guard: they keep your site's CSS off the component. Keep them. |
 | [`kodza-fold-out-map.js`](kodza-fold-out-map.js) | 21.2 KB | The script. One copy per page runs every instance. |
 
