@@ -1,0 +1,351 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Just Pictures
+   The text of an article wipes away and its pictures gather into one wall; click one, and the
+   text rises back around it. Everything is tuned with the --kz-just-pictures-* variables. */
+.kodza-just-pictures {
+  --kz-just-pictures-fg: var(--kz-color-ink, #0a0a0a); /* the focus ring */
+  --kz-just-pictures-fill: var(--kz-color-accent, var(--kz-just-pictures-fg)); /* the button, and the label of a picture */
+  --kz-just-pictures-on-fg: var(--kz-color-paper, #ffffff);
+  --kz-just-pictures-on-fill: var(--kz-color-on-accent, var(--kz-just-pictures-on-fg)); /* their words */
+  --kz-just-pictures-gap: 16px; /* between two pictures of the wall */
+  --kz-just-pictures-top: 24px; /* above the wall: add the height of a sticky header */
+  --kz-just-pictures-bottom: 24px; /* under the button */
+  --kz-just-pictures-radius: calc(12px * var(--kz-radius-scale, 1)); /* corners of the pictures */
+
+  position: relative;
+  display: flow-root;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+  color: var(--kz-just-pictures-fg);
+}
+
+/* A picture that flies to its passage may pass over what comes before the article */
+.kodza-just-pictures.is-moving {
+  overflow: visible;
+  overflow-x: clip;
+}
+
+.kodza-just-pictures__article {
+  position: relative;
+}
+
+.kodza-just-pictures__article img {
+  border-radius: var(--kz-just-pictures-radius);
+}
+
+.kodza-just-pictures.is-moving .kodza-just-pictures__article {
+  pointer-events: none;
+  user-select: none;
+}
+
+.kodza-just-pictures__lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+.kodza-just-pictures__mask {
+  position: absolute;
+}
+
+.kodza-just-pictures__bar {
+  position: sticky;
+  bottom: var(--kz-just-pictures-bottom);
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  height: 52px;
+  margin: 24px 0;
+  pointer-events: none;
+}
+/* Without the script, or with a single picture, there is nothing to gather */
+.kodza-just-pictures:not(.is-ready) .kodza-just-pictures__bar,
+.kodza-just-pictures__bar[hidden] {
+  display: none;
+}
+
+.kodza-just-pictures__toggle {
+  display: grid;
+  grid-template-columns: max-content;
+  box-sizing: border-box;
+  height: 52px;
+  margin: 0;
+  padding: 0 24px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-just-pictures-fill);
+  color: var(--kz-just-pictures-on-fill);
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  text-transform: var(--kz-font-label-case, none);
+  line-height: 52px;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 0 0 1.5px var(--kz-just-pictures-on-fill);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-just-pictures__word {
+  display: flex;
+  grid-area: 1 / 1;
+  justify-self: start;
+  gap: 12px;
+}
+
+.kodza-just-pictures__word:last-child {
+  transform: translateY(100%);
+}
+
+.kodza-just-pictures.is-open .kodza-just-pictures__word:first-child {
+  transform: translateY(-100%);
+}
+
+.kodza-just-pictures.is-open .kodza-just-pictures__word:last-child {
+  transform: none;
+}
+
+/* Nothing eases before the script has measured the button */
+.kodza-just-pictures.is-ready .kodza-just-pictures__toggle {
+  transition: width calc(0.55s * var(--kz-motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.kodza-just-pictures.is-ready .kodza-just-pictures__word {
+  transition: transform calc(0.55s * var(--kz-motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.kodza-just-pictures__count {
+  font-family: var(--kz-font-label, var(--kz-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  opacity: 0.66;
+}
+
+.kodza-just-pictures__toggle:focus-visible,
+.kodza-just-pictures__spot:focus-visible {
+  outline: 2px solid var(--kz-just-pictures-fg);
+  outline-offset: 3px;
+}
+
+.kodza-just-pictures__spots {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kodza-just-pictures.is-wall .kodza-just-pictures__spots {
+  visibility: visible;
+}
+
+.kodza-just-pictures__spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--kz-just-pictures-radius);
+  background: none;
+  color: var(--kz-just-pictures-on-fill);
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  text-transform: var(--kz-font-label-case, none);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-just-pictures__read {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--kz-just-pictures-fill);
+  line-height: 44px;
+  white-space: nowrap;
+  transform: translateY(101%);
+  transition: transform calc(0.4s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-just-pictures__spot:focus-visible .kodza-just-pictures__read {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .kodza-just-pictures__spot:hover .kodza-just-pictures__read {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-just-pictures.is-ready .kodza-just-pictures__toggle,
+  .kodza-just-pictures.is-ready .kodza-just-pictures__word,
+  .kodza-just-pictures__read {
+    transition: none;
+  }
+}
+
+/* kodza-guard f9149cd5c4be — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-just-pictures__toggle):not(#_) {
+  outline: revert;
+  transition: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-just-pictures__spot):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-just-pictures__article:not(#_),
+.kodza-just-pictures__bar:not(#_),
+.kodza-just-pictures__word:not(#_),
+.kodza-just-pictures__count:not(#_),
+.kodza-just-pictures__spots:not(#_),
+.kodza-just-pictures__read:not(#_),
+.kodza-just-pictures__word span:where(:not([class*="kodza-"])):not(#_),
+.kodza-just-pictures__read span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-just-pictures__toggle:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-just-pictures__spot:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-just-pictures__spot:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-just-pictures__spot:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-just-pictures__article img:not(#_) {
+  border-radius: var(--kz-just-pictures-radius);
+}
+
+.kodza-just-pictures__toggle:not(#_) {
+  display: grid;
+  grid-template-columns: max-content;
+  box-sizing: border-box;
+  height: 52px;
+  margin: 0;
+  padding: 0 24px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-just-pictures-fill);
+  color: var(--kz-just-pictures-on-fill);
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  text-transform: var(--kz-font-label-case, none);
+  line-height: 52px;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 0 0 1.5px var(--kz-just-pictures-on-fill);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-just-pictures.is-ready .kodza-just-pictures__toggle:not(#_) {
+  transition: width calc(0.55s * var(--kz-motion-scale, 1)) cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.kodza-just-pictures__toggle:focus-visible:not(#_),
+.kodza-just-pictures__spot:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-just-pictures-fg);
+  outline-offset: 3px;
+}
+
+.kodza-just-pictures__spot:not(#_) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--kz-just-pictures-radius);
+  background: none;
+  color: var(--kz-just-pictures-on-fill);
+  font: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  text-transform: var(--kz-font-label-case, none);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-just-pictures.is-ready .kodza-just-pictures__toggle:not(#_) {
+    transition: none;
+  }
+}
