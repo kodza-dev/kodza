@@ -1,0 +1,556 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Room Setup
+   A room drawn to scale, and the ways to seat it: pick one, the same chairs and tables walk to
+   their new places and the seat count follows. The settings are the variables below; the size of
+   the room and the seats of each setup are in the HTML, the layouts in the script. */
+.kodza-room-setup {
+  --kz-room-setup-fg: var(--kz-color-ink, #0a0a0a); /* walls, tables, text */
+  --kz-room-setup-fill: var(--kz-color-accent, var(--kz-room-setup-fg)); /* the pill on the chosen setup */
+  --kz-room-setup-on-fill: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff)); /* its text */
+  --kz-room-setup-seat: var(--kz-color-page, #f2f2f0); /* the chairs, as the background behind them */
+  --kz-room-setup-muted: color-mix(in srgb, var(--kz-room-setup-fg) var(--kz-text-muted, 62%), transparent);
+  --kz-room-setup-track: color-mix(in srgb, var(--kz-room-setup-fg) 8%, transparent); /* under the setups */
+  --kz-room-setup-width: var(--kz-page-width, 1440px);
+  --kz-room-setup-gap: 72px; /* between the text and the plan */
+  --kz-room-setup-walk: 0.95s; /* a chair, from one place to the next */
+  --kz-room-setup-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--kz-room-setup-width);
+  margin-inline: auto;
+  color: var(--kz-room-setup-fg);
+  font-family: inherit;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+.kodza-room-setup__inner {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.42fr) minmax(0, 1fr);
+  gap: var(--kz-room-setup-gap);
+  align-items: center;
+}
+.kodza-room-setup__text {
+  min-width: 0;
+}
+.kodza-room-setup__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(38px, 4.1cqi, 56px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+  text-wrap: balance;
+}
+.kodza-room-setup__options {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
+  width: 312px;
+  max-width: 100%;
+  height: 44px;
+  margin: 32px 0 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-room-setup-track);
+}
+.kodza-room-setup__option,
+.kodza-room-setup__pill {
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+}
+.kodza-room-setup__option {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: none;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kodza-room-setup__option:focus-visible {
+  outline: 2px solid var(--kz-room-setup-fg);
+  outline-offset: 4px;
+}
+/* The same labels in reverse, cut to the shape of the chosen one */
+.kodza-room-setup__pill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: inherit;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--kz-room-setup-fill);
+  color: var(--kz-room-setup-on-fill);
+  pointer-events: none;
+  clip-path: inset(0 calc((var(--count, 3) - 1 - var(--at, 0)) * 100% / var(--count, 3)) 0 calc(var(--at, 0) * 100% / var(--count, 3)) round var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1))));
+}
+.kodza-room-setup__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.kodza-room-setup__seats {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 44px 0 0;
+  padding: 0;
+  --kz-room-setup-number: calc(clamp(128px, 15.9cqi, 216px) * var(--kz-font-display-scale, 1));
+}
+.kodza-room-setup__number {
+  display: flex;
+  height: 1em;
+  margin: -0.1em 0 -0.12em -0.05em;
+  overflow: hidden;
+  font-family: var(--kz-font-display, inherit);
+  font-size: var(--kz-room-setup-number);
+  font-weight: var(--kz-font-display-weight, 500);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  -webkit-mask-image: linear-gradient(transparent 4%, #000 13%, #000 87%, transparent 94%);
+  mask-image: linear-gradient(transparent 4%, #000 13%, #000 87%, transparent 94%);
+  transform: translateX(calc(var(--short, 0) * -1em)); /* a digit less: the count stays on the left */
+}
+/* One reel of digits per column: a blank, then 0 to 9 */
+.kodza-room-setup__reel {
+  display: block;
+  padding-right: 0.06em;
+  white-space: pre;
+}
+.kodza-room-setup__unit {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  transform: translateX(calc(var(--short, 0) * -1 * var(--kz-room-setup-number)));
+}
+.kodza-room-setup__notes {
+  display: grid;
+  max-width: 320px;
+  margin: 26px 0 0;
+  overflow: hidden;
+}
+.kodza-room-setup__note {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0;
+  color: var(--kz-room-setup-muted);
+  font-size: 17px;
+  line-height: 1.4;
+  text-wrap: balance;
+  visibility: hidden;
+  transform: translateY(110%);
+}
+.kodza-room-setup__note:has(~ .is-on) {
+  transform: translateY(-110%);
+}
+.kodza-room-setup__note.is-on {
+  visibility: visible;
+  transform: none;
+}
+.kodza-room-setup__plan {
+  min-width: 0;
+}
+.kodza-room-setup__drawing {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  overflow: visible;
+}
+/* The strokes of the plan are in metres, like the room */
+.kodza-room-setup__wall,
+.kodza-room-setup__line,
+.kodza-room-setup__dash,
+.kodza-room-setup__screen {
+  fill: none;
+  stroke: var(--kz-room-setup-fg);
+}
+.kodza-room-setup__wall {
+  stroke-width: 0.14;
+}
+.kodza-room-setup__line,
+.kodza-room-setup__dash {
+  stroke-width: 0.025;
+}
+.kodza-room-setup__dash {
+  stroke-dasharray: 0.09 0.09;
+  opacity: 0.6;
+}
+.kodza-room-setup__screen {
+  stroke-width: 0.07;
+}
+.kodza-room-setup__label {
+  fill: var(--kz-room-setup-muted);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: 0.21px; /* metres, like the rest of the plan */
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  text-transform: var(--kz-font-label-case, none);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.kodza-room-setup__top {
+  fill: var(--kz-room-setup-fg);
+}
+.kodza-room-setup__seat {
+  fill: var(--kz-room-setup-seat);
+  stroke: var(--kz-room-setup-fg);
+  stroke-width: 0.03;
+}
+.kodza-room-setup__back {
+  fill: none;
+  stroke: var(--kz-room-setup-fg);
+  stroke-width: 0.085;
+  stroke-linecap: round;
+}
+
+/* Motion starts once the script is ready, so nothing walks on load */
+.kodza-room-setup.is-ready .kodza-room-setup__table,
+.kodza-room-setup.is-ready .kodza-room-setup__chair {
+  transition: transform calc(var(--kz-room-setup-walk) * var(--kz-motion-scale, 1)) var(--kz-room-setup-ease) calc(var(--delay, 0ms) * var(--kz-motion-scale, 1));
+}
+.kodza-room-setup.is-ready .kodza-room-setup__pill {
+  transition: clip-path calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-room-setup-ease);
+}
+.kodza-room-setup.is-ready .kodza-room-setup__number,
+.kodza-room-setup.is-ready .kodza-room-setup__unit,
+.kodza-room-setup.is-ready .kodza-room-setup__reel {
+  transition: transform calc(0.9s * var(--kz-motion-scale, 1)) var(--kz-room-setup-ease);
+}
+.kodza-room-setup.is-ready .kodza-room-setup__reel:last-child {
+  transition-delay: calc(0.06s * var(--kz-motion-scale, 1));
+}
+.kodza-room-setup.is-ready .kodza-room-setup__note {
+  transition:
+    transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-room-setup-ease),
+    visibility 0s calc(0.5s * var(--kz-motion-scale, 1));
+}
+.kodza-room-setup.is-ready .kodza-room-setup__note.is-on {
+  transition-delay: 0s;
+}
+
+/* On a narrow page the text goes above the plan */
+@container (max-width: 820px) {
+  .kodza-room-setup__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .kodza-room-setup__options {
+    width: 100%;
+  }
+  .kodza-room-setup__seats {
+    margin-top: 32px;
+  }
+  .kodza-room-setup__label {
+    font-size: 0.27px;
+  }
+}
+/* On a phone the plan stands up (the script reads --turned) */
+@container (max-width: 540px) {
+  .kodza-room-setup__plan {
+    --turned: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-room-setup.is-ready .kodza-room-setup__table,
+  .kodza-room-setup.is-ready .kodza-room-setup__chair,
+  .kodza-room-setup.is-ready .kodza-room-setup__pill,
+  .kodza-room-setup.is-ready .kodza-room-setup__number,
+  .kodza-room-setup.is-ready .kodza-room-setup__unit,
+  .kodza-room-setup.is-ready .kodza-room-setup__reel,
+  .kodza-room-setup.is-ready .kodza-room-setup__note {
+    transition: none;
+  }
+}
+
+/* kodza-guard b4ca5a8e1838 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-room-setup__option):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-room-setup__note):not(#_) {
+  transition: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-room-setup__inner:not(#_),
+.kodza-room-setup__text:not(#_),
+.kodza-room-setup__options:not(#_),
+.kodza-room-setup__pill:not(#_),
+.kodza-room-setup__pill-label:not(#_),
+.kodza-room-setup__status:not(#_),
+.kodza-room-setup__number:not(#_),
+.kodza-room-setup__reel:not(#_),
+.kodza-room-setup__unit:not(#_),
+.kodza-room-setup__notes:not(#_),
+.kodza-room-setup__plan:not(#_),
+.kodza-room-setup__room:not(#_),
+.kodza-room-setup__wall:not(#_),
+.kodza-room-setup__line:not(#_),
+.kodza-room-setup__dash:not(#_),
+.kodza-room-setup__screen:not(#_),
+.kodza-room-setup__label:not(#_),
+.kodza-room-setup__table:not(#_),
+.kodza-room-setup__top:not(#_),
+.kodza-room-setup__chair:not(#_),
+.kodza-room-setup__seat:not(#_),
+.kodza-room-setup__back:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-room-setup__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-room-setup__option:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-room-setup__seats:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-room-setup__note:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-room-setup__drawing:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-room-setup__title:not(#_):where(:not([hidden])),
+.kodza-room-setup__option:not(#_):where(:not([hidden])),
+.kodza-room-setup__note:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-room-setup__title:not(#_):where([hidden]),
+.kodza-room-setup__option:not(#_):where([hidden]),
+.kodza-room-setup__note:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-room-setup:not(#_) {
+  width: min(100%, var(--kz-room-setup-width));
+}
+
+.kodza-room-setup__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(38px, 4.1cqi, 56px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-room-setup__option:not(#_) {
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+}
+
+.kodza-room-setup__option:not(#_) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: none;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-room-setup__option:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-room-setup-fg);
+  outline-offset: 4px;
+}
+
+.kodza-room-setup__seats:not(#_) {
+  display: flex;
+  margin: 44px 0 0;
+  padding: 0;
+}
+
+.kodza-room-setup__note:not(#_) {
+  margin: 0;
+  padding: 0;
+  color: var(--kz-room-setup-muted);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.kodza-room-setup__drawing:not(#_) {
+  display: block;
+  max-width: none;
+}
+
+.kodza-room-setup.is-ready .kodza-room-setup__note:not(#_) {
+  transition: transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-room-setup-ease),
+    visibility 0s calc(0.5s * var(--kz-motion-scale, 1));
+}
+
+.kodza-room-setup.is-ready .kodza-room-setup__note.is-on:not(#_) {
+  transition-delay: 0s;
+}
+
+@container (max-width: 820px) {
+  .kodza-room-setup__seats:not(#_) {
+    margin-top: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-room-setup.is-ready .kodza-room-setup__note:not(#_) {
+    transition: none;
+  }
+}

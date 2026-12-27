@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 375. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 378. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-375 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+378 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -286,7 +286,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Media</b> · 14</summary>
+<summary><b>Media</b> · 15</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -301,6 +301,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Lightbox](components/lightbox/) | Wrap an article and every picture in it opens large: it grows from its own place to the screen, arrows or a swipe go to the next, and it returns to its place on Escape. | [Demo](https://kodza.dev/components/lightbox/) |
 | [Lite Embed](components/lite-embed/) | A YouTube or Vimeo facade: a poster and a Play pill, nothing loaded from YouTube before the click. The player loads behind the poster, which lifts away once it's there. Without the script, a link to the video. | [Demo](https://kodza.dev/components/lite-embed/) |
 | [Masonry Grid](components/masonry-grid/) | Images of every height in columns that keep the reading order. Each one glides to its new place when the column count changes, and Load more brings the next ones in, one after another. | [Demo](https://kodza.dev/components/masonry-grid/) |
+| [Room Setup](components/room-setup/) | A room plan drawn to scale with several seating layouts. Choosing one moves the same chairs and tables to their new places and the seat count follows. | [Demo](https://kodza.dev/components/room-setup/) |
 | [Video Player](components/video-player/) | A native video with its own controls: the Play pill stretches into a bar with chapters on the track, captions, sound and full screen. It steps aside while the video plays. | [Demo](https://kodza.dev/components/video-player/) |
 | [View Switch](components/view-switch/) | A project list that switches between a grid and a list with a segmented control. Every picture, name and year glides to its new place, one after the other. Real radio buttons underneath. | [Demo](https://kodza.dev/components/view-switch/) |
 | [Zoom Lens](components/zoom-lens/) | A closer look under the pointer: a round lens follows with a little lag and shows the detail from a sharper file, or the picture itself zooms towards the pointer. | [Demo](https://kodza.dev/components/zoom-lens/) |
@@ -506,7 +507,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Content sections</b> · 8</summary>
+<summary><b>Content sections</b> · 9</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -518,6 +519,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Section Intro](components/section-intro/) | The head of a section on its own: a mono label, a tight title and a short intro, set beside the title on its first line, under it or centred. It plays its entrance once, as it comes into view. | [Demo](https://kodza.dev/components/section-intro/) |
 | [Statement](components/statement/) | One big sentence of two to four lines, with a mono label in the indent of its first line. Its lines rise from their masks as it comes into view. A modifier makes it a quote with the name and role. | [Demo](https://kodza.dev/components/statement/) |
 | [Text Section](components/text-section/) | A section of running text: the title stays in view on the left while the text, kept to 64 characters a line, scrolls past. It takes paragraphs, lists and quotes as they are. A modifier sets it on two columns. | [Demo](https://kodza.dev/components/text-section/) |
+| [Your Part](components/your-part/) | The steps of a project in a list, with a button that shows the client's share. A dark panel takes the right half and the client's steps cross over to it, with the time each one takes. A second click puts them back. | [Demo](https://kodza.dev/components/your-part/) |
 
 </details>
 
@@ -685,7 +687,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>E-commerce</b> · 13</summary>
+<summary><b>E-commerce</b> · 14</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -693,6 +695,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Cart Drawer](components/cart-drawer/) | Side cart for a shop: an added product flies into the bag, the drawer opens and the line slides in. Quantities change in place, Undo after a removal, prices roll, free shipping fills up. | [Demo](https://kodza.dev/components/cart-drawer/) |
 | [Filter Chips](components/filter-chips/) | Filter chips over a list you already have: real checkboxes in a GET form the shop already reads, chips that fill with ink, tags that lift into the head and counts that roll. | [Demo](https://kodza.dev/components/filter-chips/) |
 | [Free Shipping Bar](components/free-shipping-bar/) | A free shipping progress bar that listens to the cart: the amount left rolls digit by digit, a small van rides the line, and the sentence rolls into a thank-you once the threshold is met. | [Demo](https://kodza.dev/components/free-shipping-bar/) |
+| [In the Box](components/in-the-box/) | A closed product box that opens on a button. Everything inside comes out and lies flat around it, to scale, with its name. A second click packs it all back. | [Demo](https://kodza.dev/components/in-the-box/) |
 | [Product Card](components/product-card/) | A shop grid card: the second photo rises on hover (a swipe on phones), colour swatches swap the photos in place, and Add rolls into the sizes and sends the form to the cart. | [Demo](https://kodza.dev/components/product-card/) |
 | [Product Gallery](components/product-gallery/) | The photos of a product page: each slides in from the side you head to and zooms towards the mouse, a click opens it full screen, and a colour chosen on the page switches the photos. | [Demo](https://kodza.dev/components/product-gallery/) |
 | [Product Grid](components/product-grid/) | A shop collection grid with category pills, colour dots and a sort: cards that go step back, the rest glide to their place, the count rolls and the address keeps the filters. | [Demo](https://kodza.dev/components/product-grid/) |
