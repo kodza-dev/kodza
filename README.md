@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 378. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 381. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-378 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+381 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -124,7 +124,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Forms</b> · 32</summary>
+<summary><b>Forms</b> · 33</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -151,6 +151,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Select](components/custom-select/) | A real select, dressed up: the list unrolls from the field, a highlight slides between options and the value rolls to your choice. A pill for toolbars too. | [Demo](https://kodza.dev/components/custom-select/) |
 | [Sign-in Card](components/sign-in-card/) | One card for signing in, creating an account or getting a link by email: the pill slides, rows fold away, words roll, and the card answers in place without moving the page. | [Demo](https://kodza.dev/components/sign-in-card/) |
 | [Signature Pad](components/signature-pad/) | A box to sign with a finger, a mouse or a stylus: the ink thins as the pen speeds up, Undo backs the last stroke out along its path, and a typed name signs too. The form gets a trimmed PNG. | [Demo](https://kodza.dev/components/signature-pad/) |
+| [Sortable List](components/sortable-list/) | A list visitors put in order by dragging its lines, with a mouse, a finger or the arrow keys. The others make room, the ranks roll, and the order goes with the form. | [Demo](https://kodza.dev/components/sortable-list/) |
 | [Star Rating](components/rating-component/) | Real radio buttons drawn as stars: they light up one after the other under the pointer, the word rolls from Meh to Shipped it, and a static score fills in view. | [Demo](https://kodza.dev/components/rating-component/) |
 | [Subscribe Field](components/subscribe-field/) | An email field and its button in one pill: the address is checked in place, the button rolls to a turning ring, then the thanks rises where the pill was. Posts to the form action or to your code. | [Demo](https://kodza.dev/components/subscribe-field/) |
 | [Switch](components/switch-toggle/) | A real checkbox redrawn as a switch: the ink fills the track behind the thumb, the thumb stretches while pressed and springs into place. Labels, toolbars too. | [Demo](https://kodza.dev/components/switch-toggle/) |
@@ -225,7 +226,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Data display</b> · 33</summary>
+<summary><b>Data display</b> · 34</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -260,6 +261,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Status List](components/status-list/) | A status page in one list: each service with its state and its last days as bars that rise in turn; point at a day and its date and state roll in under them. | [Demo](https://kodza.dev/components/status-list/) |
 | [Store Locator](components/store-locator/) | A list of places with the map of the one you pick: open or closed right now from each place's hours, filters by service, and Near me sorting by distance. | [Demo](https://kodza.dev/components/store-locator/) |
 | [Table](components/table/) | A data table that sorts when you click a column: rows glide to their new place, the sorted column gets a soft band, the header stays on top and the edges fade while it scrolls. | [Demo](https://kodza.dev/components/table/) |
+| [Table Filter](components/table-filter/) | Filters a table you already have. Each column title opens the list of its values with their count, the other rows slide away, and the total adds up again. | [Demo](https://kodza.dev/components/table-filter/) |
 | [Timeline](components/timeline-component/) | Dated steps along a rail that fills as you scroll: each dot fills when the ink reaches it, each step rises into place the first time it is seen, the last one reached stays marked. | [Demo](https://kodza.dev/components/timeline-component/) |
 | [Unit Chart](components/unit-chart/) | A unit chart drawn from a real table: one square per unit, and when the year changes only the squares that change hands travel, one by one, to their new block. The table is one click away. | [Demo](https://kodza.dev/components/unit-chart/) |
 
@@ -507,10 +509,11 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Content sections</b> · 9</summary>
+<summary><b>Content sections</b> · 10</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
+| [Checklist](components/checklist/) | A list to tick off. A ticked line is struck out and slides down with the ones done, the title counts what is left, and the page remembers it for the next visit. | [Demo](https://kodza.dev/components/checklist/) |
 | [Key Points](components/key-points/) | Three to six facts on 1 px hairlines that draw across as each row comes into view: a term and its sentence in rows, or columns. A big figure can lead each point, its digits rolling into place. | [Demo](https://kodza.dev/components/key-points/) |
 | [Media Collage](components/media-collage/) | A text beside three pictures of different shapes set off from each other, the wide one running out to the screen edge. The text stays in view, and each picture is uncovered from its top edge in turn. | [Demo](https://kodza.dev/components/media-collage/) |
 | [Media Text](components/media-text/) | A content section with a picture on one side and the words on the other. Rows alternate sides on their own, a picture beside a long text stays put as you scroll, and each row enters as it comes into view. | [Demo](https://kodza.dev/components/media-text/) |

@@ -1,0 +1,806 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+.kodza-checklist {
+  --kz-checklist-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-checklist-muted: color-mix(in srgb, var(--kz-checklist-fg) var(--kz-text-muted, 62%), transparent);
+  --kz-checklist-bg: var(--kz-color-page, #f2f2f0); /* solid: a line passes over the others on its way down */
+  --kz-checklist-line: color-mix(in srgb, var(--kz-checklist-fg) 14%, var(--kz-checklist-bg));
+  --kz-checklist-accent: var(--kz-color-accent, var(--kz-checklist-fg)); /* a ticked box, the button */
+  --kz-checklist-on-accent: var(--kz-color-on-accent, var(--kz-checklist-bg));
+  --kz-checklist-width: min(1160px, var(--kz-page-width, 1440px));
+  --kz-checklist-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px)); /* 0px inside a column that has its own margins */
+  --kz-checklist-space: 88px; /* above and below */
+  --kz-checklist-row: 64px;
+  --kz-checklist-size: 19px; /* the text of a line */
+  --kz-checklist-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  position: relative;
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--kz-checklist-space) max(var(--kz-checklist-gutter), calc((100% - var(--kz-checklist-width)) / 2));
+  background: var(--kz-checklist-bg);
+  color: var(--kz-checklist-fg);
+  font-family: inherit;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.kodza-checklist__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 72px;
+}
+
+.kodza-checklist__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.kodza-checklist__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(56px, 9cqi, 104px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.12;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-checklist__roll {
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: top;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.kodza-checklist__word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+/* The tight tracking also pulls in the end of the line: room for the last letter, not cut by the mask */
+.kodza-checklist__title .kodza-checklist__word {
+  padding-inline-end: 0.08em;
+}
+
+.kodza-checklist__intro {
+  max-width: 320px;
+  margin: 16px 0 0;
+  color: var(--kz-checklist-muted);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.kodza-checklist__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: auto;
+  padding-top: 40px;
+}
+
+.kodza-checklist__copy,
+.kodza-checklist__link {
+  margin: 0;
+  border: 0;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-checklist__copy {
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 26px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-checklist-accent);
+  color: var(--kz-checklist-on-accent);
+  line-height: 1.4;
+  transition: background-color calc(0.35s * var(--kz-motion-scale, 1)), color calc(0.35s * var(--kz-motion-scale, 1));
+}
+
+.kodza-checklist__copy[aria-disabled="true"] {
+  background: color-mix(in srgb, var(--kz-checklist-fg) 10%, var(--kz-checklist-bg));
+  color: var(--kz-checklist-fg);
+  cursor: default;
+}
+
+/* The longest of its words, unseen: the button keeps its width when the word rolls */
+.kodza-checklist__copy .kodza-checklist__roll {
+  justify-items: center;
+}
+
+.kodza-checklist__copy .kodza-checklist__roll::before {
+  content: attr(data-room);
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.kodza-checklist__link {
+  padding: 6px 0;
+  background: none;
+  color: inherit;
+  line-height: var(--kz-font-label-leading, 1.4);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color calc(0.35s * var(--kz-motion-scale, 1));
+}
+
+.kodza-checklist__link[aria-disabled="true"] {
+  color: var(--kz-checklist-muted);
+  text-decoration-color: transparent;
+  cursor: default;
+}
+
+.kodza-checklist__copy:focus-visible,
+.kodza-checklist__link:focus-visible {
+  outline: 2px solid var(--kz-checklist-fg);
+  outline-offset: 3px;
+}
+
+.kodza-checklist__link:focus-visible {
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-checklist__list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-checklist__item,
+.kodza-checklist__cut {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--kz-checklist-line);
+  background: var(--kz-checklist-bg);
+  list-style: none;
+}
+
+.kodza-checklist__list > :last-child {
+  border-bottom: 1px solid var(--kz-checklist-line);
+}
+
+.kodza-checklist__item.is-going {
+  z-index: 1;
+}
+
+.kodza-checklist__row {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: var(--kz-checklist-row);
+  margin: 0;
+  padding: 12px 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kodza-checklist__input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kodza-checklist__box {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: calc(7px * var(--kz-radius-scale, 1));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--kz-checklist-fg) 46%, transparent);
+  pointer-events: none;
+}
+
+/* The tick, uncovered from left to right the way a pen draws it */
+.kodza-checklist__box::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  background: var(--kz-checklist-on-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 7.4 5.7 10.4 11.5 3.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 7.4 5.7 10.4 11.5 3.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
+}
+
+.kodza-checklist__text {
+  position: relative;
+  display: block;
+  min-width: 0;
+  font-size: var(--kz-checklist-size);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+  pointer-events: none;
+}
+
+/* The stroke, drawn from the first word to the last, across the lines when the text wraps */
+.kodza-checklist__name {
+  background: linear-gradient(currentColor, currentColor) 100% 56% / 0 1.5px no-repeat;
+}
+
+.kodza-checklist__input:checked ~ .kodza-checklist__box {
+  background: var(--kz-checklist-accent);
+  box-shadow: inset 0 0 0 1.5px var(--kz-checklist-accent);
+}
+
+.kodza-checklist__input:checked ~ .kodza-checklist__box::before {
+  clip-path: inset(0);
+}
+
+.kodza-checklist__input:checked ~ .kodza-checklist__text {
+  color: var(--kz-checklist-muted);
+}
+
+.kodza-checklist__input:checked ~ .kodza-checklist__text .kodza-checklist__name {
+  background-position: 0 56%;
+  background-size: 100% 1.5px;
+}
+
+.kodza-checklist__input:focus-visible ~ .kodza-checklist__box {
+  outline: 2px solid var(--kz-checklist-fg);
+  outline-offset: 3px;
+}
+
+.kodza-checklist.is-ready .kodza-checklist__box {
+  transition: background-color calc(0.18s * var(--kz-motion-scale, 1)), box-shadow calc(0.18s * var(--kz-motion-scale, 1));
+}
+
+.kodza-checklist.is-ready .kodza-checklist__box::before {
+  transition: clip-path calc(0.24s * var(--kz-motion-scale, 1)) var(--kz-checklist-ease);
+}
+
+.kodza-checklist.is-ready .kodza-checklist__input:checked ~ .kodza-checklist__box::before {
+  transition-delay: calc(0.08s * var(--kz-motion-scale, 1));
+}
+
+.kodza-checklist.is-ready .kodza-checklist__text {
+  transition: color calc(0.35s * var(--kz-motion-scale, 1));
+}
+
+.kodza-checklist.is-ready .kodza-checklist__name {
+  transition: background-size calc(0.36s * var(--kz-motion-scale, 1)) var(--kz-checklist-ease);
+}
+
+.kodza-checklist.is-ready .kodza-checklist__input:checked ~ .kodza-checklist__text .kodza-checklist__name {
+  transition-delay: calc(0.1s * var(--kz-motion-scale, 1));
+}
+
+.kodza-checklist__cut {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 72px;
+  padding: 0 0 14px;
+  color: var(--kz-checklist-muted);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-checklist__cut .kodza-checklist__roll {
+  justify-items: end;
+}
+
+.kodza-checklist__live,
+.kodza-checklist__sheet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .kodza-checklist__row:hover .kodza-checklist__input:not(:checked) ~ .kodza-checklist__box {
+    box-shadow: inset 0 0 0 1.5px var(--kz-checklist-fg);
+  }
+}
+
+@container (max-width: 819px) {
+  .kodza-checklist__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .kodza-checklist__acts {
+    margin-top: 0;
+    padding-top: 28px;
+  }
+}
+
+@media (max-width: 899px) {
+  .kodza-checklist {
+    --kz-checklist-space: 56px;
+    --kz-checklist-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-checklist .kodza-checklist__box,
+  .kodza-checklist .kodza-checklist__box::before,
+  .kodza-checklist .kodza-checklist__text,
+  .kodza-checklist .kodza-checklist__name,
+  .kodza-checklist__copy,
+  .kodza-checklist__link {
+    transition: none !important;
+  }
+}
+
+/* kodza-guard 62b8033d3002 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-checklist__copy):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-checklist__link):not(#_) {
+  border-radius: revert;
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-checklist__item):not(#_) {
+  border-bottom-width: revert;
+  border-bottom-style: revert;
+  border-bottom-color: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-checklist__body:not(#_),
+.kodza-checklist__side:not(#_),
+.kodza-checklist__roll:not(#_),
+.kodza-checklist__word:not(#_),
+.kodza-checklist__acts:not(#_),
+.kodza-checklist__box:not(#_),
+.kodza-checklist__text:not(#_),
+.kodza-checklist__name:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-checklist__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-checklist__intro:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-checklist__copy:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-checklist__link:not(#_) {
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-checklist__list:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-checklist__item:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-checklist__row:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-checklist__input:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-checklist__cut:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  float: revert;
+  border-right-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-left-color: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-checklist__live:not(#_) {
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-checklist__title:not(#_):where(:not([hidden])),
+.kodza-checklist__intro:not(#_):where(:not([hidden])),
+.kodza-checklist__copy:not(#_):where(:not([hidden])),
+.kodza-checklist__link:not(#_):where(:not([hidden])),
+.kodza-checklist__list:not(#_):where(:not([hidden])),
+.kodza-checklist__item:not(#_):where(:not([hidden])),
+.kodza-checklist__input:not(#_):where(:not([hidden])),
+.kodza-checklist__live:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-checklist__title:not(#_):where([hidden]),
+.kodza-checklist__intro:not(#_):where([hidden]),
+.kodza-checklist__copy:not(#_):where([hidden]),
+.kodza-checklist__link:not(#_):where([hidden]),
+.kodza-checklist__list:not(#_):where([hidden]),
+.kodza-checklist__item:not(#_):where([hidden]),
+.kodza-checklist__input:not(#_):where([hidden]),
+.kodza-checklist__live:not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-checklist__roll:not(#_)::before,
+.kodza-checklist__box:not(#_)::before {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-checklist__title:not(#_) {
+  margin: 0;
+}
+
+.kodza-checklist__intro:not(#_) {
+  margin: 16px 0 0;
+}
+
+.kodza-checklist__copy:not(#_),
+.kodza-checklist__link:not(#_) {
+  margin: 0;
+  border: 0;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-checklist__copy:not(#_) {
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 26px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-checklist-accent);
+  color: var(--kz-checklist-on-accent);
+  line-height: 1.4;
+  transition: background-color calc(0.35s * var(--kz-motion-scale, 1)), color calc(0.35s * var(--kz-motion-scale, 1));
+}
+
+.kodza-checklist__copy[aria-disabled="true"]:not(#_) {
+  background: color-mix(in srgb, var(--kz-checklist-fg) 10%, var(--kz-checklist-bg));
+  color: var(--kz-checklist-fg);
+  cursor: default;
+}
+
+.kodza-checklist__link:not(#_) {
+  padding: 6px 0;
+  background: none;
+  color: inherit;
+  line-height: var(--kz-font-label-leading, 1.4);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color calc(0.35s * var(--kz-motion-scale, 1));
+}
+
+.kodza-checklist__link[aria-disabled="true"]:not(#_) {
+  color: var(--kz-checklist-muted);
+  text-decoration-color: transparent;
+  cursor: default;
+}
+
+.kodza-checklist__copy:focus-visible:not(#_),
+.kodza-checklist__link:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-checklist-fg);
+  outline-offset: 3px;
+}
+
+.kodza-checklist__link:focus-visible:not(#_) {
+  border-radius: calc(4px * var(--kz-radius-scale, 1));
+}
+
+.kodza-checklist__list:not(#_) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kodza-checklist__item:not(#_),
+.kodza-checklist__cut:not(#_) {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--kz-checklist-line);
+  background: var(--kz-checklist-bg);
+  list-style: none;
+}
+
+.kodza-checklist__list > :last-child:not(#_) {
+  border-bottom: 1px solid var(--kz-checklist-line);
+}
+
+.kodza-checklist__input:not(#_) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kodza-checklist__cut:not(#_) {
+  padding: 0 0 14px;
+}
+
+.kodza-checklist__live:not(#_) {
+  margin: 0;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-checklist__copy:not(#_),
+  .kodza-checklist__link:not(#_) {
+    transition: none !important;
+  }
+}

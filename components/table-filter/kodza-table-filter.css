@@ -1,0 +1,1075 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+.kodza-table-filter {
+  --kz-table-filter-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-table-filter-muted: color-mix(in srgb, var(--kz-table-filter-fg) var(--kz-text-muted, 62%), transparent);
+  --kz-table-filter-card: var(--kz-color-paper, #ffffff);
+  --kz-table-filter-line: color-mix(in srgb, var(--kz-table-filter-fg) 12%, var(--kz-table-filter-card));
+  --kz-table-filter-tint: color-mix(in srgb, var(--kz-table-filter-fg) 8%, transparent); /* a title under the pointer, a value under it */
+  --kz-table-filter-accent: var(--kz-color-accent, var(--kz-table-filter-fg)); /* a filtered column, the late pill */
+  --kz-table-filter-on-accent: var(--kz-color-on-accent, var(--kz-table-filter-card));
+  --kz-table-filter-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.3); /* under the menu */
+  --kz-table-filter-width: min(1080px, var(--kz-page-width, 1440px));
+  --kz-table-filter-gutter: var(--kz-page-gutter, clamp(16px, 4vw, 40px)); /* 0px inside a column that has its own margins */
+  --kz-table-filter-space: 88px; /* above and below */
+  --kz-table-filter-table: 680px; /* narrower than this, the table scrolls sideways */
+  --kz-table-filter-row: 52px;
+  --kz-table-filter-fade-l: 0px; /* the faded edges, set by the script */
+  --kz-table-filter-fade-r: 0px;
+  --kz-table-filter-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--kz-table-filter-space) var(--kz-table-filter-gutter);
+  color: var(--kz-table-filter-fg);
+  font-family: inherit;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.kodza-table-filter.is-open {
+  z-index: 10;
+}
+
+.kodza-table-filter__head {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px 40px;
+  align-items: end;
+  max-width: var(--kz-table-filter-width);
+  margin: 0 auto 48px;
+}
+
+.kodza-table-filter__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(38px, 6.6cqi, 71.28px) * var(--kz-font-display-scale, 1)); /* 71.28px is 6.6% of the default width */
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+  text-wrap: balance;
+}
+
+.kodza-table-filter__intro {
+  max-width: 340px;
+  margin: 0;
+  justify-self: end;
+  color: var(--kz-table-filter-muted);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.kodza-table-filter__card {
+  position: relative;
+  max-width: var(--kz-table-filter-width);
+  margin: 0 auto;
+  border-radius: calc(16px * var(--kz-radius-scale, 1));
+  background: var(--kz-table-filter-card);
+}
+
+.kodza-table-filter:not(.is-ready) .kodza-table-filter__card {
+  padding-bottom: 65px;
+}
+
+.kodza-table-filter__card::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: 1px solid var(--kz-table-filter-line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.kodza-table-filter__scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: calc(16px * var(--kz-radius-scale, 1)) calc(16px * var(--kz-radius-scale, 1)) 0 0;
+  -webkit-mask: linear-gradient(to right, transparent, #000 var(--kz-table-filter-fade-l), #000 calc(100% - var(--kz-table-filter-fade-r)), transparent);
+  mask: linear-gradient(to right, transparent, #000 var(--kz-table-filter-fade-l), #000 calc(100% - var(--kz-table-filter-fade-r)), transparent);
+}
+
+.kodza-table-filter__clip {
+  isolation: isolate;
+  min-width: var(--kz-table-filter-table);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.kodza-table-filter table {
+  width: 100%;
+  min-width: var(--kz-table-filter-table);
+  margin: 0;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.kodza-table-filter thead tr {
+  position: relative;
+  z-index: 1000;
+}
+
+.kodza-table-filter tbody tr,
+.kodza-table-filter tfoot tr {
+  position: relative;
+  z-index: 2;
+}
+
+.kodza-table-filter tr[hidden] {
+  display: none;
+}
+
+.kodza-table-filter th,
+.kodza-table-filter td {
+  box-sizing: border-box;
+  height: var(--kz-table-filter-row);
+  padding: 14px 20px;
+  border: 0;
+  border-top: 1px solid var(--kz-table-filter-line);
+  background: var(--kz-table-filter-card);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.kodza-table-filter thead th {
+  height: 60px;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top: 0;
+  color: var(--kz-table-filter-muted);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+}
+
+.kodza-table-filter th:first-child,
+.kodza-table-filter td:first-child {
+  padding-left: 28px;
+}
+
+.kodza-table-filter th:last-child,
+.kodza-table-filter td:last-child {
+  padding-right: 28px;
+}
+
+.kodza-table-filter tbody td:first-child,
+.kodza-table-filter tbody th {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.kodza-table-filter .kodza-table-filter__amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-table-filter .kodza-table-filter__soft {
+  color: var(--kz-table-filter-muted);
+}
+
+.kodza-table-filter__state {
+  position: relative;
+  display: inline-block;
+  padding-left: 19px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.5);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+}
+
+.kodza-table-filter__state::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4.5px);
+  left: 0;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.kodza-table-filter__state--done::before {
+  background: currentColor;
+}
+
+.kodza-table-filter__state--draft::before {
+  border-style: dotted;
+}
+
+.kodza-table-filter__state--late {
+  margin: -3px 0 -3px -12px;
+  padding: 0 12px 0 31px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-table-filter-accent);
+  color: var(--kz-table-filter-on-accent);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 28px;
+}
+
+.kodza-table-filter__state--late::before {
+  top: calc(50% - 1px);
+  left: 12px;
+  height: 2px;
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+}
+
+.kodza-table-filter__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: calc(100% + 24px);
+  height: 34px;
+  margin: 0 0 0 -12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: transparent;
+  color: var(--kz-table-filter-fg);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background-color calc(0.25s * var(--kz-motion-scale, 1)), color calc(0.25s * var(--kz-motion-scale, 1));
+}
+
+.kodza-table-filter__amount .kodza-table-filter__open {
+  margin: 0 -12px 0 0;
+}
+
+.kodza-table-filter__open:hover,
+.kodza-table-filter__open[aria-expanded="true"] {
+  background: var(--kz-table-filter-tint);
+}
+
+.kodza-table-filter__open.is-on {
+  background: var(--kz-table-filter-accent);
+  color: var(--kz-table-filter-on-accent);
+}
+
+.kodza-table-filter__open:focus-visible,
+.kodza-table-filter__reset:focus-visible {
+  outline: 2px solid var(--kz-table-filter-fg);
+  outline-offset: 2px;
+}
+
+.kodza-table-filter__open svg {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: transform calc(0.3s * var(--kz-motion-scale, 1)) var(--kz-table-filter-ease);
+}
+
+.kodza-table-filter__open[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.kodza-table-filter__roll {
+  display: inline-grid;
+  grid-template-columns: minmax(0, max-content);
+  min-width: 0;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.kodza-table-filter__text {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kodza-table-filter__roll.is-rolling .kodza-table-filter__text {
+  overflow: visible;
+}
+
+.kodza-table-filter__foot {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 28px;
+  border-top: 1px solid var(--kz-table-filter-line);
+}
+
+.kodza-table-filter__count,
+.kodza-table-filter__sum {
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-table-filter__count {
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+/* A count that gets longer shows its last letters at once, there is nothing beside them to cover */
+.kodza-table-filter__count.is-rolling {
+  overflow: visible clip;
+}
+
+.kodza-table-filter__sum {
+  justify-items: end;
+  margin-left: auto;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.kodza-table-filter__again {
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+.kodza-table-filter__reset {
+  display: block;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+  visibility: hidden;
+  transform: translateY(130%);
+  transition: transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-table-filter-ease), visibility 0s calc(0.4s * var(--kz-motion-scale, 1));
+}
+
+.kodza-table-filter__again.is-on .kodza-table-filter__reset {
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.kodza-table-filter__menu {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 232px;
+  max-height: 240px;
+  padding: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: calc(14px * var(--kz-radius-scale, 1));
+  background: var(--kz-table-filter-card);
+  box-shadow: 0 0 0 1px var(--kz-table-filter-line), var(--kz-table-filter-shadow);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.kodza-table-filter__menu[hidden] {
+  display: none;
+}
+
+.kodza-table-filter__lit {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  left: 6px;
+  height: 36px;
+  border-radius: calc(9px * var(--kz-radius-scale, 1));
+  background: var(--kz-table-filter-tint);
+  opacity: 0;
+  transition: transform calc(0.28s * var(--kz-motion-scale, 1)) var(--kz-table-filter-ease), opacity calc(0.15s * var(--kz-motion-scale, 1));
+}
+
+.kodza-table-filter__value {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(9px * var(--kz-radius-scale, 1));
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-align: left;
+  text-transform: var(--kz-font-label-case, none);
+  cursor: pointer;
+}
+
+.kodza-table-filter__value[aria-checked="true"] {
+  font-weight: var(--kz-font-label-weight, 500);
+}
+
+.kodza-table-filter__value[aria-disabled="true"] {
+  color: var(--kz-table-filter-muted);
+  cursor: default;
+}
+
+.kodza-table-filter__value:focus-visible {
+  outline: none;
+}
+
+.kodza-table-filter__menu.is-keys .kodza-table-filter__value:focus-visible {
+  outline: 1.5px solid var(--kz-table-filter-fg);
+  outline-offset: -1.5px;
+}
+
+.kodza-table-filter__value svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  transition: stroke-dashoffset calc(0.25s * var(--kz-motion-scale, 1));
+}
+
+.kodza-table-filter__value[aria-checked="true"] svg {
+  stroke-dashoffset: 0;
+}
+
+.kodza-table-filter__value > .kodza-table-filter__text {
+  grid-area: auto;
+}
+
+.kodza-table-filter__value .kodza-table-filter__roll {
+  justify-items: end;
+  color: var(--kz-table-filter-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.kodza-table-filter__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (max-width: 719px) {
+  .kodza-table-filter__head {
+    grid-template-columns: 1fr;
+    margin-bottom: 32px;
+  }
+
+  .kodza-table-filter__intro {
+    justify-self: start;
+  }
+
+  .kodza-table-filter th,
+  .kodza-table-filter td {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .kodza-table-filter th:first-child,
+  .kodza-table-filter td:first-child {
+    width: 168px;
+    padding-left: 20px;
+  }
+
+  .kodza-table-filter th:last-child,
+  .kodza-table-filter td:last-child {
+    padding-right: 20px;
+  }
+
+  .kodza-table-filter__foot {
+    gap: 16px;
+    padding: 0 20px;
+  }
+}
+
+@media (max-width: 899px) {
+  .kodza-table-filter {
+    --kz-table-filter-space: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-table-filter__open,
+  .kodza-table-filter__open svg,
+  .kodza-table-filter__reset,
+  .kodza-table-filter__lit,
+  .kodza-table-filter__value svg {
+    transition: none;
+  }
+}
+
+/* kodza-guard 1d62d365f7de — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-table-filter__open):not(#_),
+:where(.kodza-table-filter__reset):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-table-filter__clip tr:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-table-filter__clip tr:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-table-filter__head:not(#_),
+.kodza-table-filter__card:not(#_),
+.kodza-table-filter__scroll:not(#_),
+.kodza-table-filter__clip:not(#_),
+.kodza-table-filter__roll:not(#_),
+.kodza-table-filter__text:not(#_),
+.kodza-table-filter__state:not(#_),
+.kodza-table-filter__foot:not(#_),
+.kodza-table-filter__count:not(#_),
+.kodza-table-filter__again:not(#_),
+.kodza-table-filter__sum:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-table-filter__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-table-filter__intro:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-table-filter__open:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-height: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-table-filter__amount:not(#_),
+.kodza-table-filter__clip th:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+}
+
+.kodza-table-filter__soft:not(#_) {
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-style: revert;
+  line-height: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+}
+
+.kodza-table-filter__reset:not(#_) {
+  border-radius: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-table-filter__live:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-table-filter__clip table:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-table-filter__clip thead:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_),
+.kodza-table-filter__clip tbody:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-table-filter__clip tr:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-table-filter__open svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-table-filter__clip td:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  margin: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-style: revert;
+  line-height: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-indent: revert;
+  text-shadow: revert;
+}
+
+.kodza-table-filter__title:not(#_):where(:not([hidden])),
+.kodza-table-filter__intro:not(#_):where(:not([hidden])),
+.kodza-table-filter__amount:not(#_):where(:not([hidden])),
+.kodza-table-filter__soft:not(#_):where(:not([hidden])),
+.kodza-table-filter__live:not(#_):where(:not([hidden])),
+.kodza-table-filter__clip table:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-table-filter__clip thead:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-table-filter__clip th:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-table-filter__open svg:where(:not([class*="kodza-"])):not(#_):where(:not([hidden])),
+.kodza-table-filter__clip tbody:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])),
+.kodza-table-filter__clip td:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-table-filter__title:not(#_):where([hidden]),
+.kodza-table-filter__intro:not(#_):where([hidden]),
+.kodza-table-filter__amount:not(#_):where([hidden]),
+.kodza-table-filter__soft:not(#_):where([hidden]),
+.kodza-table-filter__live:not(#_):where([hidden]),
+.kodza-table-filter__clip table:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-table-filter__clip thead:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-table-filter__clip th:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-table-filter__open svg:where(:not([class*="kodza-"])):not(#_):where([hidden]),
+.kodza-table-filter__clip tbody:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]),
+.kodza-table-filter__clip td:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-table-filter__clip :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-table-filter__card:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-table-filter__title:not(#_) {
+  margin: 0;
+}
+
+.kodza-table-filter__intro:not(#_) {
+  margin: 0;
+}
+
+.kodza-table-filter table:not(#_) {
+  margin: 0;
+  border: 0;
+}
+
+.kodza-table-filter tr[hidden]:not(#_) {
+  display: none;
+}
+
+.kodza-table-filter th:not(#_),
+.kodza-table-filter td:not(#_) {
+  padding: 14px 20px;
+  border: 0;
+  border-top: 1px solid var(--kz-table-filter-line);
+  background: var(--kz-table-filter-card);
+}
+
+.kodza-table-filter thead th:not(#_) {
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top: 0;
+}
+
+.kodza-table-filter th:first-child:not(#_),
+.kodza-table-filter td:first-child:not(#_) {
+  padding-left: 28px;
+}
+
+.kodza-table-filter th:last-child:not(#_),
+.kodza-table-filter td:last-child:not(#_) {
+  padding-right: 28px;
+}
+
+.kodza-table-filter__open:not(#_) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: calc(100% + 24px);
+  height: 34px;
+  margin: 0 0 0 -12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: transparent;
+  color: var(--kz-table-filter-fg);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background-color calc(0.25s * var(--kz-motion-scale, 1)), color calc(0.25s * var(--kz-motion-scale, 1));
+}
+
+.kodza-table-filter__open:hover:not(#_),
+.kodza-table-filter__open[aria-expanded="true"]:not(#_) {
+  background: var(--kz-table-filter-tint);
+}
+
+.kodza-table-filter__open.is-on:not(#_) {
+  background: var(--kz-table-filter-accent);
+  color: var(--kz-table-filter-on-accent);
+}
+
+.kodza-table-filter__open:focus-visible:not(#_),
+.kodza-table-filter__reset:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-table-filter-fg);
+  outline-offset: 2px;
+}
+
+.kodza-table-filter__reset:not(#_) {
+  display: block;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 1.4);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+  visibility: hidden;
+  transform: translateY(130%);
+  transition: transform calc(0.4s * var(--kz-motion-scale, 1)) var(--kz-table-filter-ease), visibility 0s calc(0.4s * var(--kz-motion-scale, 1));
+}
+
+.kodza-table-filter__again.is-on .kodza-table-filter__reset:not(#_) {
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.kodza-table-filter__live:not(#_) {
+  margin: 0;
+}
+
+@container (max-width: 719px) {
+  .kodza-table-filter th:not(#_),
+  .kodza-table-filter td:not(#_) {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+@container (max-width: 719px) {
+  .kodza-table-filter th:first-child:not(#_),
+  .kodza-table-filter td:first-child:not(#_) {
+    padding-left: 20px;
+  }
+}
+
+@container (max-width: 719px) {
+  .kodza-table-filter th:last-child:not(#_),
+  .kodza-table-filter td:last-child:not(#_) {
+    padding-right: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-table-filter__open:not(#_),
+  .kodza-table-filter__reset:not(#_) {
+    transition: none;
+  }
+}
