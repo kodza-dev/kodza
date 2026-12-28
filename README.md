@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 381. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 385. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-381 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+385 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -429,16 +429,20 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Preloaders & transitions</b> · 7</summary>
+<summary><b>Preloaders & transitions</b> · 11</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Curtain Transition](components/curtain-transition/) | Between two real pages, an ink panel rises with the name of the next page, then lifts off onto it. Back plays it in reverse. Curved edge or from the top. Chrome, Edge, Safari. | [Demo](https://kodza.dev/components/curtain-transition/) |
 | [Landing Reveal](components/landing-reveal/) | A preloader that counts the files your hero really needs while its images rise onto a pile. At 100 the hero image comes up last and grows into place, then the title rises. Click or any key skips. No GSAP. | [Demo](https://kodza.dev/components/landing-reveal/) |
 | [Logo Collapse](components/logo-collapse/) | The logo fills the screen while the page loads, then flies into the header as the screen rolls up. Its line tracks the real load. Any click or key skips it; data-once plays it once per visit. | [Demo](https://kodza.dev/components/logo-collapse/) |
+| [One Line](components/one-line/) | Opens a page with a single loading line: it follows the page as it loads, then splits, and each copy becomes a rule of the page while the text opens between them. No photo needed. Any click, key or scroll skips it. | [Demo](https://kodza.dev/components/one-line/) |
 | [Page Lift](components/page-lift/) | Between two real pages, the one you leave recedes as the next rises over it on a rounded edge. The header stays, back plays it in reverse. Chrome, Edge, Safari; Firefox loads plainly for now. No GSAP. | [Demo](https://kodza.dev/components/page-lift/) |
+| [Photo Reels](components/photo-reels/) | Opens a page on its own photos: they spin in columns while the hero loads, then the columns stop one by one, each on its slice of the hero photo, which comes together. Any click, key or scroll skips it. | [Demo](https://kodza.dev/components/photo-reels/) |
+| [Said Big](components/said-big/) | Opens a page on its first sentence: the words of the title come one by one, each across the whole screen, then go to their place in the title. The photo, optional, comes in last. Any click, key or scroll skips it. | [Demo](https://kodza.dev/components/said-big/) |
 | [Shared Element Morph](components/shared-element-morph/) | Between two real pages, the picture you click grows into its place on the next page while the rest of it plays its entrance. Back, it shrinks into its card. Chrome, Edge, Safari. | [Demo](https://kodza.dev/components/shared-element-morph/) |
 | [Soft Swap](components/soft-swap/) | Between two real pages, the one you leave fades out drifting up while the next slides in from just below, and the header stays put. CSS only, no script. Chrome, Edge, Safari; Firefox loads plainly for now. | [Demo](https://kodza.dev/components/soft-swap/) |
+| [Split Name Intro](components/split-name-intro/) | Opens a page on its brand name: the letters rise in one huge word, it cuts in two, and the hero's picture comes through the gap to fill the screen. Both halves stay. Any click, key or scroll skips it. | [Demo](https://kodza.dev/components/split-name-intro/) |
 | [Stairs Transition](components/stairs-transition/) | Between two real pages, five ink bands climb over the page like a staircase, then step off onto the next one. Back starts from the other edge. Chrome, Edge, Safari. | [Demo](https://kodza.dev/components/stairs-transition/) |
 
 </details>
