@@ -1,0 +1,601 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Next Up
+   The settings are the variables below. On each slide: --kz-next-up-focus is the part of the photo
+   to keep in view (-medium under 900px, -small under 500px), and --light is for a pale photo. */
+.kodza-next-up {
+  --kz-next-up-height: clamp(560px, 100svh, 880px);
+  --kz-next-up-gutter: max(var(--kz-page-gutter, clamp(16px, 4vw, 40px)), calc((100cqi - var(--kz-page-width, 1440px)) / 2));
+  --kz-next-up-bottom: 40px; /* under the cards and the headline */
+  --kz-next-up-top: 20px; /* above the controls, on a phone */
+  --kz-next-up-card-width: 188px;
+  --kz-next-up-card-ratio: 0.8; /* width / height */
+  --kz-next-up-gap: 14px;
+  --kz-next-up-shown: 3.6; /* cards in view before the edge cuts the row */
+  --kz-next-up-inset: 16px; /* around the name, in its card */
+  --kz-next-up-radius: calc(14px * var(--kz-radius-scale, 1));
+  --kz-next-up-title-size: clamp(72px, 10cqi, 148px);
+  --kz-next-up-name-size: 15px; /* the same title, in its card */
+  --kz-next-up-text-size: 18px;
+  --kz-next-up-on-dark: #ffffff; /* title and controls over a dark photo */
+  --kz-next-up-on-light: #0a0a0a; /* over a pale one */
+  --kz-next-up-shade: 0%; /* a veil under the text, for a busy photo: try 50% */
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  container-type: inline-size;
+  font-family: inherit;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.kodza-next-up__stage,
+.kodza-next-up__controls {
+  --kz-next-up-x: max(var(--kz-next-up-gutter), calc(100cqi - var(--kz-next-up-shown) * (var(--kz-next-up-card-width) + var(--kz-next-up-gap))));
+  --kz-next-up-card: max(var(--kz-next-up-card-width), calc((100cqi - var(--kz-next-up-x)) / 4 - var(--kz-next-up-gap)));
+  --kz-next-up-card-height: calc(var(--kz-next-up-card) / var(--kz-next-up-card-ratio));
+  --kz-next-up-base: var(--kz-next-up-bottom);
+}
+
+.kodza-next-up__stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  height: var(--kz-next-up-height);
+  background: var(--kz-next-up-on-light);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kodza-next-up.is-on-target .kodza-next-up__stage {
+  cursor: pointer;
+}
+
+.kodza-next-up.is-dragging .kodza-next-up__stage {
+  cursor: grabbing;
+}
+
+.kodza-next-up__slide {
+  --kz-next-up-tone: var(--kz-next-up-on-dark);
+  --kz-next-up-other: var(--kz-next-up-on-light);
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  color: var(--kz-next-up-tone);
+}
+
+.kodza-next-up__slide--light {
+  --kz-next-up-tone: var(--kz-next-up-on-light);
+  --kz-next-up-other: var(--kz-next-up-on-dark);
+}
+
+.kodza-next-up:not(.is-ready) .kodza-next-up__slide ~ .kodza-next-up__slide {
+  visibility: hidden;
+}
+
+.kodza-next-up__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--kz-next-up-focus, 50% 50%);
+  background: var(--kz-next-up-other); /* the name stays readable while the photo loads */
+}
+
+.kodza-next-up.is-ready .kodza-next-up__photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  max-height: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.kodza-next-up__slide::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--kz-next-up-other) var(--kz-next-up-shade), transparent) var(--kz-next-up-base), transparent);
+  pointer-events: none;
+}
+
+.kodza-next-up__title,
+.kodza-next-up__caption,
+.kodza-next-up__controls--face {
+  z-index: 1;
+}
+
+.kodza-next-up__title {
+  position: absolute;
+  left: var(--kz-next-up-gutter);
+  bottom: calc(var(--kz-next-up-base) + 48px);
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-next-up-title-size) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+  white-space: nowrap;
+  color: inherit;
+  transform-origin: 0 100%;
+}
+
+.kodza-next-up__caption {
+  position: absolute;
+  left: var(--kz-next-up-gutter);
+  bottom: var(--kz-next-up-base);
+  overflow: hidden;
+  margin: 0;
+  font-size: var(--kz-next-up-text-size);
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+
+.kodza-next-up__line {
+  display: block;
+}
+
+.kodza-next-up__controls {
+  position: absolute;
+  left: var(--kz-next-up-x);
+  bottom: calc(var(--kz-next-up-bottom) + var(--kz-next-up-card-height) + 24px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-next-up-tone, var(--kz-next-up-on-dark));
+  color: var(--kz-next-up-other, var(--kz-next-up-on-light));
+}
+
+.kodza-next-up__arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-next-up__arrow svg {
+  display: block;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-next-up__count {
+  min-width: 64px;
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: pre;
+}
+
+/* The visible controls belong to the photos: these are the real buttons, see-through, on top */
+.kodza-next-up.is-ready > .kodza-next-up__controls {
+  background: transparent;
+  color: transparent;
+}
+
+.kodza-next-up__arrow:focus-visible {
+  outline: 2px solid var(--kz-next-up-on-dark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--kz-next-up-on-light);
+}
+
+/* The first card is laid out here, and the script reads it */
+.kodza-next-up__slot {
+  position: absolute;
+  left: var(--kz-next-up-x);
+  bottom: var(--kz-next-up-bottom);
+  box-sizing: border-box;
+  width: var(--kz-next-up-card);
+  height: var(--kz-next-up-card-height);
+  margin-right: var(--kz-next-up-gap);
+  padding-left: var(--kz-next-up-inset);
+  border-radius: var(--kz-next-up-radius);
+  font-size: var(--kz-next-up-name-size);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kodza-next-up__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .kodza-next-up:has(> .kodza-next-up__controls .kodza-next-up__arrow--back:hover) .kodza-next-up__arrow--back svg {
+    transform: translateX(-3px);
+  }
+
+  .kodza-next-up:has(> .kodza-next-up__controls .kodza-next-up__arrow--next:hover) .kodza-next-up__arrow--next svg {
+    transform: translateX(3px);
+  }
+}
+
+@container (max-width: 1199px) {
+  .kodza-next-up__stage,
+  .kodza-next-up__controls {
+    --kz-next-up-card-width: 132px;
+    --kz-next-up-gap: 12px;
+  }
+}
+
+@container (max-width: 899px) {
+  .kodza-next-up__stage,
+  .kodza-next-up__controls {
+    --kz-next-up-card-width: 94px;
+    --kz-next-up-gap: 10px;
+    --kz-next-up-shown: 9;
+    --kz-next-up-bottom: 20px;
+    --kz-next-up-inset: 10px;
+    --kz-next-up-name-size: 13px;
+    --kz-next-up-text-size: 16px;
+    --kz-next-up-base: calc(var(--kz-next-up-bottom) + var(--kz-next-up-card-height) + 24px);
+  }
+
+  .kodza-next-up__photo {
+    object-position: var(--kz-next-up-focus-medium, var(--kz-next-up-focus, 50% 50%));
+  }
+
+  .kodza-next-up__controls {
+    top: var(--kz-next-up-top);
+    bottom: auto;
+    left: var(--kz-next-up-gutter);
+  }
+}
+
+@container (max-width: 499px) {
+  .kodza-next-up__photo {
+    object-position: var(--kz-next-up-focus-small, var(--kz-next-up-focus-medium, var(--kz-next-up-focus, 50% 50%)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-next-up__arrow svg {
+    transition: none;
+  }
+}
+
+/* kodza-guard c68ef4b3f6d7 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-next-up__photo):not(#_) {
+  position: revert;
+  max-width: revert;
+  max-height: revert;
+}
+
+:where(.kodza-next-up__arrow):not(#_) {
+  outline: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-next-up__stage:not(#_),
+.kodza-next-up__line:not(#_),
+.kodza-next-up__controls:not(#_),
+.kodza-next-up__count:not(#_),
+.kodza-next-up__status:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-next-up__slide:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-next-up__photo:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-next-up__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-next-up__caption:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-next-up__arrow:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-next-up__slide figcaption:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-next-up__slide :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-next-up__arrow svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-next-up__slide:not(#_):where(:not([hidden])),
+.kodza-next-up__title:not(#_):where(:not([hidden])),
+.kodza-next-up__caption:not(#_):where(:not([hidden])),
+.kodza-next-up__slide figcaption:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-next-up__slide :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-next-up__slide:not(#_):where([hidden]),
+.kodza-next-up__title:not(#_):where([hidden]),
+.kodza-next-up__caption:not(#_):where([hidden]),
+.kodza-next-up__slide figcaption:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-next-up__slide :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+.kodza-next-up__slide:not(#_)::after {
+  box-sizing: revert;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-next-up__slide:not(#_) {
+  position: absolute;
+  margin: 0;
+  color: var(--kz-next-up-tone);
+}
+
+.kodza-next-up__photo:not(#_) {
+  display: block;
+  background: var(--kz-next-up-other);
+}
+
+.kodza-next-up.is-ready .kodza-next-up__photo:not(#_) {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+}
+
+.kodza-next-up__title:not(#_) {
+  position: absolute;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-next-up-title-size) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+}
+
+.kodza-next-up__caption:not(#_) {
+  position: absolute;
+  margin: 0;
+  font-size: var(--kz-next-up-text-size);
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+
+.kodza-next-up__arrow:not(#_) {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-next-up__arrow svg:not(#_) {
+  display: block;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-next-up__arrow:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-next-up-on-dark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--kz-next-up-on-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-next-up__arrow svg:not(#_) {
+    transition: none;
+  }
+}

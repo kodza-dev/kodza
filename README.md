@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 387. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 391. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-387 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+391 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -288,12 +288,13 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Media</b> · 15</summary>
+<summary><b>Media</b> · 19</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
 | [Before / After](components/before-after/) | Two pictures in one frame and a handle between them: drag it, click and it glides, or use the arrow keys. It nudges once when first seen; the labels step aside. | [Demo](https://kodza.dev/components/before-after/) |
 | [Carousel](components/carousel/) | A native scroll-snap carousel that works before the script loads. Then: page buttons, a rolling count, a progress bar or dots, and mouse drag with a throw. Never steals the wheel. | [Demo](https://kodza.dev/components/carousel/) |
+| [Center Stage](components/center-stage/) | A strip of narrow photos where the one in the middle opens wide. Widths follow the distance to the center, so one photo opens while the other closes. Click, drag, swipe, trackpad or arrow keys, for any number of photos. | [Demo](https://kodza.dev/components/center-stage/) |
 | [Curved Strip](components/curved-strip/) | A row of photos set inside a curved wall in native WebGL: it rises in from the middle, glides on its own, follows a drag with inertia, and the middle photo's caption rolls in underneath. | [Demo](https://kodza.dev/components/curved-strip/) |
 | [Floor Plan](components/floor-plan/) | A floor plan you browse room by room. Point at a room: it inks in, and its photo grows out of the room's own outline before flying into the frame beside the plan, while the caption rolls to its name and size. | [Demo](https://kodza.dev/components/floor-plan/) |
 | [Fullscreen Slider](components/slider-horizontal-fullscreen/) | Full-bleed slides that change with a curtain while the title rises from a mask. Horizontal or vertical, buttons, arrow keys and swipe. No GSAP. | [Demo](https://kodza.dev/components/slider-horizontal-fullscreen/) |
@@ -303,7 +304,10 @@ Written like it's going live tomorrow. Because it probably is.
 | [Lightbox](components/lightbox/) | Wrap an article and every picture in it opens large: it grows from its own place to the screen, arrows or a swipe go to the next, and it returns to its place on Escape. | [Demo](https://kodza.dev/components/lightbox/) |
 | [Lite Embed](components/lite-embed/) | A YouTube or Vimeo facade: a poster and a Play pill, nothing loaded from YouTube before the click. The player loads behind the poster, which lifts away once it's there. Without the script, a link to the video. | [Demo](https://kodza.dev/components/lite-embed/) |
 | [Masonry Grid](components/masonry-grid/) | Images of every height in columns that keep the reading order. Each one glides to its new place when the column count changes, and Load more brings the next ones in, one after another. | [Demo](https://kodza.dev/components/masonry-grid/) |
+| [Next Up](components/next-up/) | A full-frame photo slider where the next photos wait in a row of small cards. The first card grows to fill the frame, and its name becomes the headline. Arrows, swipe, arrow keys, or a click on a card. | [Demo](https://kodza.dev/components/next-up/) |
+| [Pull Back](components/pull-back/) | A full-frame photo gallery that steps back to change photo: the frame shrinks, its neighbours come into view, the strip slides by one, and the next photo fills the screen. Arrows, swipe or arrow keys. | [Demo](https://kodza.dev/components/pull-back/) |
 | [Room Setup](components/room-setup/) | A room plan drawn to scale with several seating layouts. Choosing one moves the same chairs and tables to their new places and the seat count follows. | [Demo](https://kodza.dev/components/room-setup/) |
+| [Uncropped](components/uncropped/) | A photo gallery where the frame takes the shape of each photo: panorama, square or portrait, always shown whole. Its edges, name and counter glide to the next format. Click, drag, swipe or arrow keys. | [Demo](https://kodza.dev/components/uncropped/) |
 | [Video Player](components/video-player/) | A native video with its own controls: the Play pill stretches into a bar with chapters on the track, captions, sound and full screen. It steps aside while the video plays. | [Demo](https://kodza.dev/components/video-player/) |
 | [View Switch](components/view-switch/) | A project list that switches between a grid and a list with a segmented control. Every picture, name and year glides to its new place, one after the other. Real radio buttons underneath. | [Demo](https://kodza.dev/components/view-switch/) |
 | [Zoom Lens](components/zoom-lens/) | A closer look under the pointer: a round lens follows with a little lag and shows the detail from a sharper file, or the picture itself zooms towards the pointer. | [Demo](https://kodza.dev/components/zoom-lens/) |

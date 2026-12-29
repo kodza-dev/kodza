@@ -1,0 +1,475 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Uncropped
+   The settings are the variables below. */
+.kodza-uncropped {
+  --kz-uncropped-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-uncropped-muted: color-mix(in srgb, var(--kz-uncropped-fg) var(--kz-text-muted, 62%), transparent);
+  --kz-uncropped-bg: transparent;
+  --kz-uncropped-button-bg: var(--kz-color-accent, var(--kz-uncropped-fg));
+  --kz-uncropped-button-fg: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-uncropped-gutter: max(var(--kz-page-gutter, clamp(16px, 4vw, 40px)), calc((100cqi - var(--kz-page-width, 1440px)) / 2));
+  --kz-uncropped-height: clamp(420px, 48cqi, 700px); /* of the tallest photo */
+  --kz-uncropped-height-small: clamp(320px, 114cqi, 760px); /* the same, under 900px */
+  --kz-uncropped-top: 40px; /* above the tallest photo */
+  --kz-uncropped-foot: 88px; /* below it: name, counter and arrows */
+  --kz-uncropped-gap: 16px; /* between two photos on the move */
+  --kz-uncropped-radius: 0px; /* 0 keeps the corners of the photos too */
+  --kz-uncropped-text-size: 16px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  container-type: inline-size;
+  background: var(--kz-uncropped-bg);
+  color: var(--kz-uncropped-fg);
+  font-family: inherit;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.kodza-uncropped__stage {
+  --kz-uncropped-h: var(--kz-uncropped-height);
+  --kz-uncropped-t: var(--kz-uncropped-top);
+  --kz-uncropped-f: var(--kz-uncropped-foot);
+  --kz-uncropped-drop: 28px; /* from the photo to its name */
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  height: calc(var(--kz-uncropped-h) + var(--kz-uncropped-t) + var(--kz-uncropped-f));
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kodza-uncropped.is-on-target .kodza-uncropped__stage {
+  cursor: pointer;
+}
+
+.kodza-uncropped.is-dragging .kodza-uncropped__stage {
+  cursor: grabbing;
+}
+
+.kodza-uncropped__slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.kodza-uncropped__window {
+  position: absolute;
+  top: var(--kz-uncropped-t);
+  right: var(--kz-uncropped-gutter);
+  bottom: var(--kz-uncropped-f);
+  left: var(--kz-uncropped-gutter);
+}
+
+.kodza-uncropped__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.kodza-uncropped__caption {
+  margin: 0;
+  font-size: var(--kz-uncropped-text-size);
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+
+.kodza-uncropped__label,
+.kodza-uncropped__count {
+  position: absolute;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.kodza-uncropped__label {
+  left: var(--kz-uncropped-gutter);
+  bottom: calc(var(--kz-uncropped-f) - var(--kz-uncropped-drop) - 26px);
+}
+
+.kodza-uncropped__name {
+  font-weight: 500;
+}
+
+.kodza-uncropped__text {
+  margin-left: 12px;
+  color: var(--kz-uncropped-muted);
+}
+
+.kodza-uncropped__count {
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 13px);
+  font-weight: var(--kz-font-label-weight, 400);
+  letter-spacing: var(--kz-font-label-tracking, 0);
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-uncropped__line {
+  display: block;
+}
+
+.kodza-uncropped:not(.is-ready) .kodza-uncropped__slide ~ .kodza-uncropped__slide {
+  visibility: hidden;
+}
+
+.kodza-uncropped.is-ready .kodza-uncropped__window {
+  inset: 0;
+}
+
+.kodza-uncropped.is-ready .kodza-uncropped__photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.kodza-uncropped.is-ready .kodza-uncropped__label,
+.kodza-uncropped.is-ready .kodza-uncropped__count {
+  top: var(--kz-uncropped-drop);
+  bottom: auto;
+  left: 0;
+}
+
+/* The largest frame a photo can take is laid out here, and the script reads it */
+.kodza-uncropped__slot {
+  position: absolute;
+  top: var(--kz-uncropped-t);
+  left: var(--kz-uncropped-gutter);
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--kz-uncropped-gutter));
+  height: var(--kz-uncropped-h);
+  margin-right: var(--kz-uncropped-gap);
+  border-radius: var(--kz-uncropped-radius);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kodza-uncropped__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 23px;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.kodza-uncropped__arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-uncropped-button-bg);
+  color: var(--kz-uncropped-button-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-uncropped__arrow svg {
+  display: block;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-uncropped__arrow:focus-visible {
+  outline: 2px solid var(--kz-uncropped-fg);
+  outline-offset: 3px;
+}
+
+.kodza-uncropped__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .kodza-uncropped__arrow--back:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .kodza-uncropped__arrow--next:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+@container (max-width: 899px) {
+  .kodza-uncropped__stage {
+    --kz-uncropped-h: var(--kz-uncropped-height-small);
+    --kz-uncropped-t: 20px;
+    --kz-uncropped-f: 132px;
+    --kz-uncropped-drop: 14px;
+  }
+
+  .kodza-uncropped__controls {
+    bottom: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-uncropped__arrow svg {
+    transition: none;
+  }
+}
+
+/* kodza-guard 38a238d6339a — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-uncropped__photo):not(#_) {
+  position: revert;
+  max-width: revert;
+  max-height: revert;
+}
+
+:where(.kodza-uncropped__arrow):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-uncropped__stage:not(#_),
+.kodza-uncropped__window:not(#_),
+.kodza-uncropped__label:not(#_),
+.kodza-uncropped__line:not(#_),
+.kodza-uncropped__name:not(#_),
+.kodza-uncropped__text:not(#_),
+.kodza-uncropped__count:not(#_),
+.kodza-uncropped__controls:not(#_),
+.kodza-uncropped__status:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-uncropped__slide:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-uncropped__photo:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-uncropped__caption:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-uncropped__arrow:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-uncropped__arrow svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-uncropped__slide:not(#_):where(:not([hidden])),
+.kodza-uncropped__caption:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-uncropped__slide:not(#_):where([hidden]),
+.kodza-uncropped__caption:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-uncropped__slide:not(#_) {
+  position: absolute;
+  margin: 0;
+}
+
+.kodza-uncropped__photo:not(#_) {
+  display: block;
+}
+
+.kodza-uncropped__caption:not(#_) {
+  margin: 0;
+  font-size: var(--kz-uncropped-text-size);
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+
+.kodza-uncropped.is-ready .kodza-uncropped__photo:not(#_) {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+}
+
+.kodza-uncropped__arrow:not(#_) {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-uncropped-button-bg);
+  color: var(--kz-uncropped-button-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-uncropped__arrow svg:not(#_) {
+  display: block;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-uncropped__arrow:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-uncropped-fg);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-uncropped__arrow svg:not(#_) {
+    transition: none;
+  }
+}

@@ -1,0 +1,596 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Center Stage
+   The settings are the variables below. On each photo, --kz-center-stage-focus is the part to keep
+   in view while it is closed. */
+.kodza-center-stage {
+  --kz-center-stage-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-center-stage-muted: color-mix(in srgb, var(--kz-center-stage-fg) var(--kz-text-muted, 62%), transparent);
+  --kz-center-stage-bg: transparent;
+  --kz-center-stage-button-bg: var(--kz-color-accent, var(--kz-center-stage-fg));
+  --kz-center-stage-button-fg: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-center-stage-gutter: max(var(--kz-page-gutter, clamp(16px, 4vw, 40px)), calc((100cqi - var(--kz-page-width, 1440px)) / 2));
+  --kz-center-stage-space: 32px; /* above and below */
+  --kz-center-stage-height: clamp(420px, 43cqi, 680px); /* of the photos */
+  --kz-center-stage-height-small: clamp(440px, 140cqi, 560px); /* the same, under 900px */
+  --kz-center-stage-wide: 46cqi; /* the photo in the middle */
+  --kz-center-stage-wide-small: 66cqi;
+  --kz-center-stage-thin: max(84px, 5.8cqi); /* the photos at the edges */
+  --kz-center-stage-thin-small: 34px;
+  --kz-center-stage-gap: 12px;
+  --kz-center-stage-gap-small: 8px;
+  --kz-center-stage-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-center-stage-title-size: clamp(26px, 2.5cqi, 36px);
+  --kz-center-stage-text-size: 16px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--kz-center-stage-space) 0;
+  container-type: inline-size;
+  background: var(--kz-center-stage-bg);
+  color: var(--kz-center-stage-fg);
+  font-family: inherit;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.kodza-center-stage__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 var(--kz-center-stage-gutter);
+}
+
+.kodza-center-stage__title {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-center-stage-title-size) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+}
+
+.kodza-center-stage__controls {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.kodza-center-stage__arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-center-stage-button-bg);
+  color: var(--kz-center-stage-button-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-center-stage__arrow svg {
+  display: block;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-center-stage__arrow:focus-visible {
+  outline: 2px solid var(--kz-center-stage-fg);
+  outline-offset: 3px;
+}
+
+.kodza-center-stage__stage {
+  --kz-center-stage-h: var(--kz-center-stage-height);
+  --kz-center-stage-w: var(--kz-center-stage-wide);
+  --kz-center-stage-t: var(--kz-center-stage-thin);
+  --kz-center-stage-g: var(--kz-center-stage-gap);
+  --kz-center-stage-foot: 44px; /* room for the caption */
+  --kz-center-stage-fall: 0.58; /* how far from the middle a photo is half closed */
+  position: relative;
+  display: flex;
+  gap: var(--kz-center-stage-g);
+  overflow: hidden;
+  isolation: isolate;
+  height: calc(var(--kz-center-stage-h) + var(--kz-center-stage-foot));
+  margin-top: 32px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kodza-center-stage.is-on-target .kodza-center-stage__stage {
+  cursor: pointer;
+}
+
+.kodza-center-stage.is-dragging .kodza-center-stage__stage {
+  cursor: grabbing;
+}
+
+.kodza-center-stage__slide {
+  position: relative;
+  flex: 0 0 var(--kz-center-stage-t);
+  margin: 0;
+}
+
+.kodza-center-stage__slide:first-child {
+  flex-basis: var(--kz-center-stage-w);
+}
+
+.kodza-center-stage__window {
+  overflow: hidden;
+  height: var(--kz-center-stage-h);
+  border-radius: var(--kz-center-stage-radius);
+}
+
+.kodza-center-stage__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--kz-center-stage-focus, 50% 50%);
+}
+
+.kodza-center-stage__caption {
+  position: absolute;
+  top: calc(var(--kz-center-stage-h) + 18px);
+  left: 0;
+  display: flex;
+  gap: 12px;
+  font-size: var(--kz-center-stage-text-size);
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.kodza-center-stage:not(.is-ready) .kodza-center-stage__slide ~ .kodza-center-stage__slide .kodza-center-stage__caption {
+  visibility: hidden;
+}
+
+.kodza-center-stage__name,
+.kodza-center-stage__text {
+  overflow: hidden;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.kodza-center-stage__name {
+  font-weight: 500;
+  color: inherit;
+}
+
+.kodza-center-stage__text {
+  font-weight: 400;
+  color: var(--kz-center-stage-muted);
+}
+
+.kodza-center-stage__line {
+  display: block;
+}
+
+.kodza-center-stage.is-ready .kodza-center-stage__slide {
+  position: absolute;
+  inset: 0;
+}
+
+.kodza-center-stage.is-ready .kodza-center-stage__window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  border-radius: 0;
+}
+
+.kodza-center-stage.is-ready .kodza-center-stage__photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+}
+
+/* The open photo is laid out here, and the script reads it */
+.kodza-center-stage__slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: var(--kz-center-stage-w);
+  height: var(--kz-center-stage-h);
+  margin-right: var(--kz-center-stage-g);
+  padding-left: var(--kz-center-stage-t);
+  border-radius: var(--kz-center-stage-radius);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kodza-center-stage__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .kodza-center-stage__arrow--back:hover svg {
+    transform: translateX(-3px);
+  }
+
+  .kodza-center-stage__arrow--next:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+@container (max-width: 899px) {
+  .kodza-center-stage__stage {
+    --kz-center-stage-h: var(--kz-center-stage-height-small);
+    --kz-center-stage-w: var(--kz-center-stage-wide-small);
+    --kz-center-stage-t: var(--kz-center-stage-thin-small);
+    --kz-center-stage-g: var(--kz-center-stage-gap-small);
+    --kz-center-stage-fall: 0.46;
+    --kz-center-stage-foot: 66px;
+    margin-top: 20px;
+  }
+
+  .kodza-center-stage__caption {
+    flex-direction: column;
+    gap: 0;
+    top: calc(var(--kz-center-stage-h) + 14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-center-stage__arrow svg {
+    transition: none;
+  }
+}
+
+/* kodza-guard 78819f887945 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-center-stage__arrow):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-center-stage__photo):not(#_) {
+  position: revert;
+  max-width: revert;
+  max-height: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-center-stage__title:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-center-stage__controls:not(#_),
+.kodza-center-stage__stage:not(#_),
+.kodza-center-stage__window:not(#_),
+.kodza-center-stage__line:not(#_),
+.kodza-center-stage__status:not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-center-stage__arrow:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  white-space: revert;
+  min-height: revert;
+}
+
+.kodza-center-stage__slide:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-center-stage__photo:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-center-stage__caption:not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-center-stage__name:not(#_),
+.kodza-center-stage__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-center-stage__arrow svg:where(:not([class*="kodza-"])):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-center-stage__title:not(#_):where(:not([hidden])),
+.kodza-center-stage__slide:not(#_):where(:not([hidden])),
+.kodza-center-stage__name:not(#_):where(:not([hidden])),
+.kodza-center-stage__text:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-center-stage__title:not(#_):where([hidden]),
+.kodza-center-stage__slide:not(#_):where([hidden]),
+.kodza-center-stage__name:not(#_):where([hidden]),
+.kodza-center-stage__text:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-center-stage__title:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-center-stage-title-size) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.04em);
+  text-transform: var(--kz-font-display-case, none);
+  color: inherit;
+}
+
+.kodza-center-stage__arrow:not(#_) {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-center-stage-button-bg);
+  color: var(--kz-center-stage-button-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kodza-center-stage__arrow svg:not(#_) {
+  display: block;
+  transition: transform calc(0.25s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-center-stage__arrow:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-center-stage-fg);
+  outline-offset: 3px;
+}
+
+.kodza-center-stage__slide:not(#_) {
+  position: relative;
+  margin: 0;
+}
+
+.kodza-center-stage__photo:not(#_) {
+  display: block;
+}
+
+.kodza-center-stage__caption:not(#_) {
+  position: absolute;
+  display: flex;
+  font-size: var(--kz-center-stage-text-size);
+  line-height: 26px;
+  letter-spacing: -0.01em;
+}
+
+.kodza-center-stage__name:not(#_),
+.kodza-center-stage__text:not(#_) {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.kodza-center-stage__name:not(#_) {
+  font-weight: 500;
+  color: inherit;
+}
+
+.kodza-center-stage__text:not(#_) {
+  font-weight: 400;
+  color: var(--kz-center-stage-muted);
+}
+
+.kodza-center-stage.is-ready .kodza-center-stage__slide:not(#_) {
+  position: absolute;
+}
+
+.kodza-center-stage.is-ready .kodza-center-stage__photo:not(#_) {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-center-stage__arrow svg:not(#_) {
+    transition: none;
+  }
+}
