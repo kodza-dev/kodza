@@ -1,0 +1,905 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Ticket Stub
+   An event ticket whose stub tears off along the perforation. Pull it or press the button: the
+   seat is taken, and the answer sits in the gap that opens.
+   Everything is tuned with the --kz-ticket-* variables. */
+.kodza-ticket-stub {
+  --kz-ticket-bg: var(--kz-color-ink, #0a0a0a); /* the ticket */
+  --kz-ticket-fg: var(--kz-color-page, #f2f2f0); /* what is printed on it */
+  --kz-ticket-answer: var(--kz-color-ink, #0a0a0a); /* the text in the gap, on the page itself */
+  --kz-ticket-width: min(1000px, var(--kz-page-width, 1440px));
+  --kz-ticket-height: 308px;
+  --kz-ticket-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-ticket-tilt: 6.5deg; /* how far the stub turns before it lets go */
+  --kz-ticket-roll: 0.5s; /* the words that change on the stub */
+  --kz-ticket-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: var(--kz-ticket-width);
+  margin-inline: auto;
+}
+
+/* --kz-ticket-open (the gap) and --kz-ticket-turn (the tilt) go from 0 to 1, written by the script.
+   Widths are rounded to whole pixels, so no line shows between the two halves */
+.kodza-ticket-stub__ticket {
+  --kz-ticket-open: 0;
+  --kz-ticket-turn: 0;
+  --kz-ticket-main: round(down, 56cqw, 1px);
+  --kz-ticket-stub: round(down, 20cqw, 1px);
+  --kz-ticket-gap: round(down, 24cqw, 2px);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--kz-ticket-main) var(--kz-ticket-stub);
+  justify-content: center;
+  height: var(--kz-ticket-height);
+}
+
+.kodza-ticket-stub__main,
+.kodza-ticket-stub__stub {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--kz-ticket-bg);
+  color: var(--kz-ticket-fg);
+  mask-composite: intersect;
+}
+
+.kodza-ticket-stub__main {
+  padding: 28px;
+  border-radius: var(--kz-ticket-radius) 0 0 var(--kz-ticket-radius);
+  transform: translateX(calc(var(--kz-ticket-gap) * -0.5 * var(--kz-ticket-open)));
+  mask-image:
+    radial-gradient(circle at 100% 50%, #0000 3.5px, #000 4px),
+    radial-gradient(circle at 100% 0, #0000 10px, #000 10.5px),
+    radial-gradient(circle at 100% 100%, #0000 10px, #000 10.5px);
+  mask-size: 100% 14px, auto, auto;
+}
+
+.kodza-ticket-stub__stub {
+  padding: 28px 22px;
+  border-radius: 0 var(--kz-ticket-radius) var(--kz-ticket-radius) 0;
+  transform: translateX(calc(var(--kz-ticket-gap) * 0.5 * var(--kz-ticket-open))) rotate(calc(var(--kz-ticket-turn) * var(--kz-ticket-tilt)));
+  transform-origin: 0 100%;
+  mask-image:
+    radial-gradient(circle at 0 50%, #0000 3.5px, #000 4px),
+    radial-gradient(circle at 0 0, #0000 10px, #000 10.5px),
+    radial-gradient(circle at 0 100%, #0000 10px, #000 10.5px);
+  mask-size: 100% 14px, auto, auto;
+}
+
+.kodza-ticket-stub.is-ready:not(.is-taken) .kodza-ticket-stub__stub {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.kodza-ticket-stub.is-held:not(.is-taken) .kodza-ticket-stub__stub {
+  cursor: grabbing;
+}
+
+.kodza-ticket-stub__label {
+  margin: 0;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 20px);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-ticket-stub__title {
+  margin: 0;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(44px, 6.6cqw, 66px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.96;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-ticket-stub__facts {
+  display: flex;
+  gap: 32px;
+  margin: 0;
+}
+
+.kodza-ticket-stub__doors {
+  margin: 0;
+}
+
+.kodza-ticket-stub__term {
+  margin: 0;
+  color: color-mix(in srgb, var(--kz-ticket-fg) var(--kz-text-muted, 66%), transparent);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 20px);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-ticket-stub__detail {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.kodza-ticket-stub__value {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(64px, 8.4cqw, 84px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+}
+
+.kodza-ticket-stub__foot {
+  height: 44px;
+}
+
+.kodza-ticket-stub__take {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-ticket-fg);
+  color: var(--kz-ticket-bg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-ticket-stub__take:focus-visible {
+  outline: 2px solid var(--kz-ticket-bg);
+  outline-offset: -5px;
+}
+
+/* Two states in one cell: the first rolls out by the top, the second comes from below */
+.kodza-ticket-stub__swap {
+  display: grid;
+  overflow: hidden;
+}
+
+.kodza-ticket-stub__swap > * {
+  grid-area: 1 / 1;
+}
+
+.kodza-ticket-stub__swap > :last-child {
+  visibility: hidden;
+  transform: translateY(101%);
+}
+
+.kodza-ticket-stub.is-taken .kodza-ticket-stub__swap > :first-child {
+  visibility: hidden;
+  transform: translateY(-101%);
+}
+
+/* The button goes further, so its edge does not linger above the doors */
+.kodza-ticket-stub.is-taken .kodza-ticket-stub__swap > .kodza-ticket-stub__take {
+  transform: translateY(-140%);
+}
+
+.kodza-ticket-stub.is-taken .kodza-ticket-stub__swap > :last-child {
+  visibility: visible;
+  transform: none;
+}
+
+.kodza-ticket-stub.is-ready .kodza-ticket-stub__swap > * {
+  transition:
+    transform calc(var(--kz-ticket-roll) * var(--kz-motion-scale, 1)) var(--kz-ticket-ease),
+    visibility 0s;
+}
+
+.kodza-ticket-stub.is-ready:not(.is-taken) .kodza-ticket-stub__swap > :last-child,
+.kodza-ticket-stub.is-ready.is-taken .kodza-ticket-stub__swap > :first-child {
+  transition-delay: 0s, calc(var(--kz-ticket-roll) * var(--kz-motion-scale, 1));
+}
+
+.kodza-ticket-stub__answer {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: calc(50% + (var(--kz-ticket-main) - var(--kz-ticket-stub)) / 2);
+  box-sizing: border-box;
+  width: var(--kz-ticket-gap);
+  padding-inline: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  color: var(--kz-ticket-answer);
+  visibility: hidden;
+  transform: translateX(-50%);
+  /* Cut at the two halves, and a little behind them when the gap is thin: no letter shows in it */
+  clip-path: inset(0 calc((1 - var(--kz-ticket-open)) * 50% + max(0px, 24px - var(--kz-ticket-open) * 120px)));
+}
+
+.kodza-ticket-stub.is-open .kodza-ticket-stub__answer {
+  visibility: visible;
+}
+
+.kodza-ticket-stub__yes {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(32px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, none);
+  white-space: nowrap;
+}
+
+.kodza-ticket-stub__note {
+  margin: 8px 0 6px;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.kodza-ticket-stub__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+.kodza-ticket-stub__action {
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 20px;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-ticket-stub__action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.kodza-ticket-stub__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* In a narrow column the stub hangs below, and tears downwards */
+@container (max-width: 779px) {
+  .kodza-ticket-stub__ticket {
+    --kz-ticket-gap: 164px;
+
+    grid-template-columns: min(100%, 440px);
+    height: auto;
+    padding-bottom: calc(var(--kz-ticket-gap) * var(--kz-ticket-open));
+  }
+
+  .kodza-ticket-stub__main {
+    height: 300px;
+    padding: 24px;
+    border-radius: var(--kz-ticket-radius) var(--kz-ticket-radius) 0 0;
+    transform: none;
+    mask-image:
+      radial-gradient(circle at 50% 100%, #0000 3.5px, #000 4px),
+      radial-gradient(circle at 0 100%, #0000 10px, #000 10.5px),
+      radial-gradient(circle at 100% 100%, #0000 10px, #000 10.5px);
+    mask-size: 14px 100%, auto, auto;
+    mask-position: 50% 0, 0 0, 0 0;
+  }
+
+  .kodza-ticket-stub__stub {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 136px;
+    align-items: end;
+    height: 168px;
+    padding: 24px;
+    border-radius: 0 0 var(--kz-ticket-radius) var(--kz-ticket-radius);
+    transform: translateY(calc(var(--kz-ticket-gap) * var(--kz-ticket-open))) rotate(calc(var(--kz-ticket-turn) * -5deg));
+    transform-origin: 100% 0;
+    mask-image:
+      radial-gradient(circle at 50% 0, #0000 3.5px, #000 4px),
+      radial-gradient(circle at 0 0, #0000 10px, #000 10.5px),
+      radial-gradient(circle at 100% 0, #0000 10px, #000 10.5px);
+    mask-size: 14px 100%, auto, auto;
+    mask-position: 50% 0, 0 0, 0 0;
+  }
+
+  .kodza-ticket-stub__stub > .kodza-ticket-stub__label {
+    grid-column: 1 / -1;
+    align-self: start;
+  }
+
+  .kodza-ticket-stub__title {
+    font-size: calc(56px * var(--kz-font-display-scale, 1));
+  }
+
+  .kodza-ticket-stub__facts {
+    gap: 24px;
+  }
+
+  .kodza-ticket-stub__value {
+    margin-bottom: -10px;
+    font-size: calc(76px * var(--kz-font-display-scale, 1));
+  }
+
+  .kodza-ticket-stub__answer {
+    top: 300px;
+    bottom: auto;
+    left: 50%;
+    width: min(100%, 440px);
+    height: var(--kz-ticket-gap);
+    padding-inline: 24px;
+    clip-path: inset(0 0 calc((1 - var(--kz-ticket-open)) * 100% + max(0px, 24px - var(--kz-ticket-open) * 120px)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-ticket-stub.is-ready .kodza-ticket-stub__swap > * {
+    transition: none;
+  }
+}
+
+/* kodza-guard cf2f9fd85678 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-ticket-stub__action):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-ticket-stub__take):not(#_) {
+  outline: revert;
+  transition: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-ticket-stub__doors):not(#_) {
+  transition: revert;
+}
+
+:where(.kodza-ticket-stub__label):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-ticket-stub__label):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-ticket-stub:not(#_),
+.kodza-ticket-stub__ticket:not(#_),
+.kodza-ticket-stub__fact:not(#_),
+.kodza-ticket-stub__actions:not(#_),
+.kodza-ticket-stub__foot:not(#_),
+.kodza-ticket-stub__label span:where(:not([class*="kodza-"])):not(#_),
+.kodza-ticket-stub__value span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-ticket-stub__label:not(#_),
+.kodza-ticket-stub__yes:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-ticket-stub__title:not(#_),
+.kodza-ticket-stub__term:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-ticket-stub__facts:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-ticket-stub__detail:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-ticket-stub__note:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-ticket-stub__action:not(#_) {
+  border-radius: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-ticket-stub__value:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-ticket-stub__take:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-ticket-stub__doors:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-ticket-stub__status:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-ticket-stub__title:not(#_):where(:not([hidden])),
+.kodza-ticket-stub__term:not(#_):where(:not([hidden])),
+.kodza-ticket-stub__detail:not(#_):where(:not([hidden])),
+.kodza-ticket-stub__yes:not(#_):where(:not([hidden])),
+.kodza-ticket-stub__note:not(#_):where(:not([hidden])),
+.kodza-ticket-stub__action:not(#_):where(:not([hidden])),
+.kodza-ticket-stub__take:not(#_):where(:not([hidden])),
+.kodza-ticket-stub__doors:not(#_):where(:not([hidden])),
+.kodza-ticket-stub__status:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-ticket-stub__title:not(#_):where([hidden]),
+.kodza-ticket-stub__term:not(#_):where([hidden]),
+.kodza-ticket-stub__detail:not(#_):where([hidden]),
+.kodza-ticket-stub__yes:not(#_):where([hidden]),
+.kodza-ticket-stub__note:not(#_):where([hidden]),
+.kodza-ticket-stub__action:not(#_):where([hidden]),
+.kodza-ticket-stub__take:not(#_):where([hidden]),
+.kodza-ticket-stub__doors:not(#_):where([hidden]),
+.kodza-ticket-stub__status:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-ticket-stub:not(#_) {
+  width: min(100%, var(--kz-ticket-width));
+}
+
+.kodza-ticket-stub__label:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 20px);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-ticket-stub__title:not(#_) {
+  margin: 0;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(44px, 6.6cqw, 66px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 0.96;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-ticket-stub__facts:not(#_) {
+  display: flex;
+  margin: 0;
+}
+
+.kodza-ticket-stub__doors:not(#_) {
+  margin: 0;
+}
+
+.kodza-ticket-stub__term:not(#_) {
+  margin: 0;
+  color: color-mix(in srgb, var(--kz-ticket-fg) var(--kz-text-muted, 66%), transparent);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 20px);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-ticket-stub__detail:not(#_) {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.kodza-ticket-stub__value:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(64px, 8.4cqw, 84px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.055em);
+}
+
+.kodza-ticket-stub__take:not(#_) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-ticket-fg);
+  color: var(--kz-ticket-bg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-ticket-stub__take:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-ticket-bg);
+  outline-offset: -5px;
+}
+
+.kodza-ticket-stub__swap:where(p):not(#_) {
+  display: grid;
+}
+
+.kodza-ticket-stub__swap > *:not(#_) {
+  grid-area: 1 / 1;
+}
+
+.kodza-ticket-stub__swap > :last-child:not(#_) {
+  visibility: hidden;
+  transform: translateY(101%);
+}
+
+.kodza-ticket-stub.is-taken .kodza-ticket-stub__swap > :first-child:not(#_) {
+  visibility: hidden;
+  transform: translateY(-101%);
+}
+
+.kodza-ticket-stub.is-taken .kodza-ticket-stub__swap > .kodza-ticket-stub__take:not(#_) {
+  transform: translateY(-140%);
+}
+
+.kodza-ticket-stub.is-taken .kodza-ticket-stub__swap > :last-child:not(#_) {
+  visibility: visible;
+  transform: none;
+}
+
+.kodza-ticket-stub.is-ready .kodza-ticket-stub__swap > *:not(#_) {
+  transition: transform calc(var(--kz-ticket-roll) * var(--kz-motion-scale, 1)) var(--kz-ticket-ease),
+    visibility 0s;
+}
+
+.kodza-ticket-stub.is-ready:not(.is-taken) .kodza-ticket-stub__swap > :last-child:not(#_),
+.kodza-ticket-stub.is-ready.is-taken .kodza-ticket-stub__swap > :first-child:not(#_) {
+  transition-delay: 0s, calc(var(--kz-ticket-roll) * var(--kz-motion-scale, 1));
+}
+
+.kodza-ticket-stub__yes:not(#_) {
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(32px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1.1;
+  letter-spacing: var(--kz-font-display-tracking, -0.045em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-ticket-stub__note:not(#_) {
+  margin: 8px 0 6px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.kodza-ticket-stub__action:not(#_) {
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 20px;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-ticket-stub__action:focus-visible:not(#_) {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.kodza-ticket-stub__status:not(#_) {
+  position: absolute;
+  margin: 0;
+}
+
+@container (max-width: 779px) {
+  .kodza-ticket-stub__title:not(#_) {
+    font-size: calc(56px * var(--kz-font-display-scale, 1));
+  }
+}
+
+@container (max-width: 779px) {
+  .kodza-ticket-stub__value:not(#_) {
+    margin-bottom: -10px;
+    font-size: calc(76px * var(--kz-font-display-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-ticket-stub.is-ready .kodza-ticket-stub__swap > *:not(#_) {
+    transition: none;
+  }
+}

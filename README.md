@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 385. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 387. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-385 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+387 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -597,7 +597,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Contact</b> · 11</summary>
+<summary><b>Contact</b> · 12</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -612,6 +612,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Natural Language Form](components/natural-language-form/) | A contact form written as one sentence: blanks that grow with what is typed, words over real selects whose list opens in place. Sent, the sentence turns into the reply, the visitor's words travelling into it. | [Demo](https://kodza.dev/components/natural-language-form/) |
 | [Places List](components/places-list/) | Cities written large in grey: the one crossing the middle of the screen turns to ink, and a dot map glides to it, drawing the route from the last one. | [Demo](https://kodza.dev/components/places-list/) |
 | [Quote Request](components/quote-request/) | A quote request form for a trade: the job on cards, a postcode checked against the service area as you type, photos dropped as thumbnails, a timing, then contact details. Sent, it folds into the receipt. | [Demo](https://kodza.dev/components/quote-request/) |
+| [Ticket Stub](components/ticket-stub/) | An event ticket whose stub tears off along the perforation. Pull it or press the button and the seat is yours: the answer sits in the gap, with the calendar file and a way to give it back. | [Demo](https://kodza.dev/components/ticket-stub/) |
 
 </details>
 
@@ -694,7 +695,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>E-commerce</b> · 14</summary>
+<summary><b>E-commerce</b> · 15</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -709,6 +710,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Product Page](components/product-page/) | A whole product page in one block: photos held in view while the buy box scrolls past, colours that switch the photos, the reviews, You may also like, and on a phone a bar with Add to cart once the buy box has gone. | [Demo](https://kodza.dev/components/product-page/) |
 | [Promo Code Field](components/promo-code-field/) | The order summary of a checkout with its promo code field: the field unfolds, Apply says it is checking, a good code becomes a removable chip and the totals roll to the new price, a wrong one says why under the field. | [Demo](https://kodza.dev/components/promo-code-field/) |
 | [Quick View](components/quick-view/) | Shop card whose photo grows into a window with a short buy form: colour, size, Add to cart. Escape or the veil send it back into its card, which keeps the chosen colour. A sheet on phones. | [Demo](https://kodza.dev/components/quick-view/) |
+| [Running Receipt](components/running-receipt/) | A receipt closed on its total. Opened, the total runs down, uncovers the lines one by one and does the sum again as it goes, the discount included. | [Demo](https://kodza.dev/components/running-receipt/) |
 | [Size Guide](components/size-guide/) | A size guide link that opens the size chart in a drawer, with cm and inches that roll from one to the other and the size picked in the product form underlined. | [Demo](https://kodza.dev/components/size-guide/) |
 | [Sticky Buy Bar](components/sticky-buy-bar/) | A bar that comes up from the bottom once the page's Add to cart has scrolled away, never over the footer or the open cart. A call variant carries one link (Book a table) and a close it remembers. | [Demo](https://kodza.dev/components/sticky-buy-bar/) |
 | [True Size](components/true-size/) | Equal product cards, then one button puts them all at true scale on one ground line, next to a person. You bring a cut-out photo of each product, cropped to its edges, and its real height. Click again to go back. | [Demo](https://kodza.dev/components/true-size/) |

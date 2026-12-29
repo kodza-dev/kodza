@@ -1,0 +1,705 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Running Receipt
+   A receipt closed on its total. Opened, the total runs down, uncovers the lines one by one and
+   does the sum again as it goes. Remove the intro to keep the receipt alone.
+   Everything is tuned with the --kz-receipt-* variables. */
+.kodza-running-receipt {
+  --kz-receipt-fg: var(--kz-color-ink, #0a0a0a);
+  --kz-receipt-paper: var(--kz-color-paper, #ffffff);
+  --kz-receipt-foot: var(--kz-color-ink, #0a0a0a); /* the strip with the total */
+  --kz-receipt-foot-fg: var(--kz-color-page, #f2f2f0);
+  --kz-receipt-button: var(--kz-color-accent, var(--kz-receipt-fg));
+  --kz-receipt-button-fg: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-receipt-width: min(1000px, var(--kz-page-width, 1440px));
+  --kz-receipt-paper-width: 440px;
+  --kz-receipt-gap: 72px;
+  --kz-receipt-radius: calc(16px * var(--kz-radius-scale, 1));
+  --kz-receipt-roll: 0.24s; /* the digits of the sum */
+  --kz-receipt-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+  container-type: inline-size;
+  width: 100%;
+  max-width: var(--kz-receipt-width);
+  margin-inline: auto;
+  color: var(--kz-receipt-fg);
+}
+
+.kodza-running-receipt__layout {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--kz-receipt-gap);
+}
+
+.kodza-running-receipt__intro {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.kodza-running-receipt__title {
+  margin: 0;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(36px, 5.4cqw, 54px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-running-receipt__text {
+  max-width: 34ch;
+  margin: 18px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.kodza-running-receipt__paper {
+  flex: 0 1 var(--kz-receipt-paper-width);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kodza-running-receipt__head {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--kz-receipt-radius) var(--kz-receipt-radius) 0 0;
+  background: var(--kz-receipt-paper);
+}
+
+.kodza-running-receipt__number {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+
+.kodza-running-receipt__date {
+  margin: 0;
+  color: color-mix(in srgb, var(--kz-receipt-fg) var(--kz-text-muted, 66%), transparent);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 20px);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-running-receipt__button {
+  flex: none;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-receipt-button);
+  color: var(--kz-receipt-button-fg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 44px;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-running-receipt__button .kodza-running-receipt__swap > * {
+  padding-inline: 18px;
+}
+
+.kodza-running-receipt:not(.is-ready) .kodza-running-receipt__button {
+  visibility: hidden;
+}
+
+.kodza-running-receipt__button:focus-visible {
+  outline: 2px solid var(--kz-receipt-fg);
+  outline-offset: 3px;
+}
+
+/* Two labels in one cell: the first rolls out by the top, the second comes from below */
+.kodza-running-receipt__swap {
+  display: grid;
+  overflow: hidden;
+}
+
+.kodza-running-receipt__swap > * {
+  grid-area: 1 / 1;
+}
+
+.kodza-running-receipt__swap > :last-child {
+  visibility: hidden;
+  transform: translateY(101%);
+}
+
+.kodza-running-receipt.is-asked .kodza-running-receipt__button .kodza-running-receipt__swap > :first-child,
+.kodza-running-receipt.is-adding .kodza-running-receipt__label > :first-child {
+  visibility: hidden;
+  transform: translateY(-101%);
+}
+
+.kodza-running-receipt.is-asked .kodza-running-receipt__button .kodza-running-receipt__swap > :last-child,
+.kodza-running-receipt.is-adding .kodza-running-receipt__label > :last-child {
+  visibility: visible;
+  transform: none;
+}
+
+/* What leaves stays visible until it is out */
+.kodza-running-receipt.is-ready .kodza-running-receipt__swap > * {
+  transition:
+    transform calc(0.5s * var(--kz-motion-scale, 1)) var(--kz-receipt-ease),
+    visibility calc(0.5s * var(--kz-motion-scale, 1));
+}
+
+/* Without the script the lines are simply there */
+.kodza-running-receipt__lines {
+  background: var(--kz-receipt-paper);
+}
+
+.kodza-running-receipt.is-ready .kodza-running-receipt__lines {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.kodza-running-receipt.is-open .kodza-running-receipt__lines {
+  visibility: visible;
+}
+
+.kodza-running-receipt__list {
+  position: relative;
+  margin: 0;
+  padding: 0 24px 14px;
+  list-style: none;
+}
+
+.kodza-running-receipt__line {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 36px;
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid color-mix(in srgb, var(--kz-receipt-fg) 12%, transparent);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 20px);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-running-receipt__line > :last-child {
+  flex: none;
+}
+
+.kodza-running-receipt__line:not([data-amount]) {
+  color: color-mix(in srgb, var(--kz-receipt-fg) var(--kz-text-muted, 66%), transparent);
+}
+
+.kodza-running-receipt__foot {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 18px 24px 30px;
+  background: var(--kz-receipt-foot);
+  color: var(--kz-receipt-foot-fg);
+  mask: conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 11px 100%;
+}
+
+.kodza-running-receipt__label {
+  margin: 0 0 3px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 16px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 22px);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+}
+
+.kodza-running-receipt__total,
+.kodza-running-receipt__sum {
+  --kz-receipt-row: round(1.1em, 1px);
+
+  display: flex;
+  height: var(--kz-receipt-row);
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(44px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--kz-receipt-row);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* The total as written stays for screen readers, under the digits that roll */
+.kodza-running-receipt.is-ready .kodza-running-receipt__total {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.kodza-running-receipt__digit {
+  display: block;
+  width: 1ch;
+  height: var(--kz-receipt-row);
+  overflow: hidden;
+  text-align: center;
+}
+
+.kodza-running-receipt__reel {
+  display: block;
+  transform: translateY(calc(var(--kz-receipt-at, 0) * -1 * var(--kz-receipt-row)));
+}
+
+.kodza-running-receipt.is-ready .kodza-running-receipt__reel {
+  transition: transform calc(var(--kz-receipt-roll) * var(--kz-motion-scale, 1)) var(--kz-receipt-ease);
+}
+
+.kodza-running-receipt__reel > * {
+  display: block;
+  height: var(--kz-receipt-row);
+}
+
+@container (max-width: 779px) {
+  .kodza-running-receipt__layout {
+    flex-direction: column;
+    gap: 40px;
+    max-width: var(--kz-receipt-paper-width);
+    margin-inline: auto;
+  }
+
+  .kodza-running-receipt__intro,
+  .kodza-running-receipt__paper {
+    flex: none;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-running-receipt.is-ready .kodza-running-receipt__swap > *,
+  .kodza-running-receipt.is-ready .kodza-running-receipt__reel {
+    transition: none;
+  }
+}
+
+/* kodza-guard 0fb64090f013 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-running-receipt__button):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-running-receipt__line):not(#_) {
+  color: revert;
+}
+
+:where(.kodza-running-receipt__total):not(#_) {
+  position: revert;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-running-receipt:not(#_),
+.kodza-running-receipt__layout:not(#_),
+.kodza-running-receipt__intro:not(#_),
+.kodza-running-receipt__paper:not(#_),
+.kodza-running-receipt__order:not(#_),
+.kodza-running-receipt__swap:not(#_),
+.kodza-running-receipt__lines:not(#_),
+.kodza-running-receipt__sum:not(#_),
+.kodza-running-receipt__digit:not(#_),
+.kodza-running-receipt__reel:not(#_),
+.kodza-running-receipt__swap span:where(:not([class*="kodza-"])):not(#_),
+.kodza-running-receipt__line span:where(:not([class*="kodza-"])):not(#_),
+.kodza-running-receipt__label span:where(:not([class*="kodza-"])):not(#_),
+.kodza-running-receipt__reel span:where(:not([class*="kodza-"])):not(#_),
+.kodza-running-receipt__sum span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-running-receipt__title:not(#_),
+.kodza-running-receipt__date:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-running-receipt__text:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-weight: revert;
+  font-style: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-running-receipt__number:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-running-receipt__button:not(#_) {
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-running-receipt__list:not(#_) {
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-running-receipt__line:not(#_) {
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  border-right-width: revert;
+  border-bottom-width: revert;
+  border-left-width: revert;
+  border-right-style: revert;
+  border-bottom-style: revert;
+  border-left-style: revert;
+  border-right-color: revert;
+  border-bottom-color: revert;
+  border-left-color: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-running-receipt__label:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-running-receipt__total:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-style: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-running-receipt__title:not(#_):where(:not([hidden])),
+.kodza-running-receipt__text:not(#_):where(:not([hidden])),
+.kodza-running-receipt__number:not(#_):where(:not([hidden])),
+.kodza-running-receipt__date:not(#_):where(:not([hidden])),
+.kodza-running-receipt__button:not(#_):where(:not([hidden])),
+.kodza-running-receipt__list:not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-running-receipt__title:not(#_):where([hidden]),
+.kodza-running-receipt__text:not(#_):where([hidden]),
+.kodza-running-receipt__number:not(#_):where([hidden]),
+.kodza-running-receipt__date:not(#_):where([hidden]),
+.kodza-running-receipt__button:not(#_):where([hidden]),
+.kodza-running-receipt__list:not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-running-receipt:not(#_) {
+  width: min(100%, var(--kz-receipt-width));
+}
+
+.kodza-running-receipt__title:not(#_) {
+  margin: 0;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(clamp(36px, 5.4cqw, 54px) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-running-receipt__text:not(#_) {
+  max-width: 34ch;
+  margin: 18px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.kodza-running-receipt__number:not(#_) {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+
+.kodza-running-receipt__date:not(#_) {
+  margin: 0;
+  color: color-mix(in srgb, var(--kz-receipt-fg) var(--kz-text-muted, 66%), transparent);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 20px);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-running-receipt__button:not(#_) {
+  flex: none;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-receipt-button);
+  color: var(--kz-receipt-button-fg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 15px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 44px;
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kodza-running-receipt:not(.is-ready) .kodza-running-receipt__button:not(#_) {
+  visibility: hidden;
+}
+
+.kodza-running-receipt__button:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-receipt-fg);
+  outline-offset: 3px;
+}
+
+.kodza-running-receipt__swap:where(p):not(#_) {
+  display: grid;
+}
+
+.kodza-running-receipt__list:not(#_) {
+  position: relative;
+  margin: 0;
+  padding: 0 24px 14px;
+  list-style: none;
+}
+
+.kodza-running-receipt__line:not(#_) {
+  box-sizing: border-box;
+  display: flex;
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid color-mix(in srgb, var(--kz-receipt-fg) 12%, transparent);
+  font-family: var(--kz-font-label, var(--kz-font-mono, "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace));
+  font-size: var(--kz-font-label-size, 14px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 20px);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-running-receipt__line:not([data-amount]):not(#_) {
+  color: color-mix(in srgb, var(--kz-receipt-fg) var(--kz-text-muted, 66%), transparent);
+}
+
+.kodza-running-receipt__label:not(#_) {
+  margin: 0 0 3px;
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 16px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: var(--kz-font-label-leading, 22px);
+  letter-spacing: var(--kz-font-label-tracking, normal);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-running-receipt__total:not(#_) {
+  display: flex;
+  margin: 0;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(44px * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 600);
+  line-height: var(--kz-receipt-row);
+  letter-spacing: -0.02em;
+}
+
+.kodza-running-receipt.is-ready .kodza-running-receipt__total:not(#_) {
+  position: absolute;
+}
