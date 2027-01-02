@@ -1,0 +1,496 @@
+/* Kodza License: free to use, client work included. Not to resell or redistribute, ported or not: https://kodza.dev/docs/#print-license */
+/* Kodza — Short Version
+   An article that folds down to its key sentences. Mark them with the mark element: the button wipes the rest
+   away, and each sentence is pulled back to the margin like a ribbon.
+   Everything is tuned with the --kz-short-* variables; the timings are at the top of the script. */
+.kodza-short-version {
+  --kz-short-fg: var(--kz-color-ink, #0a0a0a); /* title and key sentences */
+  --kz-short-muted: color-mix(in srgb, var(--kz-short-fg) var(--kz-text-muted, 66%), transparent); /* the rest */
+  --kz-short-bg: var(--kz-color-accent, var(--kz-short-fg)); /* the button */
+  --kz-short-on-bg: var(--kz-color-on-accent, var(--kz-color-paper, #ffffff));
+  --kz-short-title: clamp(38px, 4.9vw, 76px);
+  --kz-short-size: clamp(18px, 1.45vw, 21px); /* the article */
+  --kz-short-gap: clamp(32px, 7vw, 112px); /* between the title and the article */
+  --kz-short-height: 52px;
+  --kz-short-roll: cubic-bezier(0.65, 0, 0.35, 1);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: clamp(28px, 4vw, 40px) var(--kz-short-gap);
+  color: var(--kz-short-fg);
+}
+
+/* Side by side while both columns have room, one above the other when they don't */
+.kodza-short-version__side {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.kodza-short-version__text {
+  position: relative;
+  flex: 1.25 1 400px;
+  min-width: 0;
+  color: var(--kz-short-muted);
+  font-size: var(--kz-short-size);
+  line-height: 1.55;
+  letter-spacing: -0.012em;
+}
+
+.kodza-short-version__title {
+  margin: 0;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-short-title) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+  text-wrap: balance;
+}
+
+.kodza-short-version__act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: clamp(24px, 2.6vw, 36px);
+}
+
+/* Nothing to press without the script */
+.kodza-short-version:not(.is-ready) .kodza-short-version__act {
+  visibility: hidden;
+}
+
+.kodza-short-version__toggle {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 158px;
+  height: var(--kz-short-height);
+  margin: 0;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-short-bg);
+  color: var(--kz-short-on-bg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 16px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform calc(0.2s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-short-version__toggle:active {
+  transform: scale(0.97);
+}
+
+.kodza-short-version__toggle:focus-visible {
+  outline: 2px solid var(--kz-short-fg);
+  outline-offset: 3px;
+}
+
+.kodza-short-version__label {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  padding-block: 0.3em;
+}
+
+.kodza-short-version__label > span {
+  display: block;
+  transition: transform calc(0.42s * var(--kz-motion-scale, 1)) var(--kz-short-roll);
+}
+
+.kodza-short-version__label--full > span {
+  transform: translateY(170%);
+}
+
+.kodza-short-version.is-short .kodza-short-version__label > span {
+  transform: translateY(-170%);
+}
+
+.kodza-short-version.is-short .kodza-short-version__label--full > span {
+  transform: none;
+}
+
+.kodza-short-version__time {
+  display: grid;
+  overflow: hidden;
+  min-height: 1.6em;
+  margin: 0;
+  color: var(--kz-short-muted);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 16px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.6);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kodza-short-version__time > span {
+  grid-area: 1 / 1;
+}
+
+.kodza-short-version__text > * {
+  margin: 0;
+}
+
+.kodza-short-version__text > * + * {
+  margin-top: 1.2em;
+}
+
+.kodza-short-version__text mark {
+  background: none;
+  color: var(--kz-short-fg);
+  font-weight: 500;
+}
+
+/* Folded: only the key sentences are left */
+.kodza-short-version__text.is-folded > .is-left-out,
+.kodza-short-version__text.is-folded .kodza-short-version__word.is-left-out {
+  display: none;
+}
+
+.kodza-short-version__text.is-folded > * + * {
+  margin-top: 0.9em;
+}
+
+.kodza-short-version__text.is-folded > .is-first {
+  margin-top: 0;
+}
+
+.kodza-short-version__text.is-folded mark::after {
+  content: " ";
+}
+
+/* On the way, the article is drawn line by line in a layer of its own. The hidden text keeps its
+   full height: clipped, it no longer holds the page open until the last frame */
+.kodza-short-version__text.is-moving {
+  overflow: clip;
+}
+
+.kodza-short-version__text.is-moving > * {
+  visibility: hidden;
+}
+
+.kodza-short-version__text.is-moving > .kodza-short-version__layer {
+  visibility: visible;
+}
+
+.kodza-short-version__text > .kodza-short-version__layer {
+  position: absolute;
+  inset: 0;
+  overflow-x: clip; /* what waits on the right never widens the page */
+  margin: 0;
+  pointer-events: none;
+}
+
+.kodza-short-version__run,
+.kodza-short-version__ribbon,
+.kodza-short-version__row {
+  position: absolute;
+  display: block;
+  white-space: pre;
+}
+
+.kodza-short-version__ribbon,
+.kodza-short-version__row {
+  left: 0;
+  width: 100%;
+}
+
+.kodza-short-version__ribbon {
+  color: var(--kz-short-fg);
+  font-weight: 500;
+}
+
+.kodza-short-version__row {
+  clip-path: inset(-0.3em -1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-short-version__toggle,
+  .kodza-short-version__label > span {
+    transition: none;
+  }
+}
+
+/* kodza-guard 436a9bf404a9 — generated by Kodza, do not edit.
+   Theme guard: keeps a site's own CSS (WordPress themes, Bootstrap, CSS resets…) off this
+   component. :not(#_) is always true and weighs as much as an id, so these lines win over
+   theme rules made of classes and tags. Customise the component through its --kz-* variables. */
+
+/* What the browser gives, where the component sets it only in some states: at the lowest weight, so its own rules below put it back */
+
+:where(.kodza-short-version__toggle):not(#_) {
+  outline: revert;
+  outline-offset: revert;
+}
+
+:where(.kodza-short-version__text p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-short-version__text :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+:where(.kodza-short-version__text p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-short-version__text :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *))):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* What the browser gives, on everything the component leaves to it */
+
+.kodza-short-version:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-short-version__side:not(#_),
+.kodza-short-version__act:not(#_),
+.kodza-short-version__label:not(#_),
+.kodza-short-version__text:not(#_),
+.kodza-short-version__word:not(#_),
+.kodza-short-version__label span:where(:not([class*="kodza-"])):not(#_),
+.kodza-short-version__time span:where(:not([class*="kodza-"])):not(#_) {
+  box-sizing: revert;
+}
+
+.kodza-short-version__title:not(#_),
+.kodza-short-version__time:not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-short-version__toggle:not(#_) {
+  text-decoration: revert;
+  list-style: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-style: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+  min-height: revert;
+}
+
+.kodza-short-version__text p:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-short-version__text :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  background-color: revert;
+  background-image: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-short-version__text mark:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-short-version__text :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_) {
+  border: revert;
+  margin: revert;
+  padding: revert;
+  border-radius: revert;
+  outline: revert;
+  text-decoration: revert;
+  transition: revert;
+  list-style: revert;
+  box-sizing: revert;
+  float: revert;
+  position: revert;
+  box-shadow: revert;
+  outline-offset: revert;
+  appearance: revert;
+  max-width: revert;
+  max-height: revert;
+  font-family: revert;
+  font-size: revert;
+  font-style: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-transform: revert;
+  text-underline-offset: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-shadow: revert;
+  vertical-align: revert;
+}
+
+.kodza-short-version__title:not(#_):where(:not([hidden])),
+.kodza-short-version__text mark:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-short-version__text :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where(:not([hidden])) {
+  display: revert;
+}
+
+.kodza-short-version__title:not(#_):where([hidden]),
+.kodza-short-version__text mark:where(:is(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))):not(.kodza-short-version__text :not(:not([class]), [class=""], [class^="is-"]:not([class*="kodza-"]):not([class*=" "]:not([class*=" is-"]))) *)):not(#_):where([hidden]) {
+  display: none;
+}
+
+/* The component's own rules, one step stronger: real buttons and fields, what it sets on tags themes style (links, lists, headings, images…), and the root width (a theme may narrow it, never widen it) */
+
+.kodza-short-version:not(#_) {
+  display: flex;
+  color: var(--kz-short-fg);
+}
+
+.kodza-short-version__title:not(#_) {
+  margin: 0;
+  color: inherit;
+  font-family: var(--kz-font-display, inherit);
+  font-size: calc(var(--kz-short-title) * var(--kz-font-display-scale, 1));
+  font-weight: var(--kz-font-display-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-display-tracking, -0.05em);
+  text-transform: var(--kz-font-display-case, none);
+}
+
+.kodza-short-version__toggle:not(#_) {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 158px;
+  height: var(--kz-short-height);
+  margin: 0;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--kz-radius-pill, calc(999px * var(--kz-radius-scale, 1)));
+  background: var(--kz-short-bg);
+  color: var(--kz-short-on-bg);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 16px);
+  font-weight: var(--kz-font-label-weight, 500);
+  line-height: 1;
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform calc(0.2s * var(--kz-motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kodza-short-version__toggle:active:not(#_) {
+  transform: scale(0.97);
+}
+
+.kodza-short-version__toggle:focus-visible:not(#_) {
+  outline: 2px solid var(--kz-short-fg);
+  outline-offset: 3px;
+}
+
+.kodza-short-version__time:not(#_) {
+  display: grid;
+  margin: 0;
+  color: var(--kz-short-muted);
+  font-family: var(--kz-font-label, inherit);
+  font-size: var(--kz-font-label-size, 16px);
+  font-weight: var(--kz-font-label-weight, 400);
+  line-height: var(--kz-font-label-leading, 1.6);
+  letter-spacing: var(--kz-font-label-tracking, -0.01em);
+  text-transform: var(--kz-font-label-case, none);
+}
+
+.kodza-short-version__text > *:not(#_) {
+  margin: 0;
+}
+
+.kodza-short-version__text > * + *:not(#_) {
+  margin-top: 1.2em;
+}
+
+.kodza-short-version__text mark:not(#_) {
+  background: none;
+  color: var(--kz-short-fg);
+  font-weight: 500;
+}
+
+.kodza-short-version__text.is-folded > .is-left-out:not(#_) {
+  display: none;
+}
+
+.kodza-short-version__text.is-folded > * + *:not(#_) {
+  margin-top: 0.9em;
+}
+
+.kodza-short-version__text.is-folded > .is-first:not(#_) {
+  margin-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kodza-short-version__toggle:not(#_) {
+    transition: none;
+  }
+}

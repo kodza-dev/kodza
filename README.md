@@ -53,7 +53,7 @@ Read-only: it hands out code and never touches your project. It counts which com
 
 ## Six of them
 
-Picked from the 391. Each picture runs its demo on kodza.dev, each name opens its files.
+Picked from the 394. Each picture runs its demo on kodza.dev, each name opens its files.
 
 <p>
 <a href="https://kodza.dev/components/trapdoor-menu/"><img src="https://kodza.dev/anim/trapdoor-menu/og.jpg" alt="Trapdoor Menu" width="32%"></a>
@@ -80,7 +80,7 @@ Written like it's going live tomorrow. Because it probably is.
 
 ## The components
 
-391 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
+394 of them, and counting. Open a category: each name opens its folder, each demo runs on kodza.dev. All of them in motion: the [catalogue](https://kodza.dev/components/).
 
 <details>
 <summary><b>Buttons</b> · 15</summary>
@@ -165,7 +165,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Navigation</b> · 24</summary>
+<summary><b>Navigation</b> · 25</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -180,6 +180,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Hover Nav](components/hover-nav/) | A pill of links where the highlight slides under the pointer and settles back on the current page. The ink version turns the text white right at its edges. | [Demo](https://kodza.dev/components/hover-nav/) |
 | [Language Switcher](components/language-switcher/) | A language switcher for a site header: a pill of codes where the ink slides to the chosen one, or a globe menu that unrolls. Real links with hreflang. | [Demo](https://kodza.dev/components/language-switcher/) |
 | [Multi-Level Menu](components/multi-level-menu/) | A burger drawer for menus with levels: each sub-menu slides in over the last, the top row rolls to the level's name and leads back, and it reads the list wp_nav_menu() writes. | [Demo](https://kodza.dev/components/multi-level-menu/) |
+| [Page Overview](components/page-overview/) | A button that shows the whole page at once: every section backs away into its own tile, named and in order. Pick one and the page closes in on it. | [Demo](https://kodza.dev/components/page-overview/) |
 | [Pagination](components/pagination/) | Seven slots that never jump: the ink pill slides to the page and the numbers that change roll into place. Compact version included. | [Demo](https://kodza.dev/components/pagination/) |
 | [Scroll Header](components/scroll-header/) | A floating glass pill that clears the top of the page, frosts as you scroll, steps aside while you read and turns to dark glass over dark sections. | [Demo](https://kodza.dev/components/scroll-header/) |
 | [Search Overlay](components/search-overlay/) | The site search behind a header magnifier: a curtain drops, results group as you type and rise from a mask. A real ?s= form, results from the HTML or a JSON address. | [Demo](https://kodza.dev/components/search-overlay/) |
@@ -315,7 +316,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Text effects</b> · 30</summary>
+<summary><b>Text effects</b> · 31</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -337,6 +338,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Scramble Text](components/scramble-text/) | A label or a short title that decodes when it reaches the screen, and again whenever its text changes: symbols settling letter by letter, or a split-flap. Letters keep their width; screen readers read the final text. | [Demo](https://kodza.dev/components/scramble-text/) |
 | [Scroll Text Reveal](components/animated-text-reveal/) | Words light up one after the other as a paragraph scrolls by, and dim again on the way back. Fade, blur or rise. No GSAP. | [Demo](https://kodza.dev/components/animated-text-reveal/) |
 | [Shimmer Text](components/text-shimmer/) | A band of light that sweeps across text, the way a busy interface says "still working on it". Looping, on hover, or following the pointer. | [Demo](https://kodza.dev/components/text-shimmer/) |
+| [Short Version](components/short-version/) | An article that folds down to its key sentences. The rest is wiped away, the kept sentences close up into a short text, and the reading time follows. | [Demo](https://kodza.dev/components/short-version/) |
 | [Slit Word](components/slit-word/) | One giant word cut into horizontal strips pushed apart to the left and right, that lock into place from the top down while the section is pinned and scrolled; scroll back up and they come apart again. | [Demo](https://kodza.dev/components/slit-word/) |
 | [Spoiler](components/spoiler/) | Hides an answer inside a sentence under a bar of ink, line by line, at its real width. A click, a tap or Enter parts the ink from the point touched; again, and it closes back. | [Demo](https://kodza.dev/components/spoiler/) |
 | [Stretch Letters](components/stretch-letters/) | The brand name at the end of the page, set across the width, that stretches as you scroll: the tops go up, the feet go down, and only the stems are left, top to bottom of the screen. | [Demo](https://kodza.dev/components/stretch-letters/) |
@@ -601,7 +603,7 @@ Written like it's going live tomorrow. Because it probably is.
 </details>
 
 <details>
-<summary><b>Contact</b> · 12</summary>
+<summary><b>Contact</b> · 13</summary>
 
 | Component | What it does | |
 | --- | --- | --- |
@@ -617,6 +619,7 @@ Written like it's going live tomorrow. Because it probably is.
 | [Places List](components/places-list/) | Cities written large in grey: the one crossing the middle of the screen turns to ink, and a dot map glides to it, drawing the route from the last one. | [Demo](https://kodza.dev/components/places-list/) |
 | [Quote Request](components/quote-request/) | A quote request form for a trade: the job on cards, a postcode checked against the service area as you type, photos dropped as thumbnails, a timing, then contact details. Sent, it folds into the receipt. | [Demo](https://kodza.dev/components/quote-request/) |
 | [Ticket Stub](components/ticket-stub/) | An event ticket whose stub tears off along the perforation. Pull it or press the button and the seat is yours: the answer sits in the gap, with the calendar file and a way to give it back. | [Demo](https://kodza.dev/components/ticket-stub/) |
+| [To Your Phone](components/to-your-phone/) | A button that opens into a QR code drawn in the page: directions, a phone call or a contact to save. Pick another line and the code rewrites itself. On a phone, the links act directly. | [Demo](https://kodza.dev/components/to-your-phone/) |
 
 </details>
 
